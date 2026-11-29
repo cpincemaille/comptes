@@ -1,6 +1,6 @@
 // Cache de l'application pour un fonctionnement hors ligne.
 // Changer VERSION à chaque mise à jour des fichiers.
-const VERSION = 'comptes-v3';
+const VERSION = 'comptes-v6';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
