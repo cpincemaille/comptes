@@ -44,6 +44,13 @@ L'import fusionne les données. Il ajoute ce qui manque et garde la version la p
 - Les montants gardent leur devise d'origine. Les totaux sont convertis à la parité fixe 1 € = 119,33 XPF (1 000 XPF = 8,38 €).
 - « Exporter pour Excel (CSV) » produit un fichier lisible dans Excel, avec le point-virgule comme séparateur. Il sert à l'analyse, pas à la restauration.
 
-## 5. Mettre à jour l'application
+## 5. Sécurité
 
-Remplace les fichiers sur GitHub, puis change `comptes-v1` en `comptes-v2` dans `sw.js`. Les appareils récupèrent la nouvelle version à l'ouverture suivante, avec connexion. Les données ne sont pas touchées.
+- **Code PIN** (Réglages > Code PIN) : demandé à chaque ouverture, puis quand l'application revient de l'arrière-plan après le délai choisi. Après 5 erreurs, une attente s'impose, et elle double à chaque nouvelle erreur. Code oublié : la seule issue est d'effacer les données de l'appareil puis de réimporter une sauvegarde.
+- **Sauvegardes chiffrées** : chaque export demande un mot de passe (8 caractères minimum). Le fichier est chiffré (AES-256) et illisible sans ce mot de passe. Un mot de passe perdu ne peut pas être récupéré. Les anciennes sauvegardes non chiffrées restent importables.
+- Le code PIN n'est jamais inclus dans les sauvegardes. Il faut l'activer sur chaque appareil.
+- Active la double authentification sur ton compte GitHub : c'est lui qui contrôle le code de l'application.
+
+## 6. Mettre à jour l'application
+
+Remplace les fichiers sur GitHub, puis change le numéro de version (`comptes-v3`, etc.) dans `sw.js`. Les appareils récupèrent la nouvelle version à l'ouverture suivante, avec connexion. Les données ne sont pas touchées.
