@@ -743,7 +743,7 @@ function render() {
 }
 render();
 if (db.settings.pin) lockNow(); else document.documentElement.classList.remove('locked');
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 }
 </script>
 </body>

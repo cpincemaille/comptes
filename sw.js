@@ -1,6 +1,6 @@
 // Cache de l'application pour un fonctionnement hors ligne.
 // Changer VERSION à chaque mise à jour des fichiers.
-const VERSION = 'comptes-v6';
+const VERSION = 'comptes-v7';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request)
+    // no-cache : redemande toujours au serveur s'il y a une version plus récente (GitHub Pages garde les fichiers 10 min en cache)
+    fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })
       .then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); return r; })
       .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('./index.html')))
   );
