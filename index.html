@@ -44,6 +44,7 @@ label{display:block;font-size:12px;color:var(--mute);margin:8px 0 3px}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{flex:1;min-height:38px;border:0;background:transparent;cursor:pointer;padding:0 8px;font-size:14px}
 .seg.cur button{min-width:56px;padding:0 10px}
+.seg.pm button{font-size:12px;padding:0 4px;flex:1 1 auto}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
 .seg.type button[data-v=dep][aria-pressed=true]{background:var(--dep);color:#fff}
 .seg.type button[data-v=rev][aria-pressed=true]{background:var(--rev);color:#fff}
@@ -130,6 +131,7 @@ dialog h2{margin:0 0 8px;font-size:19px}
  <button data-view="saisie" aria-current="page" aria-label="Saisir" title="Saisir"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M12 7v10M7 12h10" stroke="var(--card)" stroke-width="2.4"/></svg></button>
  <button data-view="journal" aria-label="Journal" title="Journal"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
  <button data-view="stats" aria-label="Statistiques" title="Statistiques"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><rect x="5" y="12" width="3" height="6" rx="1"/><rect x="10.5" y="7" width="3" height="11" rx="1"/><rect x="16" y="10" width="3" height="8" rx="1"/></svg></button>
+ <button data-view="solde" aria-label="Solde" title="Solde"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M6 15l4-5 4 3 6-7"/></svg></button>
  <button data-view="reglages" aria-label="Réglages" title="Réglages"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.99,10.29 L21.51,10.66 L21.51,13.34 L18.99,13.71 L18.16,15.74 L19.67,17.77 L17.77,19.67 L15.74,18.16 L13.71,18.99 L13.34,21.51 L10.66,21.51 L10.29,18.99 L8.26,18.16 L6.23,19.67 L4.33,17.77 L5.84,15.74 L5.01,13.71 L2.49,13.34 L2.49,10.66 L5.01,10.29 L5.84,8.26 L4.33,6.23 L6.23,4.33 L8.26,5.84 L10.29,5.01 L10.66,2.49 L13.34,2.49 L13.71,5.01 L15.74,5.84 L17.77,4.33 L19.67,6.23 L18.16,8.26Z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </nav>
 
@@ -158,7 +160,7 @@ dialog h2{margin:0 0 8px;font-size:19px}
   </div>
   <label>Mode de paiement</label>
   <div class="seg pm" role="group" aria-label="Mode de paiement">
-   <button type="button" data-v="carte">Carte</button><button type="button" data-v="especes">Espèces</button><button type="button" data-v="cheque">Chèque</button><button type="button" data-v="virement">Virement</button>
+   <button type="button" data-v="carte">Carte</button><button type="button" data-v="especes">Espèces</button><button type="button" data-v="cheque">Chèque</button><button type="button" data-v="virement">Virement</button><button type="button" data-v="prelevement">Prélèvement</button>
   </div></div>
   <label>Catégorie</label>
   <div class="groups" id="groups"></div>
@@ -207,8 +209,27 @@ dialog h2{margin:0 0 8px;font-size:19px}
 </section>
 
 <!-- REGLAGES -->
+<section id="v-solde" hidden>
+ <h1>Solde du compte</h1>
+ <div class="kpis" id="bKpis"></div>
+ <div class="seg bper" role="group" aria-label="Période" style="margin-bottom:10px">
+  <button type="button" data-v="3">3 mois</button><button type="button" data-v="6">6 mois</button><button type="button" data-v="12">1 an</button><button type="button" data-v="0">Tout</button>
+ </div>
+ <div class="card">
+  <div class="fig" id="bfig" style="height:220px"><svg id="bchart" role="img" aria-label="Évolution du solde"></svg><div class="tip" id="btip"></div></div>
+  <p class="small" id="bNote" style="margin:6px 0 0"></p>
+ </div>
+ <div class="card"><h2 style="margin-top:0">Fin de mois</h2><div id="bMonths"></div></div>
+</section>
 <section id="v-reglages" hidden>
  <h1>Réglages</h1>
+ <div class="card">
+  <h2 style="margin-top:0">Solde de départ</h2>
+  <p class="small">Point de départ du solde intermédiaire : le montant du compte au début de la journée choisie. Les opérations antérieures ne comptent pas dans le solde.</p>
+  <div class="two"><div><label for="openA">Montant (XPF)</label><input id="openA" inputmode="decimal" placeholder="0"></div>
+  <div><label for="openD">Au début du</label><input id="openD" type="date"></div></div>
+  <button class="btn" id="openSave" style="margin-top:8px">Enregistrer le solde de départ</button>
+ </div>
  <div class="card">
   <h2 style="margin-top:0">Apparence</h2>
   <div class="seg theme" role="group" aria-label="Apparence">
@@ -283,6 +304,8 @@ dialog h2{margin:0 0 8px;font-size:19px}
   <button class="btn danger" id="forgotWipe">Effacer les données de cet appareil</button>
  </div>
 </div>
+<dialog id="cfDlg"><form method="dialog" id="cfForm"><h2 id="cfTitle"></h2><p class="small" id="cfText" style="font-size:14px"></p>
+ <div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="cfNo">Annuler</button><button class="btn danger" id="cfYes"></button></div></form></dialog>
 <dialog id="pwDlg"><form method="dialog" id="pwForm">
  <h2 id="pwTitle"></h2><p class="small" id="pwText"></p>
  <label for="pw1">Mot de passe</label><input id="pw1" type="password" autocomplete="new-password">
@@ -297,7 +320,7 @@ dialog h2{margin:0 0 8px;font-size:19px}
 const RATE = 1000 / 8.38;           // parité fixe : 1000 XPF = 8,38 €
 const KEY = 'comptes.v1';
 const COLORS = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#0d7680','#990f3d','#8a6d3b','#5b6770'];
-const CATALOG = [{"id": "c-loyer-logement", "name": "Loyer logement", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 1, "fx": "fixe"}, {"id": "c-charges-logement", "name": "Charges logement", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 1, "fx": "fixe"}, {"id": "c-assurance-habitation", "name": "Assurance habitation", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 1, "fx": "fixe"}, {"id": "c-electricite", "name": "Électricité", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 1, "fx": "fixe"}, {"id": "c-box-internet-opt", "name": "Box Internet + OPT", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 1, "fx": "fixe"}, {"id": "c-forfaits-m-helia", "name": "Forfaits M Helia", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 1, "fx": "fixe"}, {"id": "c-courses-et-alimentation", "name": "Courses et alimentation", "t": "dep", "g": "FAMILLE / VIE QUOTIDIENNE", "color": "#00b894", "u": 1, "fx": "variable"}, {"id": "c-assurance-gav-pj", "name": "Assurance (GAV/PJ)", "t": "dep", "g": "FAMILLE / VIE QUOTIDIENNE", "color": "#00b894", "u": 1, "fx": "fixe"}, {"id": "c-medecin-pharmacie", "name": "Médecin & pharmacie", "t": "dep", "g": "FAMILLE / VIE QUOTIDIENNE", "color": "#00b894", "u": 1, "fx": "variable"}, {"id": "c-frais-bancaires-bnc", "name": "Frais bancaires BNC", "t": "dep", "g": "FAMILLE / VIE QUOTIDIENNE", "color": "#00b894", "u": 1, "fx": "fixe"}, {"id": "c-essence-clio", "name": "Essence Clio", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 1, "fx": "variable"}, {"id": "c-assurance-clio", "name": "Assurance Clio", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 1, "fx": "fixe"}, {"id": "c-entretien-clio", "name": "Entretien Clio", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 1, "fx": "variable"}, {"id": "c-essence-sx4", "name": "Essence SX4", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 1, "fx": "variable"}, {"id": "c-assurance-sx4", "name": "Assurance SX4", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 1, "fx": "fixe"}, {"id": "c-entretien-sx4", "name": "Entretien SX4", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 1, "fx": "variable"}, {"id": "c-frais-de-scolarite", "name": "Frais de scolarité", "t": "dep", "g": "SCOLARITÉ / ENFANTS", "color": "#ee7fac", "u": 1, "fx": "fixe"}, {"id": "c-uniformes-ecole", "name": "Uniformes école", "t": "dep", "g": "SCOLARITÉ / ENFANTS", "color": "#ee7fac", "u": 1, "fx": "variable"}, {"id": "c-frais-de-cantine", "name": "Frais de cantine", "t": "dep", "g": "SCOLARITÉ / ENFANTS", "color": "#ee7fac", "u": 1, "fx": "fixe"}, {"id": "c-frais-de-creche", "name": "Frais de crèche", "t": "dep", "g": "SCOLARITÉ / ENFANTS", "color": "#ee7fac", "u": 1, "fx": "fixe"}, {"id": "c-activites-enfants", "name": "Activités enfants", "t": "dep", "g": "ACTIVITÉS EXTRASCOLAIRES", "color": "#6a4ce2", "u": 1, "fx": "fixe"}, {"id": "c-activite-claire", "name": "Activité Claire", "t": "dep", "g": "ACTIVITÉS EXTRASCOLAIRES", "color": "#6a4ce2", "u": 1, "fx": "fixe"}, {"id": "c-activite-clement", "name": "Activité Clément", "t": "dep", "g": "ACTIVITÉS EXTRASCOLAIRES", "color": "#6a4ce2", "u": 1, "fx": "fixe"}, {"id": "c-sorties-loisirs", "name": "Sorties, loisirs", "t": "dep", "g": "LOISIRS", "color": "#f2a600", "u": 1, "fx": "variable"}, {"id": "c-dej-claire", "name": "Déj Claire", "t": "dep", "g": "LOISIRS", "color": "#f2a600", "u": 1, "fx": "variable"}, {"id": "c-dej-clement", "name": "Déj Clément", "t": "dep", "g": "LOISIRS", "color": "#f2a600", "u": 1, "fx": "variable"}, {"id": "c-equipement", "name": "Équipement", "t": "dep", "g": "ÉQUIPEMENT", "color": "#5b6770", "u": 1, "fx": "variable"}, {"id": "c-depenses-one-shot", "name": "Dépenses one-shot", "t": "dep", "g": "EXCEPTIONNEL", "color": "#ec4647", "u": 1, "fx": "variable"}, {"id": "c-salaire-clement", "name": "Salaire Clément", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 1}, {"id": "c-salaire-claire", "name": "Salaire Claire", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 1}, {"id": "c-allocations-familiales", "name": "Allocations familiales", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 1}, {"id": "c-revenus-exceptionnels", "name": "Revenus exceptionnels", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 1}, {"id": "c-sante", "name": "Santé", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 1}, {"id": "c-autre", "name": "Autre", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 1}];
+const CATALOG = [{"id": "c-loyer-logement", "name": "Loyer logement", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 2, "fx": "fixe"}, {"id": "c-charges-logement", "name": "Charges logement", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 2, "fx": "fixe"}, {"id": "c-assurance-habitation", "name": "Assurance habitation", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 2, "fx": "fixe"}, {"id": "c-electricite", "name": "Electricité", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 2, "fx": "fixe"}, {"id": "c-telecom", "name": "Telecom", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 2, "fx": "fixe"}, {"id": "c-telephone", "name": "Téléphone", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 2, "fx": "fixe"}, {"id": "c-courses-et-alimentation", "name": "Courses et alimentation", "t": "dep", "g": "FAMILLE / VIE QUOTIDIENNE", "color": "#00b894", "u": 2, "fx": "variable"}, {"id": "c-assurance-gav-pj", "name": "Assurance (GAV/PJ)", "t": "dep", "g": "FAMILLE / VIE QUOTIDIENNE", "color": "#00b894", "u": 2, "fx": "fixe"}, {"id": "c-medecin-pharmacie", "name": "Médecin & pharmacie", "t": "dep", "g": "FAMILLE / VIE QUOTIDIENNE", "color": "#00b894", "u": 2, "fx": "variable"}, {"id": "c-frais-bancaires-bnc", "name": "Frais bancaires BNC", "t": "dep", "g": "FAMILLE / VIE QUOTIDIENNE", "color": "#00b894", "u": 2, "fx": "fixe"}, {"id": "c-retrait-cash", "name": "Retrait cash", "t": "dep", "g": "FAMILLE / VIE QUOTIDIENNE", "color": "#00b894", "u": 2, "fx": "variable"}, {"id": "c-essence-clio", "name": "Essence Clio", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 2, "fx": "variable"}, {"id": "c-assurance-clio", "name": "Assurance Clio", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 2, "fx": "fixe"}, {"id": "c-entretien-clio", "name": "Entretien Clio", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 2, "fx": "variable"}, {"id": "c-essence-sx4", "name": "Essence SX4", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 2, "fx": "variable"}, {"id": "c-assurance-sx4", "name": "Assurance SX4", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 2, "fx": "fixe"}, {"id": "c-entretien-sx4", "name": "Entretien SX4", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 2, "fx": "variable"}, {"id": "c-ecole-cantine-perisco-autres", "name": "Ecole (cantine, perisco, autres…)", "t": "dep", "g": "SCOLARITE / ENFANTS", "color": "#ee7fac", "u": 2, "fx": "fixe"}, {"id": "c-frais-de-creche", "name": "Frais de crèche", "t": "dep", "g": "SCOLARITE / ENFANTS", "color": "#ee7fac", "u": 2, "fx": "fixe"}, {"id": "c-activite-enfant", "name": "Activité Enfant", "t": "dep", "g": "ACTIVITES EXTRASCOLAIRES", "color": "#6a4ce2", "u": 2, "fx": "fixe"}, {"id": "c-activite-claire", "name": "Activité Claire", "t": "dep", "g": "ACTIVITES EXTRASCOLAIRES", "color": "#6a4ce2", "u": 2, "fx": "fixe"}, {"id": "c-activite-clement", "name": "Activité Clément", "t": "dep", "g": "ACTIVITES EXTRASCOLAIRES", "color": "#6a4ce2", "u": 2, "fx": "fixe"}, {"id": "c-sorties-loisirs", "name": "Sorties, loisirs", "t": "dep", "g": "LOISIRS", "color": "#f2a600", "u": 2, "fx": "variable"}, {"id": "c-dej-claire", "name": "Déj Claire", "t": "dep", "g": "LOISIRS", "color": "#f2a600", "u": 2, "fx": "variable"}, {"id": "c-dej-clement", "name": "Déj Clément", "t": "dep", "g": "LOISIRS", "color": "#f2a600", "u": 2, "fx": "variable"}, {"id": "c-equipement", "name": "Equipement", "t": "dep", "g": "EQUIPEMENT", "color": "#5b6770", "u": 2, "fx": "variable"}, {"id": "c-depenses-one-shot", "name": "Dépenses one-shot", "t": "dep", "g": "EXCEPTIONNEL", "color": "#ec4647", "u": 2, "fx": "variable"}, {"id": "c-salaire-clement", "name": "Salaire Clément", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 2}, {"id": "c-salaire-claire", "name": "Salaire Claire", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 2}, {"id": "c-allocations-familiales", "name": "Allocations familiales", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 2}, {"id": "c-revenus-exceptionnels", "name": "Revenus exceptionnels", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 2}, {"id": "c-sante", "name": "Santé", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 2}, {"id": "c-autre", "name": "Autre", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 2}];
 const REMOVED = ["c-essence-vehicule-a-preciser", "c-activite-constance", "c-activite-gauthier", "c-assurance-pret-getigne", "c-assurance-gmf-getigne", "c-echeance-credit-leon-jost", "c-complement-credit", "c-assurance-pret-leon-jost", "c-epargne-enfants", "c-loyer-getigne", "c-loyer-leon-jost"];
 const OLD_DEFAULTS = ['dep-0','dep-1','dep-2','dep-3','dep-4','dep-5','dep-6','dep-7','dep-8','dep-9','dep-10','dep-11','rev-0','rev-1','rev-2','rev-3'];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -315,12 +338,12 @@ function fresh() {
   const t = 0; // ids et dates fixes : identiques sur tous les appareils, pour que la fusion ne crée pas de doublons
   return { version: 1,
     cats: CATALOG.map(c => ({ ...c })),
-    tx: [], settings: { disp: 'XPF', lastBackup: 0, catv: 4 } };
+    tx: [], settings: { disp: 'XPF', lastBackup: 0, catv: 5, open: { a: 0, d: '', u: 0 } } };
 }
-let db;
+let db, balCache = null;
 try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
 if (!db || !Array.isArray(db.tx)) db = fresh();
-db.settings = Object.assign({ disp: 'XPF', lastBackup: 0 }, db.settings);
+db.settings = Object.assign({ disp: 'XPF', lastBackup: 0, open: { a: 0, d: '', u: 0 } }, db.settings);
 // Migration vers les catégories de la Synthèse : ajoute le catalogue, masque les anciennes catégories par défaut
 if (db.settings.catv !== 2) {
   CATALOG.forEach(c => { if (!db.cats.some(x => x.id === c.id)) db.cats.push({ ...c }); });
@@ -333,12 +356,18 @@ if (db.settings.catv < 3) {   // Gétigné retiré, essence répartie, activité
   db.cats.forEach(c => { if (REMOVED.includes(c.id) && !c.del) { c.del = true; c.u = Date.now(); } });
   db.settings.catv = 3;
 }
+if (db.settings.catv < 5) {   // catégories du relevé bancaire : mise à jour du catalogue, retrait des anciennes catégories d'origine
+  const ids = CATALOG.map(c => c.id);
+  CATALOG.forEach(c => { const x = db.cats.find(x => x.id === c.id); if (!x) db.cats.push({ ...c }); else if ((x.u || 0) <= 2) Object.assign(x, c, { del: false }); });
+  db.cats.forEach(c => { if ((c.u || 0) <= 2 && !ids.includes(c.id) && !c.del) { c.del = true; c.u = Date.now(); } });
+  db.settings.catv = 5;
+}
 if (db.settings.catv < 4) {   // revenu « Santé » (remboursements médicaux)
   CATALOG.forEach(c => { if (!db.cats.some(x => x.id === c.id)) db.cats.push({ ...c }); });
   db.settings.catv = 4;
 }
 save();
-function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Erreur : impossible d\'enregistrer sur cet appareil'); } }
+function save() { balCache = null; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Erreur : impossible d\'enregistrer sur cet appareil'); } }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(ok => { $('storageInfo').textContent = ok ? 'Stockage protégé : le navigateur ne supprimera pas les données automatiquement.' : 'Stockage non protégé par le navigateur : exporte une sauvegarde régulièrement.'; }).catch(() => {});
 
 const live = () => db.tx.filter(x => !x.del);
@@ -373,7 +402,7 @@ function seg(sel, val, cb) {
 
 /* ---------- Saisie ---------- */
 let fType = 'dep', fCur = 'XPF', fCat = null, editing = null, fGroup = null, fFx = 'variable', autoCur = false;
-const PM = { carte: 'Carte', especes: 'Espèces', cheque: 'Chèque', virement: 'Virement' };
+const PM = { carte: 'Carte', especes: 'Espèces', cheque: 'Chèque', virement: 'Virement', prelevement: 'Prélèvement' };
 let fPm = db.settings.lastPm || 'carte';
 const setPm = seg('.seg.pm', fPm, v => { fPm = v; });
 const setFx = seg('.seg.fx', fFx, v => { fFx = v; });
@@ -447,7 +476,7 @@ function txRow(x) {
   const c = catById(x.cat), sv = x.t === 'dep' ? -toXPF(x) : toXPF(x), sign = sv < 0 ? '−' : '+';
   return `<div class="tx" data-id="${esc(x.id)}"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${esc(c.color)};margin-right:8px"></i>${esc(c.name)}</span>
    <b class="num ${sv < 0 ? 'neg' : 'pos'}">${sign} ${fmt(Math.abs(toXPF(x)))}</b>
-   <small>${[x.t === 'dep' && x.fx ? FX[x.fx] : '', x.t === 'dep' && x.pm ? PM[x.pm] : '', x.n].filter(Boolean).map(esc).join(' · ')}</small><span class="orig num">${x.c !== db.settings.disp ? esc(fmtCur(x.a, x.c)) : ''}</span></div>`;
+   <small>${[x.t === 'dep' && x.fx ? FX[x.fx] : '', x.t === 'dep' && x.pm ? PM[x.pm] : '', x.n].filter(Boolean).map(esc).join(' · ')}</small><span class="orig num">${[x.c !== db.settings.disp ? fmtCur(x.a, x.c) : '', balances().after.has(x.id) ? 'solde ' + fmt(balances().after.get(x.id)) : ''].filter(Boolean).map(esc).join(' · ')}</span></div>`;
 }
 function renderSaisie() {
   renderChips();
@@ -460,6 +489,22 @@ function renderSaisie() {
 }
 $('recent').addEventListener('click', e => { const t = e.target.closest('.tx'); if (t) editTx(t.dataset.id); });
 
+/* ---------- Solde intermédiaire ---------- */
+// Ordre des opérations : date, puis ordre du relevé (o) ou ordre de saisie (u)
+const ord = x => x.o ?? x.u;
+const chrono = (a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : ord(a) - ord(b);
+function balances() {
+  if (balCache) return balCache;
+  const op = db.settings.open || { a: 0, d: '' }, after = new Map(), days = [];
+  let b = +op.a || 0;
+  live().filter(x => !op.d || x.d >= op.d).sort(chrono).forEach(x => {
+    b += x.t === 'rev' ? toXPF(x) : -toXPF(x); after.set(x.id, b);
+    if (days.length && days[days.length - 1].d === x.d) days[days.length - 1].b = b; else days.push({ d: x.d, b });
+  });
+  return balCache = { after, days, now: b, start: +op.a || 0, startD: op.d };
+}
+function balanceAt(d) { const ds = balances().days; let b = balances().start; for (const x of ds) { if (x.d > d) break; b = x.b; } return b; }
+
 /* ---------- Agrégats ---------- */
 function totals(list) { let rev = 0, dep = 0; list.forEach(x => x.t === 'rev' ? rev += toXPF(x) : dep += toXPF(x)); return { rev, dep, sol: rev - dep }; }
 const ofMonth = m => live().filter(x => mKey(x.d) === m);
@@ -468,12 +513,13 @@ function kpis(el, t, extra) {
   const n = xpf => fmt(xpf).replace(/\s?(XPF|€)$/, '');
   el.innerHTML = `<div class="kpi"><span>Revenus (${u})</span><b class="num pos">${n(t.rev)}</b></div>
    <div class="kpi"><span>Dépenses (${u})</span><b class="num neg">${n(t.dep)}</b></div>
-   <div class="kpi"><span>${extra ? extra[0] : 'Solde (' + u + ')'}</span><b class="num ${t.sol >= 0 ? 'pos' : 'neg'}">${extra ? extra[1] : (t.sol >= 0 ? '+' : '−') + ' ' + n(Math.abs(t.sol))}</b></div>`;
+   <div class="kpi"><span>${extra ? extra[0] : 'Solde (' + u + ')'}</span><b class="num ${(extra && extra[2] !== undefined ? extra[2] : t.sol) >= 0 ? 'pos' : 'neg'}">${extra ? extra[1] : (t.sol >= 0 ? '+' : '−') + ' ' + n(Math.abs(t.sol))}</b></div>`;
 }
 
 /* ---------- Journal ---------- */
 function renderJournal() {
-  const list = ofMonth(month); kpis($('jKpis'), totals(list));
+  const list = ofMonth(month), endD = month === mKey(today()) ? today() : month + '-31', eb = balanceAt(endD);
+  kpis($('jKpis'), totals(list), [(month === mKey(today()) ? 'Solde actuel' : 'Solde fin de mois') + (db.settings.disp === 'EUR' ? ' (€)' : ' (XPF)'), (eb < 0 ? '−' : '') + fmt(Math.abs(eb)).replace(/\s?(XPF|€)$/, ''), eb]);
   const q = $('search').value.trim().toLowerCase();
   const f = q ? list.filter(x => (x.n || '').toLowerCase().includes(q) || catById(x.cat).name.toLowerCase().includes(q) || (catById(x.cat).g || '').toLowerCase().includes(q) || (PM[x.pm] || '').toLowerCase().includes(q) || String(x.a).includes(q.replace(',', '.'))) : list;
   if (!f.length) { $('jList').innerHTML = `<p class="empty">${q ? 'Aucun résultat ce mois-ci.' : 'Aucune opération ce mois-ci.'}</p>`; return; }
@@ -481,7 +527,7 @@ function renderJournal() {
   $('jList').innerHTML = Object.keys(by).sort().reverse().map(d => {
     const t = totals(by[d]), lbl = new Date(d + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
     return `<div class="day"><span>${esc(lbl)}</span><span class="num">${t.dep > 0 ? '− ' + fmt(t.dep) : t.dep < 0 ? '+ ' + fmt(-t.dep) : ''}${t.dep && t.rev ? ' · ' : ''}${t.rev ? '+ ' + fmt(t.rev) : ''}</span></div>
-     <div class="list">${by[d].sort((a, b) => b.u - a.u).map(txRow).join('')}</div>`;
+     <div class="list">${by[d].sort((a, b) => ord(b) - ord(a)).map(txRow).join('')}</div>`;
   }).join('');
 }
 $('search').addEventListener('input', renderJournal);
@@ -578,6 +624,70 @@ svg.addEventListener('pointermove', showTip); svg.addEventListener('pointerdown'
 svg.addEventListener('pointerleave', () => tip.style.display = 'none');
 svg.addEventListener('click', e => { const r = e.target.closest('.hit'); if (r) { month = chartData.series[+r.dataset.i].m; renderStats(); } });
 
+/* ---------- Solde : graphique ---------- */
+let bPer = 6, bData = null;
+seg('.seg.bper', String(bPer), v => { bPer = +v; renderSolde(); });
+function renderSolde() {
+  const B = balances(), all = B.days;
+  const u = db.settings.disp === 'EUR' ? '€' : 'XPF', n = v => (v < 0 ? '−' : '') + fmt(Math.abs(v)).replace(/\s?(XPF|€)$/, '');
+  const from = bPer ? (() => { const d = new Date(); d.setMonth(d.getMonth() - bPer); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; })() : '';
+  const pts = all.filter(p => p.d >= from);
+  const startB = from ? balanceAt(shiftDay(from, -1)) : B.start;
+  const series = (from && (!pts.length || pts[0].d > from)) ? [{ d: from, b: startB }, ...pts] : (pts.length ? [{ d: shiftDay(pts[0].d, -1), b: from ? startB : B.start }, ...pts] : []);
+  const vals = series.map(p => p.b), lo = vals.length ? Math.min(...vals) : 0, hi = vals.length ? Math.max(...vals) : 0;
+  $('bKpis').innerHTML = `<div class="kpi"><span>Solde actuel (${u})</span><b class="num ${B.now >= 0 ? 'pos' : 'neg'}">${n(B.now)}</b></div>
+   <div class="kpi"><span>Plus bas (${u})</span><b class="num ${lo >= 0 ? '' : 'neg'}">${n(lo)}</b></div>
+   <div class="kpi"><span>Plus haut (${u})</span><b class="num">${n(hi)}</b></div>`;
+  $('bNote').textContent = B.startD ? `Départ : ${fmt(B.start)} au ${new Date(B.startD + 'T12:00').toLocaleDateString('fr-FR')}. Modifiable dans les Réglages.` : `Départ : ${fmt(B.start)}, avant la première opération. Modifiable dans les Réglages.`;
+  const ms = []; all.forEach(p => { const m = mKey(p.d); if (!ms.length || ms[ms.length - 1].m !== m) ms.push({ m, b: p.b }); else ms[ms.length - 1].b = p.b; });
+  $('bMonths').innerHTML = ms.length ? '<div class="bars">' + ms.slice().reverse().map((x, i, arr) => { const prev = arr[i + 1] ? arr[i + 1].b : B.start, dv = x.b - prev;
+    return `<div class="b"><span style="text-transform:capitalize">${esc(mName(x.m))}</span><b class="num ${x.b < 0 ? 'neg' : ''}">${esc(n(x.b))} ${u}</b><small class="num">${dv >= 0 ? '+' : '−'} ${esc(fmt(Math.abs(dv)))} sur le mois</small></div>`; }).join('') + '</div>'
+    : '<p class="empty">Aucune opération.</p>';
+  bData = series; drawBal();
+}
+function shiftDay(d, k) { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + k); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; }
+const bsvg = $('bchart'), btip = $('btip');
+function drawBal() {
+  if (view !== 'solde' || !bData) return;
+  const W = bsvg.clientWidth, H = bsvg.clientHeight; if (!W) return;
+  if (!bData.length) { bsvg.innerHTML = ''; return; }
+  const L = 46, R = 10, T = 12, Bm = 24, iw = W - L - R, ih = H - T - Bm;
+  const t0 = +new Date(bData[0].d + 'T12:00'), t1 = Math.max(+new Date(today() + 'T12:00'), +new Date(bData[bData.length - 1].d + 'T12:00'));
+  const vals = bData.map(p => p.b); let lo = Math.min(0, ...vals), hi = Math.max(...vals, 1);
+  hi = niceMax(hi); const bigNeg = lo < -hi * 0.08; lo = lo < 0 ? (bigNeg ? -niceMax(-lo) : lo * 1.2) : 0;
+  const x = d => L + (t1 === t0 ? 0 : (+new Date(d + 'T12:00') - t0) / (t1 - t0) * iw), y = v => T + ih - (v - lo) / (hi - lo) * ih;
+  let h = '';
+  (bigNeg ? [lo, 0, hi] : [0, hi / 2, hi]).forEach(v => { h += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? 'var(--mute)' : 'var(--line)'}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${esc((v < 0 ? '−' : '') + shortAmt(Math.abs(v)))}</text>`; });
+  // paliers : le solde reste constant jusqu'à l'opération suivante
+  let d = `M${x(bData[0].d)},${y(bData[0].b)}`;
+  for (let i = 1; i < bData.length; i++) d += ` H${x(bData[i].d)} V${y(bData[i].b)}`;
+  const endX = x(today() > bData[bData.length - 1].d ? today() : bData[bData.length - 1].d); d += ` H${endX}`;
+  h += `<path d="${d} V${y(Math.max(lo, 0))} H${x(bData[0].d)} Z" fill="var(--rev)" opacity=".12"/><path d="${d}" fill="none" stroke="var(--rev)" stroke-width="2" stroke-linejoin="round"/>`;
+  // repères de mois
+  let m = mKey(bData[0].d), k = 0; const nbM = Math.round((t1 - t0) / 2.6e9), narrow = W < 520 && nbM > 6;
+  while (true) { m = shiftM(m, 1); const md = m + '-01'; if (+new Date(md + 'T12:00') > t1) break;
+    if (!narrow || k % 2 === 0) h += `<text x="${x(md)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(mName(m, true).replace('.', ''))}</text><line x1="${x(md)}" x2="${x(md)}" y1="${T + ih}" y2="${T + ih + 4}" stroke="var(--line)"/>`; k++; }
+  h += `<line id="bcross" x1="0" x2="0" y1="${T}" y2="${T + ih}" stroke="var(--mute)" stroke-dasharray="3 3" visibility="hidden"/><circle id="bdot" r="4" fill="var(--rev)" stroke="var(--card)" stroke-width="2" visibility="hidden"/>`;
+  h += `<rect id="bhit" x="${L}" y="${T}" width="${iw}" height="${ih}" fill="transparent"/>`;
+  bsvg.innerHTML = h; bsvg._geo = { x, y, L, iw, t0, t1 };
+}
+const bro = new ResizeObserver(drawBal); bro.observe(bsvg);
+function bShow(e) {
+  const g = bsvg._geo; if (!g || !bData || !bData.length) return;
+  const r = bsvg.getBoundingClientRect(), px = Math.min(Math.max(e.clientX - r.left, g.L), g.L + g.iw);
+  const t = g.t0 + (px - g.L) / g.iw * (g.t1 - g.t0), dd = new Date(t), ds = `${dd.getFullYear()}-${pad(dd.getMonth() + 1)}-${pad(dd.getDate())}`;
+  let p = bData[0]; for (const q of bData) { if (q.d > ds) break; p = q; }
+  const cx = g.x(ds), cy = g.y(p.b);
+  ['bcross', 'bdot'].forEach(id => bsvg.querySelector('#' + id).setAttribute('visibility', 'visible'));
+  bsvg.querySelector('#bcross').setAttribute('x1', cx); bsvg.querySelector('#bcross').setAttribute('x2', cx);
+  bsvg.querySelector('#bdot').setAttribute('cx', cx); bsvg.querySelector('#bdot').setAttribute('cy', cy);
+  btip.innerHTML = `<b>${esc(new Date(ds + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }))}</b><br>Solde : ${p.b < 0 ? '−' : ''}${esc(fmt(Math.abs(p.b)))}`;
+  btip.style.display = 'block';
+  btip.style.left = Math.min(Math.max(0, cx - btip.offsetWidth / 2), r.width - btip.offsetWidth) + 'px'; btip.style.top = '0px';
+}
+bsvg.addEventListener('pointermove', bShow); bsvg.addEventListener('pointerdown', bShow);
+bsvg.addEventListener('pointerleave', () => { btip.style.display = 'none'; bsvg.querySelectorAll('#bcross,#bdot').forEach(n => n.setAttribute('visibility', 'hidden')); });
+
 /* ---------- Réglages ---------- */
 function applyTheme() {
   const t = db.settings.theme || 'auto', r = document.documentElement;
@@ -585,6 +695,7 @@ function applyTheme() {
   const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.querySelector('meta[name=theme-color]').content = dark ? '#1c1512' : '#0d7680';
   if (typeof drawChart === 'function') drawChart();
+  if (typeof drawBal === 'function') drawBal();
 }
 seg('.seg.theme', db.settings.theme || 'auto', v => { db.settings.theme = v; save(); applyTheme(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
@@ -630,7 +741,7 @@ $('expJson').addEventListener('click', async () => {
   if (!hasCrypto()) { $('impMsg').textContent = 'Chiffrement indisponible : ouvre l\'application depuis son adresse https.'; return; }
   const pass = await askPassword({ title: 'Protéger la sauvegarde', text: 'Choisis un mot de passe d\'au moins 8 caractères. Il sera demandé à l\'import.', confirm: true });
   if (pass === null) return;
-  const plain = { ...db, settings: { disp: db.settings.disp } };   // le code PIN ne quitte jamais l'appareil
+  const plain = { ...db, settings: { disp: db.settings.disp, open: db.settings.open } };   // le code PIN ne quitte jamais l'appareil
   const file = await encryptJSON(plain, pass);
   db.settings.lastBackup = now(); save();
   download(`comptes_${stamp()}.json`, JSON.stringify(file), 'application/json'); renderReglages();
@@ -638,9 +749,9 @@ $('expJson').addEventListener('click', async () => {
 $('expCsv').addEventListener('click', () => {
   const n2 = v => String(Math.round(v * 100) / 100).replace('.', ',');
   const q = s => '"' + String(s ?? '').replace(/"/g, '""') + '"';
-  const rows = [['Date', 'Type', 'Groupe', 'Catégorie', 'Fixe / variable', 'Montant', 'Devise', 'Montant XPF', 'Montant EUR', 'Mode de paiement', 'Note']];
-  live().sort((a, b) => a.d < b.d ? -1 : 1).forEach(x => { const s = x.t === 'dep' ? -1 : 1, X = toXPF(x);
-    rows.push([x.d, x.t === 'dep' ? 'Dépense' : 'Revenu', q(catById(x.cat).g), q(catById(x.cat).name), x.t === 'dep' ? (FX[x.fx || catById(x.cat).fx] || '') : '', n2(s * x.a), x.c, n2(s * Math.round(X)), n2(s * X / RATE), x.t === 'dep' ? (PM[x.pm] || '') : '', q(x.n)]); });
+  const rows = [['Date', 'Type', 'Groupe', 'Catégorie', 'Fixe / variable', 'Montant', 'Devise', 'Montant XPF', 'Montant EUR', 'Mode de paiement', 'Note', 'Solde intermédiaire XPF']];
+  live().sort(chrono).forEach(x => { const s = x.t === 'dep' ? -1 : 1, X = toXPF(x);
+    rows.push([x.d, x.t === 'dep' ? 'Dépense' : 'Revenu', q(catById(x.cat).g), q(catById(x.cat).name), x.t === 'dep' ? (FX[x.fx || catById(x.cat).fx] || '') : '', n2(s * x.a), x.c, n2(s * Math.round(X)), n2(s * X / RATE), x.t === 'dep' ? (PM[x.pm] || '') : '', q(x.n), balances().after.has(x.id) ? n2(Math.round(balances().after.get(x.id))) : '']); });
   download(`comptes_${stamp()}.csv`, '﻿' + rows.map(r => r.join(';')).join('\r\n'), 'text/csv');
 });
 function mergeList(mine, theirs) {
@@ -662,9 +773,18 @@ $('impJson').addEventListener('change', async e => {
       }
     }
     if (!Array.isArray(data.tx) || !Array.isArray(data.cats)) throw new Error('format');
-    const valid = data.tx.filter(x => x && x.id && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && (x.t === 'dep' || x.t === 'rev') && isFinite(x.a) && (x.c === 'XPF' || x.c === 'EUR') && (!x.pm || x.pm in PM) && (!x.fx || x.fx in FX));
+    if (data.replace === true) {
+      const ok = await askConfirm('Remplacer toutes les données ?', `Ce fichier contient ${data.tx.length} opérations. Il remplace toutes les opérations et catégories de cet appareil. Tes réglages (code PIN, apparence) sont conservés.`, 'Remplacer');
+      if (!ok) { e.target.value = ''; return; }
+      db.tx = []; db.cats = [];
+    }
+    const valid = data.tx.filter(x => x && x.id && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && (x.t === 'dep' || x.t === 'rev') && isFinite(x.a) && (x.c === 'XPF' || x.c === 'EUR') && (!x.pm || x.pm in PM) && (!x.fx || x.fx in FX) && (x.o === undefined || isFinite(x.o)));
     const c = mergeList(db.cats, data.cats), t = mergeList(db.tx, valid);
-    db.cats = c.list; db.tx = t.list; save(); render();
+    db.cats = c.list; db.tx = t.list;
+    const so = data.settings && data.settings.open;
+    if (so && isFinite(so.a) && (data.replace === true || (so.u || 0) > ((db.settings.open || {}).u || 0))) db.settings.open = { a: +so.a, d: so.d || '', u: so.u || now() };
+    if (data.replace === true) db.settings.catv = 5;
+    save(); render();
     $('impMsg').textContent = `Import terminé : ${t.add} opération(s) ajoutée(s), ${t.upd} mise(s) à jour.`;
   } catch (err) { $('impMsg').textContent = 'Ce fichier n\'est pas une sauvegarde valide de l\'application.'; }
   e.target.value = '';
@@ -672,8 +792,13 @@ $('impJson').addEventListener('change', async e => {
 $('wipe').addEventListener('click', () => $('wipeConfirm').hidden = false);
 $('wipeNo').addEventListener('click', () => $('wipeConfirm').hidden = true);
 $('wipeYes').addEventListener('click', () => { db = fresh(); save(); renderPin(); $('wipeConfirm').hidden = true; render(); toast('Données effacées'); });
+$('openSave').addEventListener('click', () => {
+  const a = parseAmt($('openA').value || '0'); if (isNaN(a)) { toast('Montant invalide'); return; }
+  db.settings.open = { a: Math.round(a), d: $('openD').value || '', u: now() }; save(); toast('Solde de départ enregistré');
+});
 function renderReglages() {
   renderCats(); renderPin();
+  const op = db.settings.open || {}; $('openA').value = op.a ? String(op.a) : ''; $('openD').value = op.d || '';
   const lb = db.settings.lastBackup;
   $('lastBackup').textContent = `${live().length} opération(s) sur cet appareil. ` + (lb ? 'Dernière sauvegarde : ' + new Date(lb).toLocaleString('fr-FR') + '.' : 'Aucune sauvegarde exportée pour l\'instant.');
 }
@@ -699,6 +824,15 @@ async function decryptJSON(f, pass) {
   const key = await pbkdf2(pass, fromB64(f.salt), f.iter || 310000);
   const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(f.iv) }, key, fromB64(f.data));
   return JSON.parse(TD.decode(pt));
+}
+function askConfirm(title, text, yes) {
+  return new Promise(res => {
+    const d = $('cfDlg'); $('cfTitle').textContent = title; $('cfText').textContent = text; $('cfYes').textContent = yes;
+    const done = v => { d.close(); $('cfForm').onsubmit = null; $('cfNo').onclick = null; res(v); };
+    $('cfNo').onclick = () => done(false); d.oncancel = e => { e.preventDefault(); done(false); };
+    $('cfForm').onsubmit = e => { e.preventDefault(); done(true); };
+    d.showModal();
+  });
 }
 function askPassword({ title, text, confirm }) {
   return new Promise(res => {
@@ -827,6 +961,7 @@ function render() {
   if (view === 'journal') renderJournal();
   if (view === 'stats') renderStats();
   if (view === 'reglages') renderReglages();
+  if (view === 'solde') renderSolde();
 }
 render();
 if (db.settings.pin) lockNow(); else document.documentElement.classList.remove('locked');
