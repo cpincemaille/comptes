@@ -107,6 +107,8 @@ nav.tabs svg{display:block}
 #jList.compact .tx small,#jList.compact .tx .orig{display:none}
 #jList.compact .tx{padding:6px 10px}
 #compactBtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ssum{background:var(--soft);border-radius:10px;padding:8px 12px;margin:8px 0 2px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:13px}
+.ssum b{font-size:15px}.ssum .lbl{color:var(--mute);font-size:12px}
 .list{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .tx small{grid-column:1;color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tx .orig{grid-column:2;text-align:right;color:var(--mute);font-size:12px}
@@ -210,6 +212,10 @@ dialog h2{margin:0 0 8px;font-size:19px}
  <div class="kpis" id="jKpis"></div>
  <div class="row" style="flex-wrap:nowrap;gap:6px"><input id="search" type="search" placeholder="Rechercher" style="flex:1">
   <button class="btn" id="compactBtn" aria-pressed="false" title="Vue condensée" aria-label="Vue condensée" style="flex:none;width:44px;padding:0;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="cmpIco" d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button></div>
+ <div class="seg sscope" role="group" aria-label="Étendue de la recherche" hidden style="margin-top:8px">
+  <button type="button" data-v="m">Ce mois</button><button type="button" data-v="all">Tous les mois</button>
+ </div>
+ <div id="searchSum" class="ssum" role="status" hidden></div>
  <div id="jList"></div>
 </section>
 
@@ -559,16 +565,27 @@ function renderJournal() {
   const list = ofMonth(month), endD = month === mKey(today()) ? today() : month + '-31', eb = balanceAt(endD);
   kpis($('jKpis'), totals(list), [(month === mKey(today()) ? 'Solde actuel' : 'Solde fin de mois') + (db.settings.disp === 'EUR' ? ' (€)' : ' (XPF)'), (eb < 0 ? '−' : '') + fmt(Math.abs(eb)).replace(/\s?(XPF|€)$/, ''), eb]);
   const q = $('search').value.trim().toLowerCase();
-  const f = q ? list.filter(x => (x.n || '').toLowerCase().includes(q) || catById(x.cat).name.toLowerCase().includes(q) || (catById(x.cat).g || '').toLowerCase().includes(q) || (PM[x.pm] || '').toLowerCase().includes(q) || String(x.a).includes(q.replace(',', '.'))) : list;
-  if (!f.length) { $('jList').innerHTML = `<p class="empty">${q ? 'Aucun résultat ce mois-ci.' : 'Aucune opération ce mois-ci.'}</p>`; return; }
+  document.querySelector('.seg.sscope').hidden = !q;
+  const src = q && searchAll ? live() : list;
+  const f = q ? src.filter(x => (x.n || '').toLowerCase().includes(q) || catById(x.cat).name.toLowerCase().includes(q) || (catById(x.cat).g || '').toLowerCase().includes(q) || (PM[x.pm] || '').toLowerCase().includes(q) || String(x.a).includes(q.replace(',', '.'))) : list;
+  if (q && f.length) {
+    const t = totals(f), parts = [`<span class="lbl">${f.length} résultat${f.length > 1 ? 's' : ''}${searchAll ? ' sur tous les mois' : ''}</span>`];
+    if (t.dep) parts.push(`<span><span class="lbl">Dépenses</span> <b class="num neg">${t.dep > 0 ? '− ' : '+ '}${fmt(Math.abs(t.dep))}</b></span>`);
+    if (t.rev) parts.push(`<span><span class="lbl">Revenus</span> <b class="num pos">+ ${fmt(t.rev)}</b></span>`);
+    if (t.dep && t.rev) parts.push(`<span><span class="lbl">Net</span> <b class="num ${t.sol >= 0 ? 'pos' : 'neg'}">${t.sol >= 0 ? '+ ' : '− '}${fmt(Math.abs(t.sol))}</b></span>`);
+    $('searchSum').innerHTML = parts.join(''); $('searchSum').hidden = false;
+  } else $('searchSum').hidden = true;
+  if (!f.length) { $('jList').innerHTML = `<p class="empty">${q ? (searchAll ? 'Aucun résultat.' : 'Aucun résultat ce mois-ci.') : 'Aucune opération ce mois-ci.'}</p>`; return; }
   const by = {}; f.forEach(x => (by[x.d] = by[x.d] || []).push(x));
   $('jList').innerHTML = Object.keys(by).sort().reverse().map(d => {
-    const t = totals(by[d]), lbl = new Date(d + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
+    const t = totals(by[d]), lbl = new Date(d + 'T12:00').toLocaleDateString('fr-FR', q && searchAll ? {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'} : {weekday: 'long', day: 'numeric', month: 'long'});
     const closed = (db.settings.closedDays || []).includes(d), Lbl = lbl.charAt(0).toUpperCase() + lbl.slice(1);
     return `<div class="day" role="button" tabindex="0" data-day="${esc(d)}" aria-expanded="${!closed}"><span>${esc(Lbl)}</span><span class="num">${t.dep > 0 ? '− ' + fmt(t.dep) : t.dep < 0 ? '+ ' + fmt(-t.dep) : ''}${t.dep && t.rev ? ' · ' : ''}${t.rev ? '+ ' + fmt(t.rev) : ''}</span></div>
      <div class="list"${closed ? ' hidden' : ''}>${by[d].sort((a, b) => ord(b) - ord(a)).map(txRow).join('')}</div>`;
   }).join('');
 }
+let searchAll = false;
+seg('.seg.sscope', 'm', v => { searchAll = v === 'all'; renderJournal(); });
 $('search').addEventListener('input', renderJournal);
 function applyCompact() {
   const on = !!db.settings.compact;
