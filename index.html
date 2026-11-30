@@ -68,9 +68,11 @@ details.grp>summary span::before{content:"▸ ";color:var(--mute)}details.grp[op
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav.tabs button{flex:1;max-width:190px;min-height:52px;border:0;background:none;cursor:pointer;font-size:13px;color:var(--mute)}
-nav.tabs button[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--ink)}
+nav.tabs button[aria-current=page]{color:var(--dep);font-weight:700;box-shadow:inset 0 3px 0 var(--dep)}
 nav.tabs button{display:flex;align-items:center;justify-content:center}
-nav.tabs button[data-view=saisie]{color:var(--dep)}nav.tabs button[data-view=saisie][aria-current=page]{color:var(--dep)}
+nav.tabs .ico{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+nav.tabs button[aria-current=page] .ico{background:var(--dep);color:#fff}
+nav.tabs button[aria-current=page] .ring{display:none}
 nav.tabs svg{display:block}
 .monthnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .monthnav strong{font-size:17px;text-transform:capitalize}
@@ -81,8 +83,15 @@ nav.tabs svg{display:block}
 .kpi b{font-size:clamp(14px,4vw,19px)}
 .pos{color:var(--rev)}.neg{color:var(--dep)}
 .day{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;margin:12px 4px 4px}.day span:first-child::first-letter{text-transform:uppercase}
+.day{cursor:pointer;user-select:none;padding:4px 0}
+.day span:first-child::before{content:"▾";display:inline-block;width:14px;color:var(--mute)}
+.day[aria-expanded=false] span:first-child::before{content:"▸"}
+.day[aria-expanded=false]{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;color:var(--ink)}
 .tx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;background:var(--card)}
 .tx:first-of-type{border-radius:12px 12px 0 0}.tx:last-child{border-bottom:0;border-radius:0 0 12px 12px}
+#jList.compact .tx small,#jList.compact .tx .orig{display:none}
+#jList.compact .tx{padding:6px 10px}
+#compactBtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .list{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .tx small{grid-column:1;color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tx .orig{grid-column:2;text-align:right;color:var(--mute);font-size:12px}
@@ -121,18 +130,18 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);co
 dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog h2{margin:0 0 8px;font-size:19px}
 @media(min-width:900px){body{font-size:15px}nav.tabs{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line)}
- nav.tabs button[aria-current=page]{box-shadow:inset 0 -3px 0 var(--ink)}
+ nav.tabs button[aria-current=page]{box-shadow:inset 0 -3px 0 var(--dep)}
  body{padding-top:64px;padding-bottom:24px}.toast{bottom:24px}}
 @media(prefers-reduced-motion:no-preference){.fill{transition:width .4s ease}}
 </style>
 </head>
 <body>
 <nav class="tabs" aria-label="Sections">
- <button data-view="saisie" aria-current="page" aria-label="Saisir" title="Saisir"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M12 7v10M7 12h10" stroke="var(--card)" stroke-width="2.4"/></svg></button>
- <button data-view="journal" aria-label="Journal" title="Journal"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
- <button data-view="stats" aria-label="Statistiques" title="Statistiques"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><rect x="5" y="12" width="3" height="6" rx="1"/><rect x="10.5" y="7" width="3" height="11" rx="1"/><rect x="16" y="10" width="3" height="8" rx="1"/></svg></button>
- <button data-view="solde" aria-label="Solde" title="Solde"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M6 15l4-5 4 3 6-7"/></svg></button>
- <button data-view="reglages" aria-label="Réglages" title="Réglages"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.99,10.29 L21.51,10.66 L21.51,13.34 L18.99,13.71 L18.16,15.74 L19.67,17.77 L17.77,19.67 L15.74,18.16 L13.71,18.99 L13.34,21.51 L10.66,21.51 L10.29,18.99 L8.26,18.16 L6.23,19.67 L4.33,17.77 L5.84,15.74 L5.01,13.71 L2.49,13.34 L2.49,10.66 L5.01,10.29 L5.84,8.26 L4.33,6.23 L6.23,4.33 L8.26,5.84 L10.29,5.01 L10.66,2.49 L13.34,2.49 L13.71,5.01 L15.74,5.84 L17.77,4.33 L19.67,6.23 L18.16,8.26Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+ <button data-view="saisie" aria-current="page" aria-label="Saisir" title="Saisir"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10" stroke-width="2.4"/></svg></span></button>
+ <button data-view="journal" aria-label="Journal" title="Journal"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span></button>
+ <button data-view="stats" aria-label="Statistiques" title="Statistiques"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><rect x="5" y="12" width="3" height="6" rx="1"/><rect x="10.5" y="7" width="3" height="11" rx="1"/><rect x="16" y="10" width="3" height="8" rx="1"/></svg></span></button>
+ <button data-view="solde" aria-label="Solde" title="Solde"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M6 15l4-5 4 3 6-7"/></svg></span></button>
+ <button data-view="reglages" aria-label="Réglages" title="Réglages"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.99,10.29 L21.51,10.66 L21.51,13.34 L18.99,13.71 L18.16,15.74 L19.67,17.77 L17.77,19.67 L15.74,18.16 L13.71,18.99 L13.34,21.51 L10.66,21.51 L10.29,18.99 L8.26,18.16 L6.23,19.67 L4.33,17.77 L5.84,15.74 L5.01,13.71 L2.49,13.34 L2.49,10.66 L5.01,10.29 L5.84,8.26 L4.33,6.23 L6.23,4.33 L8.26,5.84 L10.29,5.01 L10.66,2.49 L13.34,2.49 L13.71,5.01 L15.74,5.84 L17.77,4.33 L19.67,6.23 L18.16,8.26Z"/><circle cx="12" cy="12" r="3"/></svg></span></button>
 </nav>
 
 <main>
@@ -183,7 +192,8 @@ dialog h2{margin:0 0 8px;font-size:19px}
 <section id="v-journal" hidden>
  <div class="monthnav"><button class="btn" data-m="-1" aria-label="Mois précédent">‹</button><strong class="mlabel"></strong><button class="btn" data-m="1" aria-label="Mois suivant">›</button></div>
  <div class="kpis" id="jKpis"></div>
- <input id="search" type="search" placeholder="Rechercher (note, catégorie, montant)">
+ <div class="row" style="flex-wrap:nowrap;gap:6px"><input id="search" type="search" placeholder="Rechercher" style="flex:1">
+  <button class="btn" id="compactBtn" aria-pressed="false" title="Vue condensée" aria-label="Vue condensée" style="flex:none;width:44px;padding:0;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="cmpIco" d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button></div>
  <div id="jList"></div>
 </section>
 
@@ -526,12 +536,26 @@ function renderJournal() {
   const by = {}; f.forEach(x => (by[x.d] = by[x.d] || []).push(x));
   $('jList').innerHTML = Object.keys(by).sort().reverse().map(d => {
     const t = totals(by[d]), lbl = new Date(d + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
-    return `<div class="day"><span>${esc(lbl)}</span><span class="num">${t.dep > 0 ? '− ' + fmt(t.dep) : t.dep < 0 ? '+ ' + fmt(-t.dep) : ''}${t.dep && t.rev ? ' · ' : ''}${t.rev ? '+ ' + fmt(t.rev) : ''}</span></div>
-     <div class="list">${by[d].sort((a, b) => ord(b) - ord(a)).map(txRow).join('')}</div>`;
+    const closed = (db.settings.closedDays || []).includes(d), Lbl = lbl.charAt(0).toUpperCase() + lbl.slice(1);
+    return `<div class="day" role="button" tabindex="0" data-day="${esc(d)}" aria-expanded="${!closed}"><span>${esc(Lbl)}</span><span class="num">${t.dep > 0 ? '− ' + fmt(t.dep) : t.dep < 0 ? '+ ' + fmt(-t.dep) : ''}${t.dep && t.rev ? ' · ' : ''}${t.rev ? '+ ' + fmt(t.rev) : ''}</span></div>
+     <div class="list"${closed ? ' hidden' : ''}>${by[d].sort((a, b) => ord(b) - ord(a)).map(txRow).join('')}</div>`;
   }).join('');
 }
 $('search').addEventListener('input', renderJournal);
-$('jList').addEventListener('click', e => { const t = e.target.closest('.tx'); if (t) editTx(t.dataset.id); });
+function applyCompact() {
+  const on = !!db.settings.compact;
+  $('jList').classList.toggle('compact', on); $('compactBtn').setAttribute('aria-pressed', on);
+  $('compactBtn').title = on ? 'Vue détaillée' : 'Vue condensée';
+  $('cmpIco').setAttribute('d', on ? 'M4 6h16M4 10h16M4 14h16M4 18h16' : 'M4 6h16M4 10h10M4 14h16M4 18h10');
+}
+$('compactBtn').addEventListener('click', () => { db.settings.compact = !db.settings.compact; save(); applyCompact(); });
+applyCompact();
+$('jList').addEventListener('click', e => {
+  const h = e.target.closest('.day');
+  if (h) { const d = h.dataset.day, set = new Set(db.settings.closedDays || []); set.has(d) ? set.delete(d) : set.add(d); db.settings.closedDays = [...set]; save(); renderJournal(); return; }
+  const t = e.target.closest('.tx'); if (t) editTx(t.dataset.id);
+});
+$('jList').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.day')) { e.preventDefault(); e.target.click(); } });
 
 /* ---------- Statistiques ---------- */
 seg('.seg.per', period, v => { period = v; renderStats(); });
