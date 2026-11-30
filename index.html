@@ -44,6 +44,21 @@ label{display:block;font-size:12px;color:var(--mute);margin:8px 0 3px}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{flex:1;min-height:38px;border:0;background:transparent;cursor:pointer;padding:0 8px;font-size:14px}
 .seg.cur button{min-width:56px;padding:0 10px}
+.seg.evoview button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;font-size:11px}
+.evo-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}.evo-k small{display:block;color:var(--mute);font-size:11px}.evo-k b{font-size:16px}
+.up{color:var(--dep);font-weight:600}.dn{color:var(--rev);font-weight:600}
+.evo-row{display:grid;grid-template-columns:minmax(0,1fr) 64px auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}.evo-row:last-child{border-bottom:0}
+.evo-row b{font-size:13px}.evo-row small{font-size:11px;color:var(--mute)}
+.mini{display:flex;align-items:flex-end;gap:2px;height:30px}.mini i{flex:1;border-radius:2px 2px 0 0;min-height:1px;background:var(--dep);opacity:.4}.mini i.last{opacity:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.tile .tn{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:600;color:var(--mute)}.tile .tn i{width:8px;height:8px;border-radius:50%;flex:none}
+.tile b{display:block;font-size:17px;margin-top:2px}.tile .mini{height:40px;margin-top:6px}
+.tile .ml{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin-top:2px}
+.legs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}
+.lg{display:flex;gap:6px;align-items:center;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);cursor:pointer;text-align:left;color:inherit;font-family:inherit;min-height:36px}
+.lg i{width:9px;height:9px;border-radius:2px;flex:none}.lg span{margin-left:auto;color:var(--mute);white-space:nowrap;padding-left:8px}
+.lg[aria-pressed=true]{border-color:var(--ink);background:var(--soft);font-weight:600}
 .seg.pm button{font-size:12px;padding:0 4px;flex:1 1 auto}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
 .seg.type button[data-v=dep][aria-pressed=true]{background:var(--dep);color:#fff}
@@ -68,10 +83,10 @@ details.grp>summary span::before{content:"▸ ";color:var(--mute)}details.grp[op
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav.tabs button{flex:1;max-width:190px;min-height:52px;border:0;background:none;cursor:pointer;font-size:13px;color:var(--mute)}
-nav.tabs button[aria-current=page]{color:var(--dep);font-weight:700;box-shadow:inset 0 3px 0 var(--dep)}
+nav.tabs button[aria-current=page]{font-weight:700}
 nav.tabs button{display:flex;align-items:center;justify-content:center}
 nav.tabs .ico{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center}
-nav.tabs button[aria-current=page] .ico{background:var(--dep);color:#fff}
+nav.tabs button[aria-current=page]{background:var(--dep);color:#fff}
 nav.tabs button[aria-current=page] .ring{display:none}
 nav.tabs svg{display:block}
 .monthnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -130,7 +145,7 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);co
 dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog h2{margin:0 0 8px;font-size:19px}
 @media(min-width:900px){body{font-size:15px}nav.tabs{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line)}
- nav.tabs button[aria-current=page]{box-shadow:inset 0 -3px 0 var(--dep)}
+
  body{padding-top:64px;padding-bottom:24px}.toast{bottom:24px}}
 @media(prefers-reduced-motion:no-preference){.fill{transition:width .4s ease}}
 </style>
@@ -140,6 +155,7 @@ dialog h2{margin:0 0 8px;font-size:19px}
  <button data-view="saisie" aria-current="page" aria-label="Saisir" title="Saisir"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10" stroke-width="2.4"/></svg></span></button>
  <button data-view="journal" aria-label="Journal" title="Journal"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span></button>
  <button data-view="stats" aria-label="Statistiques" title="Statistiques"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><rect x="5" y="12" width="3" height="6" rx="1"/><rect x="10.5" y="7" width="3" height="11" rx="1"/><rect x="16" y="10" width="3" height="8" rx="1"/></svg></span></button>
+ <button data-view="evo" aria-label="Évolution" title="Évolution"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M6 17v-4M11 17V8M16 17v-6"/><path d="M5 9l5-5 4 3 6-4"/></svg></span></button>
  <button data-view="solde" aria-label="Solde" title="Solde"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M6 15l4-5 4 3 6-7"/></svg></span></button>
  <button data-view="reglages" aria-label="Réglages" title="Réglages"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.99,10.29 L21.51,10.66 L21.51,13.34 L18.99,13.71 L18.16,15.74 L19.67,17.77 L17.77,19.67 L15.74,18.16 L13.71,18.99 L13.34,21.51 L10.66,21.51 L10.29,18.99 L8.26,18.16 L6.23,19.67 L4.33,17.77 L5.84,15.74 L5.01,13.71 L2.49,13.34 L2.49,10.66 L5.01,10.29 L5.84,8.26 L4.33,6.23 L6.23,4.33 L8.26,5.84 L10.29,5.01 L10.66,2.49 L13.34,2.49 L13.71,5.01 L15.74,5.84 L17.77,4.33 L19.67,6.23 L18.16,8.26Z"/><circle cx="12" cy="12" r="3"/></svg></span></button>
 </nav>
@@ -219,6 +235,18 @@ dialog h2{margin:0 0 8px;font-size:19px}
 </section>
 
 <!-- REGLAGES -->
+<section id="v-evo" hidden>
+ <h1>Évolution des dépenses</h1>
+ <div class="seg evoview" role="group" aria-label="Type de vue" style="margin-bottom:8px">
+  <button type="button" data-v="guide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8 13v-2M11 13V9M14 13v-3"/></svg><span>Détail</span></button>
+  <button type="button" data-v="mosaic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Mosaïque</span></button>
+  <button type="button" data-v="stack"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><rect x="5" y="11" width="4" height="7"/><path d="M5 14h4"/><rect x="15" y="5" width="4" height="13"/><path d="M15 9h4M15 13h4"/></svg><span>Empilé</span></button>
+ </div>
+ <div class="seg evoper" role="group" aria-label="Période" style="margin-bottom:10px">
+  <button type="button" data-v="2">2 mois</button><button type="button" data-v="3">3 mois</button><button type="button" data-v="6">6 mois</button><button type="button" data-v="12">1 an</button>
+ </div>
+ <div id="evoBody"></div>
+</section>
 <section id="v-solde" hidden>
  <h1>Solde du compte</h1>
  <div class="kpis" id="bKpis"></div>
@@ -648,6 +676,118 @@ svg.addEventListener('pointermove', showTip); svg.addEventListener('pointerdown'
 svg.addEventListener('pointerleave', () => tip.style.display = 'none');
 svg.addEventListener('click', e => { const r = e.target.closest('.hit'); if (r) { month = chartData.series[+r.dataset.i].m; renderStats(); } });
 
+/* ---------- Évolution ---------- */
+const evo = Object.assign({ v: 'guide', p: 6, g: null, sub: null, iso: null }, db.settings.evo || {});
+const evoSave = () => { db.settings.evo = { v: evo.v, p: evo.p, g: evo.g }; save(); };
+const setEvoV = seg('.seg.evoview', evo.v, v => { evo.v = v; evoSave(); renderEvo(); });
+seg('.seg.evoper', String(evo.p), v => { evo.p = +v; evoSave(); renderEvo(); });
+const SUBCOL = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#6a4ce2','#ec4647','#5b6770','#0d7680','#8a6d3b'];
+function evoMonths() { const cur = mKey(today()), a = []; for (let i = evo.p - 1; i >= 0; i--) a.push(shiftM(cur, -i)); return a; }
+function evoData(ms) {   // montants par groupe et par sous-catégorie, mois par mois (XPF)
+  const G = {}, S = {}, idx = Object.fromEntries(ms.map((m, i) => [m, i]));
+  live().forEach(x => {
+    if (x.t !== 'dep') return; const i = idx[mKey(x.d)]; if (i === undefined) return;
+    const c = catById(x.cat), g = c.g || 'AUTRES', v = toXPF(x);
+    (G[g] = G[g] || ms.map(() => 0))[i] += v;
+    ((S[g] = S[g] || {})[x.cat] = S[g][x.cat] || ms.map(() => 0))[i] += v;
+  });
+  return { G, S };
+}
+const mShort = m => mName(m, true).replace('.', '');
+const sum = a => a.reduce((s, v) => s + v, 0);
+function deltaHtml(a, b) { if (!a && !b) return '<small>—</small>'; if (!a) return '<small>nouveau</small>'; const d = (b - a) / a * 100; return `<span class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(0)} %</span>`; }
+function mini(vals, col) { const mx = Math.max(...vals, 1); return `<div class="mini">${vals.map((v, i) => `<i class="${i === vals.length - 1 ? 'last' : ''}" style="height:${(v / mx * 100).toFixed(1)}%;${col ? 'background:' + col : ''}"></i>`).join('')}</div>`; }
+function renderEvo() {
+  setEvoV(evo.v);
+  const ms = evoMonths(), D = evoData(ms), n = ms.length, el = $('evoBody');
+  const groups = Object.keys(D.G).sort((a, b) => sum(D.G[b]) - sum(D.G[a]));
+  if (!groups.length) { el.innerHTML = '<p class="empty">Aucune dépense sur cette période.</p>'; return; }
+  const curLbl = mName(ms[n - 1]).split(' ')[0], prevLbl = mName(ms[n - 2]).split(' ')[0];
+  if (evo.v === 'mosaic') {
+    el.innerHTML = `<p class="small" style="margin:0 0 8px">Dépenses de ${esc(curLbl)} par groupe, comparées à ${esc(prevLbl)}. Touche une carte pour le détail.</p><div class="tiles">` +
+      groups.map(g => { const v = D.G[g]; return `<button type="button" class="tile" data-g="${esc(g)}"><div class="tn"><i style="background:${esc(groupColor(g))}"></i>${esc(g)}</div>
+        <b class="num">${fmt(v[n - 1])}</b>${deltaHtml(v[n - 2], v[n - 1])}${mini(v, groupColor(g))}<div class="ml"><span>${esc(mShort(ms[0]))}</span><span>${esc(mShort(ms[n - 1]))}</span></div></button>`; }).join('') + '</div>';
+    return;
+  }
+  if (evo.v === 'stack') {
+    const iso = evo.iso && D.G[evo.iso] ? evo.iso : null;
+    const keys = iso ? Object.keys(D.S[iso]).sort((a, b) => sum(D.S[iso][b]) - sum(D.S[iso][a])) : groups;
+    const val = k => iso ? D.S[iso][k] : D.G[k], col = (k, i) => iso ? SUBCOL[i % SUBCOL.length] : groupColor(k), name = k => iso ? catById(k).name : k;
+    evoStack = { ms, keys: keys.map((k, i) => ({ name: name(k), col: col(k, i), v: val(k) })) };
+    el.innerHTML = `<div class="card">${iso ? `<button class="btn" id="evoBack" style="margin-bottom:6px">‹ Tous les groupes</button><div class="small" style="margin-bottom:4px"><b>${esc(iso)}</b> par sous-catégorie</div>` : ''}
+      <div class="fig" style="height:240px"><svg id="evoSvg" role="img" aria-label="Dépenses empilées par mois"></svg><div class="tip" id="evoTip"></div></div></div>
+      <div class="card"><h2 style="margin-top:0">${esc(curLbl.charAt(0).toUpperCase() + curLbl.slice(1))} · ${iso ? 'sous-catégories' : 'touche un groupe pour le détailler'}</h2><div class="legs">` +
+      keys.map((k, i) => `<button type="button" class="lg" ${iso ? '' : `data-iso="${esc(k)}"`}><i style="background:${esc(col(k, i))}"></i>${esc(name(k))}<span class="num">${fmt(val(k)[n - 1])}</span></button>`).join('') + '</div></div>';
+    drawStack(); return;
+  }
+  // vue Détail
+  if (!evo.g || !groups.includes(evo.g)) evo.g = groups[0];
+  const subs = D.S[evo.g], subIds = Object.keys(subs).sort((a, b) => sum(subs[b]) - sum(subs[a]));
+  if (evo.sub && !subs[evo.sub]) evo.sub = null;
+  const v = evo.sub ? subs[evo.sub] : D.G[evo.g], avg = sum(v) / n;
+  evoGuide = { ms, v, avg };
+  el.innerHTML = `<div class="groups">${groups.map(g => `<button type="button" class="gp" data-eg="${esc(g)}" aria-pressed="${g === evo.g}"><i style="background:${esc(groupColor(g))}"></i>${esc(g)}</button>`).join('')}</div>
+    <div class="groups"><button type="button" class="gp" data-es="" aria-pressed="${!evo.sub}">Toutes</button>${subIds.map(id => `<button type="button" class="gp" data-es="${esc(id)}" aria-pressed="${id === evo.sub}">${esc(catById(id).name)}</button>`).join('')}</div>
+    <div class="card"><div class="evo-k"><div><small style="text-transform:capitalize">${esc(curLbl)}</small><b class="num">${fmt(v[n - 1])}</b></div><div><small>Moyenne ${n} mois</small><b class="num">${fmt(avg)}</b></div><div><small>vs ${esc(prevLbl)}</small><b>${deltaHtml(v[n - 2], v[n - 1])}</b></div></div>
+    <div class="fig" style="height:210px"><svg id="evoSvg" role="img" aria-label="Évolution mensuelle"></svg><div class="tip" id="evoTip"></div></div></div>` +
+    (evo.sub ? '' : `<div class="card"><h2 style="margin-top:0">Par sous-catégorie</h2>${subIds.map(id => `<div class="evo-row" data-es="${esc(id)}"><div><b>${esc(catById(id).name)}</b><br>${deltaHtml(subs[id][n - 2], subs[id][n - 1])} <small>vs ${esc(prevLbl)}</small></div>${mini(subs[id])}<b class="num" style="text-align:right">${fmt(subs[id][n - 1])}</b></div>`).join('')}</div>`);
+  drawGuide();
+}
+let evoGuide = null, evoStack = null;
+function evoTip(html, x, box) { const t = $('evoTip'); if (!t) return; t.innerHTML = html; t.style.display = 'block'; t.style.left = Math.min(Math.max(0, x - t.offsetWidth / 2), box.width - t.offsetWidth) + 'px'; t.style.top = '0px'; }
+function drawGuide() {
+  const svg = $('evoSvg'); if (!svg || !evoGuide || evo.v !== 'guide') return;
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
+  const { ms, v, avg } = evoGuide, n = ms.length, T = 22, B = 22, ih = H - T - B, step = W / n, bw = Math.min(56, step * 0.6);
+  const mx = Math.max(...v, 1) * 1.08, y = val => T + ih - val / mx * ih;
+  let h = '';
+  v.forEach((val, i) => {
+    const x = step * i + (step - bw) / 2;
+    h += `<rect x="${x}" y="${y(val)}" width="${bw}" height="${Math.max(0, T + ih - y(val))}" rx="3" fill="var(--dep)" opacity="${i === n - 1 ? 1 : .45}"/>`;
+    if (n <= 6 || i === n - 1) h += `<text x="${x + bw / 2}" y="${y(val) - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${esc(shortAmt(val))}</text>`;
+    if (n <= 6 || i % 2 === 1 || i === n - 1) h += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(mShort(ms[i]))}</text>`;
+    h += `<rect class="hit" data-i="${i}" x="${step * i}" y="0" width="${step}" height="${H}" fill="transparent"/>`;
+  });
+  h += `<line x1="0" x2="${W}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".5" pointer-events="none"/><text x="2" y="${y(avg) - 4}" font-size="10" fill="var(--mute)" pointer-events="none">moyenne</text>`;
+  svg.innerHTML = h;
+}
+function drawStack() {
+  const svg = $('evoSvg'); if (!svg || !evoStack || evo.v !== 'stack') return;
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
+  const { ms, keys } = evoStack, n = ms.length, T = 20, B = 22, ih = H - T - B, step = W / n, bw = Math.min(56, step * 0.6);
+  const tot = ms.map((_, i) => keys.reduce((s, k) => s + k.v[i], 0)), mx = Math.max(...tot, 1) * 1.08;
+  let h = '';
+  ms.forEach((m, i) => {
+    const x = step * i + (step - bw) / 2; let yb = T + ih;
+    keys.forEach((k, j) => { const hh = k.v[i] / mx * ih; if (hh > 0) { h += `<rect class="seg2" data-i="${i}" data-k="${j}" x="${x}" y="${yb - hh}" width="${bw}" height="${Math.max(hh - 1.5, .5)}" fill="${esc(k.col)}"/>`; yb -= hh; } });
+    if (n <= 6 || i === n - 1) h += `<text x="${x + bw / 2}" y="${yb - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${esc(shortAmt(tot[i]))}</text>`;
+    if (n <= 6 || i % 2 === 1 || i === n - 1) h += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(mShort(m))}</text>`;
+  });
+  svg.innerHTML = h; evoStack.tot = tot; evoStack.step = step;
+}
+const evoRO = new ResizeObserver(() => { drawGuide(); drawStack(); }); evoRO.observe($('evoBody'));
+$('evoBody').addEventListener('click', e => {
+  const t = e.target.closest('[data-g],[data-eg],[data-es],[data-iso],#evoBack'); if (!t) return;
+  if (t.id === 'evoBack') { evo.iso = null; renderEvo(); return; }
+  if (t.dataset.g) { evo.v = 'guide'; evo.g = t.dataset.g; evo.sub = null; evoSave(); renderEvo(); window.scrollTo(0, 0); return; }
+  if (t.dataset.eg) { evo.g = t.dataset.eg; evo.sub = null; evoSave(); renderEvo(); return; }
+  if (t.dataset.es !== undefined) { evo.sub = t.dataset.es || null; renderEvo(); window.scrollTo(0, 0); return; }
+  if (t.dataset.iso) { evo.iso = t.dataset.iso; renderEvo(); }
+});
+$('evoBody').addEventListener('pointermove', evoHover); $('evoBody').addEventListener('pointerdown', evoHover);
+$('evoBody').addEventListener('pointerleave', () => { const t = $('evoTip'); if (t) t.style.display = 'none'; });
+function evoHover(e) {
+  const svg = $('evoSvg'); if (!svg || !svg.contains(e.target)) { const t = $('evoTip'); if (t) t.style.display = 'none'; return; }
+  const box = svg.getBoundingClientRect();
+  if (evo.v === 'guide' && evoGuide) {
+    const r = e.target.closest('.hit'); if (!r) return; const i = +r.dataset.i;
+    evoTip(`<b style="text-transform:capitalize">${esc(mName(evoGuide.ms[i]))}</b><br>${esc(fmt(evoGuide.v[i]))}`, (i + .5) * box.width / evoGuide.ms.length, box);
+  } else if (evo.v === 'stack' && evoStack) {
+    const r = e.target.closest('.seg2'); if (!r) return; const i = +r.dataset.i, k = evoStack.keys[+r.dataset.k];
+    evoTip(`<b style="text-transform:capitalize">${esc(mName(evoStack.ms[i]))}</b><br>${esc(k.name)} : ${esc(fmt(k.v[i]))}<br><span style="opacity:.75">Total : ${esc(fmt(evoStack.tot[i]))}</span>`, (i + .5) * evoStack.step, box);
+  }
+}
+
 /* ---------- Solde : graphique ---------- */
 let bPer = 6, bData = null;
 seg('.seg.bper', String(bPer), v => { bPer = +v; renderSolde(); });
@@ -720,6 +860,7 @@ function applyTheme() {
   document.querySelector('meta[name=theme-color]').content = dark ? '#1c1512' : '#0d7680';
   if (typeof drawChart === 'function') drawChart();
   if (typeof drawBal === 'function') drawBal();
+  if (typeof renderEvo === 'function' && view === 'evo') renderEvo();
 }
 seg('.seg.theme', db.settings.theme || 'auto', v => { db.settings.theme = v; save(); applyTheme(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
@@ -986,6 +1127,7 @@ function render() {
   if (view === 'stats') renderStats();
   if (view === 'reglages') renderReglages();
   if (view === 'solde') renderSolde();
+  if (view === 'evo') renderEvo();
 }
 render();
 if (db.settings.pin) lockNow(); else document.documentElement.classList.remove('locked');
