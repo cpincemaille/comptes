@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Comptes">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
+<link rel="icon" href="icon-192-v2.png">
 <title>Mes comptes</title>
 <script>try{var d=JSON.parse(localStorage.getItem('comptes.v1'));if(d&&d.settings){if(d.settings.pin)document.documentElement.classList.add('locked');if(d.settings.theme==='light'||d.settings.theme==='dark')document.documentElement.dataset.theme=d.settings.theme}}catch(e){}</script>
 <style>
@@ -44,6 +44,11 @@ label{display:block;font-size:12px;color:var(--mute);margin:8px 0 3px}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{flex:1;min-height:38px;border:0;background:transparent;cursor:pointer;padding:0 8px;font-size:14px}
 .seg.cur button{min-width:56px;padding:0 10px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.tcard h3{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;gap:8px}.tcard h3 small{font-weight:400;color:var(--mute);font-size:12px}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:13px}.tgrid span{color:var(--mute)}.tgrid b{text-align:right}
+.tgrid .sep{grid-column:1/-1;border-top:1px solid var(--line);margin:3px 0}
+.tag{font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px;background:var(--soft);color:var(--ink)}
 .seg.evoview button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;font-size:11px}
 .evo-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}.evo-k small{display:block;color:var(--mute);font-size:11px}.evo-k b{font-size:16px}
 .up{color:var(--dep);font-weight:600}.dn{color:var(--rev);font-weight:600}
@@ -82,12 +87,13 @@ details.grp>summary span::before{content:"▸ ";color:var(--mute)}details.grp[op
 .chip[aria-pressed=true]{border-color:var(--ink);background:var(--soft);font-weight:600}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav.tabs button{flex:1;max-width:190px;min-height:52px;border:0;background:none;cursor:pointer;font-size:13px;color:var(--mute)}
+nav.tabs button{flex:1;max-width:190px;min-height:56px;border:0;background:none;cursor:pointer;font-size:13px;color:var(--mute)}
 nav.tabs button[aria-current=page]{font-weight:700}
-nav.tabs button{display:flex;align-items:center;justify-content:center}
-nav.tabs .ico{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 1px}
+nav.tabs .ico{display:flex;align-items:center;justify-content:center}nav.tabs .ico svg{width:21px;height:21px}
+nav.tabs small{font-size:9.5px;line-height:1;margin-top:3px;white-space:nowrap}
 nav.tabs button[aria-current=page]{background:var(--dep);color:#fff}
-nav.tabs button[aria-current=page] .ring{display:none}
+
 nav.tabs svg{display:block}
 .monthnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .monthnav strong{font-size:17px;text-transform:capitalize}
@@ -154,12 +160,13 @@ dialog h2{margin:0 0 8px;font-size:19px}
 </head>
 <body>
 <nav class="tabs" aria-label="Sections">
- <button data-view="saisie" aria-current="page" aria-label="Saisir" title="Saisir"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10" stroke-width="2.4"/></svg></span></button>
- <button data-view="journal" aria-label="Journal" title="Journal"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span></button>
- <button data-view="stats" aria-label="Statistiques" title="Statistiques"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><rect x="5" y="12" width="3" height="6" rx="1"/><rect x="10.5" y="7" width="3" height="11" rx="1"/><rect x="16" y="10" width="3" height="8" rx="1"/></svg></span></button>
- <button data-view="evo" aria-label="Évolution" title="Évolution"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M6 17v-4M11 17V8M16 17v-6"/><path d="M5 9l5-5 4 3 6-4"/></svg></span></button>
- <button data-view="solde" aria-label="Solde" title="Solde"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M6 15l4-5 4 3 6-7"/></svg></span></button>
- <button data-view="reglages" aria-label="Réglages" title="Réglages"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.99,10.29 L21.51,10.66 L21.51,13.34 L18.99,13.71 L18.16,15.74 L19.67,17.77 L17.77,19.67 L15.74,18.16 L13.71,18.99 L13.34,21.51 L10.66,21.51 L10.29,18.99 L8.26,18.16 L6.23,19.67 L4.33,17.77 L5.84,15.74 L5.01,13.71 L2.49,13.34 L2.49,10.66 L5.01,10.29 L5.84,8.26 L4.33,6.23 L6.23,4.33 L8.26,5.84 L10.29,5.01 L10.66,2.49 L13.34,2.49 L13.71,5.01 L15.74,5.84 L17.77,4.33 L19.67,6.23 L18.16,8.26Z"/><circle cx="12" cy="12" r="3"/></svg></span></button>
+ <button data-view="saisie" aria-current="page" aria-label="Saisir" title="Saisir"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10"/></svg></span><small>Saisir</small></button>
+ <button data-view="journal" aria-label="Journal" title="Journal"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><small>Journal</small></button>
+ <button data-view="stats" aria-label="Répartition" title="Répartition"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 2.5A9 9 0 0 1 21.5 9H15z"/></svg></span><small>Répartition</small></button>
+ <button data-view="evo" aria-label="Évolution" title="Évolution"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M6 17v-3M10 17v-6M14 17v-4M18 17V9"/><path d="M5 9l5-4 4 3 5-5"/><path d="M16 3h3v3"/></svg></span><small>Évolution</small></button>
+ <button data-view="treso" aria-label="Trésorerie" title="Trésorerie"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M15 15a3 3 0 1 1-1-2.2"/><path d="M15 11.5v1.8h-1.8"/></svg></span><small>Trésorerie</small></button>
+ <button data-view="solde" aria-label="Solde" title="Solde"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18"/></svg></span><small>Solde</small></button>
+ <button data-view="reglages" aria-label="Réglages" title="Réglages"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.99,10.29 L21.51,10.66 L21.51,13.34 L18.99,13.71 L18.16,15.74 L19.67,17.77 L17.77,19.67 L15.74,18.16 L13.71,18.99 L13.34,21.51 L10.66,21.51 L10.29,18.99 L8.26,18.16 L6.23,19.67 L4.33,17.77 L5.84,15.74 L5.01,13.71 L2.49,13.34 L2.49,10.66 L5.01,10.29 L5.84,8.26 L4.33,6.23 L6.23,4.33 L8.26,5.84 L10.29,5.01 L10.66,2.49 L13.34,2.49 L13.71,5.01 L15.74,5.84 L17.77,4.33 L19.67,6.23 L18.16,8.26Z"/><circle cx="12" cy="12" r="3"/></svg></span><small>Réglages</small></button>
 </nav>
 
 <main>
@@ -252,6 +259,25 @@ dialog h2{margin:0 0 8px;font-size:19px}
   <button type="button" data-v="2">2 mois</button><button type="button" data-v="3">3 mois</button><button type="button" data-v="6">6 mois</button><button type="button" data-v="12">1 an</button>
  </div>
  <div id="evoBody"></div>
+</section>
+<section id="v-treso" hidden>
+ <h1>Trésorerie du mois</h1>
+ <p class="small" style="margin:-4px 0 8px">Les dépenses de chaque période, comparées aux revenus qui les financent.</p>
+ <div class="seg tmode" role="group" aria-label="Découpage" style="margin-bottom:8px">
+  <button type="button" data-v="cycle">Cycle de paie</button><button type="button" data-v="shift">Mois décalé</button>
+ </div>
+ <div class="row" id="tDayBox" style="margin-bottom:8px;flex-wrap:nowrap"><label for="tDay" style="margin:0;white-space:nowrap">Jour de paie</label>
+  <select id="tDay" style="width:auto"></select><span class="small" id="tDayTxt"></span></div>
+ <div class="seg tper" role="group" aria-label="Nombre de périodes" style="margin-bottom:10px">
+  <button type="button" data-v="3">3 périodes</button><button type="button" data-v="6">6 périodes</button><button type="button" data-v="12">12 périodes</button>
+ </div>
+ <div class="kpis" id="tKpis"></div>
+ <div class="card">
+  <div class="legend"><span><i style="background:var(--rev)"></i>Revenus récurrents</span><span><i style="background:var(--rev);opacity:.35"></i>Rentrées ponctuelles</span><span><i style="background:var(--dep)"></i>Dépenses</span></div>
+  <div class="fig" style="height:220px"><svg id="tSvg" role="img" aria-label="Ressources et dépenses par période"></svg><div class="tip" id="tTip"></div></div>
+ </div>
+ <div id="tList"></div>
+ <p class="small">Revenus récurrents : Salaire Clément, Salaire Claire, Allocations familiales. Toutes les autres rentrées sont comptées comme ponctuelles.</p>
 </section>
 <section id="v-solde" hidden>
  <h1>Solde du compte</h1>
@@ -805,6 +831,94 @@ function evoHover(e) {
   }
 }
 
+/* ---------- Trésorerie ---------- */
+const REC_NAMES = ['Salaire Clément', 'Salaire Claire', 'Allocations familiales'];
+const treso = Object.assign({ mode: 'cycle', day: 25, n: 6 }, db.settings.treso || {});
+const tSave = () => { db.settings.treso = { ...treso }; save(); };
+seg('.seg.tmode', treso.mode, v => { treso.mode = v; tSave(); renderTreso(); });
+seg('.seg.tper', String(treso.n), v => { treso.n = +v; tSave(); renderTreso(); });
+$('tDay').innerHTML = Array.from({ length: 19 }, (_, i) => `<option value="${i + 10}">${i + 10}</option>`).join('');
+$('tDay').value = String(treso.day);
+$('tDay').addEventListener('change', e => { treso.day = +e.target.value; tSave(); renderTreso(); });
+const isRec = x => REC_NAMES.includes(catById(x.cat).name);
+const dLong = d => new Date(d + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '');
+const lastDay = k => shiftDay(shiftM(k, 1) + '-01', -1);
+const deM = k => { const m = mName(k).split(' ')[0]; return (/^[aeiouyéèh]/i.test(m) ? "d'" : 'de ') + m; };
+function tPeriods() {
+  const D = treso.day, td = today(), P = [];
+  const cur = treso.mode === 'cycle' && +td.slice(8) >= D ? shiftM(mKey(td), 1) : mKey(td);   // cycle en cours
+  const first = live().reduce((m, x) => !m || x.d < m ? x.d : m, '');
+  for (let i = treso.n - 1; i >= 0; i--) {
+    const k = shiftM(cur, -i), prev = shiftM(k, -1);
+    if (treso.mode === 'cycle') {   // cycle « k » : du jour de paie du mois précédent à la veille du jour de paie du mois k
+      const start = `${prev}-${pad(D)}`, end = shiftDay(`${k}-${pad(D)}`, -1);
+      P.push({ k, label: 'Cycle ' + deM(k), sub: `${dLong(start)} → ${dLong(end)}`, rs: start, re: end, ds: start, de: end, open: today() <= end });
+    } else {                         // mois décalé : revenus de M-1, dépenses de M
+      P.push({ k, label: mName(k), sub: `dépenses ${deM(k)} · revenus ${deM(prev)}`, rs: prev + '-01', re: lastDay(prev), ds: k + '-01', de: lastDay(k), open: k === cur });
+    }
+  }
+  const L = live();
+  P.forEach(p => {
+    p.rec = 0; p.pon = 0; p.dep = 0;
+    L.forEach(x => {
+      if (x.t === 'rev' && x.d >= p.rs && x.d <= p.re) isRec(x) ? p.rec += toXPF(x) : p.pon += toXPF(x);
+      if (x.t === 'dep' && x.d >= p.ds && x.d <= p.de) p.dep += toXPF(x);
+    });
+    p.b0 = balanceAt(shiftDay(p.ds, -1)); p.b1 = balanceAt(p.open ? today() : p.de);
+    p.gapRec = p.rec - p.dep; p.gapAll = p.rec + p.pon - p.dep; p.partial = !first || p.ds < first;
+  });
+  return P;
+}
+let tData = null;
+function renderTreso() {
+  $('tDayBox').hidden = treso.mode !== 'cycle';
+  $('tDayTxt').textContent = `du ${treso.day} au ${treso.day - 1} du mois suivant`;
+  const P = tPeriods(), done = P.filter(p => !p.open && !p.partial && (p.dep || p.rec || p.pon));
+  tData = P;
+  const avg = f => done.length ? done.reduce((s, p) => s + f(p), 0) / done.length : 0;
+  const n = v => (v < 0 ? '−' : '+') + fmt(Math.abs(v)).replace(/\s?(XPF|€)$/, ''), u = db.settings.disp === 'EUR' ? '€' : 'XPF';
+  const g = avg(p => p.gapRec);
+  $('tKpis').title = `Moyennes sur ${done.length} période(s) complète(s)`;
+  $('tKpis').innerHTML = `<div class="kpi"><span>Dépenses moy. (${u})</span><b class="num neg">${fmt(avg(p => p.dep)).replace(/\s?(XPF|€)$/, '')}</b></div>
+    <div class="kpi"><span>Récurrents moy. (${u})</span><b class="num pos">${fmt(avg(p => p.rec)).replace(/\s?(XPF|€)$/, '')}</b></div>
+    <div class="kpi"><span>Écart moyen (${u})</span><b class="num ${g >= 0 ? 'pos' : 'neg'}">${done.length ? n(g) : '–'}</b></div>`;
+  const row = (l, v, cls) => `<span>${l}</span><b class="num ${cls || ''}">${v}</b>`;
+  $('tList').innerHTML = P.slice().reverse().filter(p => p.dep || p.rec || p.pon).map(p => `<div class="tcard"><h3><span>${esc(p.label.charAt(0).toUpperCase() + p.label.slice(1))} ${p.open ? '<span class="tag">en cours</span>' : p.partial ? '<span class="tag">données partielles</span>' : ''}</span><small>${esc(p.sub)}</small></h3>
+    <div class="tgrid">${row('Revenus récurrents', '+ ' + fmt(p.rec), 'pos')}${row('Rentrées ponctuelles', '+ ' + fmt(p.pon))}${row('Dépenses', '− ' + fmt(p.dep), 'neg')}
+    <div class="sep"></div>${row('Écart avec les récurrents', n(p.gapRec) + ' ' + u, p.gapRec >= 0 ? 'pos' : 'neg')}${row('Écart avec toutes les rentrées', n(p.gapAll) + ' ' + u, p.gapAll >= 0 ? 'pos' : 'neg')}
+    ${p.rec ? row('Dépenses / récurrents', Math.round(p.dep / p.rec * 100) + ' %', p.dep > p.rec ? 'neg' : 'pos') : ''}
+    <div class="sep"></div>${row(`Solde au début (${esc(dLong(p.ds))})`, fmt(p.b0))}${row(p.open ? 'Solde aujourd\'hui' : `Solde à la fin (${esc(dLong(p.de))})`, fmt(p.b1))}</div></div>`).join('')
+    || '<p class="empty">Aucune donnée sur ces périodes.</p>';
+  drawTreso();
+}
+function drawTreso() {
+  const svg = $('tSvg'); if (!svg || view !== 'treso' || !tData) return;
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
+  const P = tData, k = P.length, T = 18, B = 22, ih = H - T - B, step = W / k, bw = Math.min(26, step * 0.32);
+  const mx = Math.max(1, ...P.map(p => Math.max(p.rec + p.pon, p.dep))) * 1.1, y = v => T + ih - v / mx * ih;
+  let h = '';
+  P.forEach((p, i) => {
+    const cx = step * i + step / 2, op = p.open ? .45 : 1;
+    h += `<rect x="${cx - bw - 1}" y="${y(p.rec)}" width="${bw}" height="${T + ih - y(p.rec)}" fill="var(--rev)" opacity="${op}"/>`;
+    h += `<rect x="${cx - bw - 1}" y="${y(p.rec + p.pon)}" width="${bw}" height="${Math.max(0, y(p.rec) - y(p.rec + p.pon) - 1)}" fill="var(--rev)" opacity="${.35 * op}"/>`;
+    h += `<rect x="${cx + 1}" y="${y(p.dep)}" width="${bw}" height="${T + ih - y(p.dep)}" fill="var(--dep)" opacity="${op}"/>`;
+    if (k <= 6 || i % 2 === 1 || i === k - 1) h += `<text x="${cx}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(mShort(p.k))}${p.open ? '*' : ''}</text>`;
+    h += `<rect class="hit" data-i="${i}" x="${step * i}" y="0" width="${step}" height="${H}" fill="transparent"/>`;
+  });
+  h += `<line x1="0" x2="${W}" y1="${T + ih}" y2="${T + ih}" stroke="var(--line)"/>`;
+  svg.innerHTML = h;
+}
+const tRO = new ResizeObserver(drawTreso); tRO.observe($('tSvg'));
+function tShow(e) {
+  const r = e.target.closest('.hit'); const tip = $('tTip'); if (!r || !tData) { tip.style.display = 'none'; return; }
+  const p = tData[+r.dataset.i], box = $('tSvg').getBoundingClientRect();
+  tip.innerHTML = `<b>${esc(p.label)}</b>${p.open ? ' (en cours)' : ''}<br>Récurrents : ${esc(fmt(p.rec))}<br>Ponctuels : ${esc(fmt(p.pon))}<br>Dépenses : ${esc(fmt(p.dep))}`;
+  tip.style.display = 'block'; const x = (+r.dataset.i + .5) * box.width / tData.length;
+  tip.style.left = Math.min(Math.max(0, x - tip.offsetWidth / 2), box.width - tip.offsetWidth) + 'px'; tip.style.top = '0px';
+}
+$('tSvg').addEventListener('pointermove', tShow); $('tSvg').addEventListener('pointerdown', tShow);
+$('tSvg').addEventListener('pointerleave', () => $('tTip').style.display = 'none');
+
 /* ---------- Solde : graphique ---------- */
 let bPer = 6, bData = null;
 seg('.seg.bper', String(bPer), v => { bPer = +v; renderSolde(); });
@@ -878,6 +992,7 @@ function applyTheme() {
   if (typeof drawChart === 'function') drawChart();
   if (typeof drawBal === 'function') drawBal();
   if (typeof renderEvo === 'function' && view === 'evo') renderEvo();
+  if (typeof renderTreso === 'function' && view === 'treso') renderTreso();
 }
 seg('.seg.theme', db.settings.theme || 'auto', v => { db.settings.theme = v; save(); applyTheme(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
@@ -1145,6 +1260,7 @@ function render() {
   if (view === 'reglages') renderReglages();
   if (view === 'solde') renderSolde();
   if (view === 'evo') renderEvo();
+  if (view === 'treso') renderTreso();
 }
 render();
 if (db.settings.pin) lockNow(); else document.documentElement.classList.remove('locked');
