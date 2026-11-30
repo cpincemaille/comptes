@@ -49,6 +49,17 @@ label{display:block;font-size:12px;color:var(--mute);margin:8px 0 3px}
 .seg.type button[data-v=rev][aria-pressed=true]{background:var(--rev);color:#fff}
 .amount{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
 .amount input{font-size:28px;font-weight:700;min-height:52px;text-align:right}
+.groups{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:4px;scrollbar-width:none}
+.groups::-webkit-scrollbar{display:none}
+.gp{flex:none;min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:var(--bg);font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.gp i{width:8px;height:8px;border-radius:50%}
+.gp[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details.grp{border-bottom:1px solid var(--line)}details.grp:last-child{border-bottom:0}
+details.grp>summary{list-style:none;cursor:pointer}details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary .b{border:0}
+details.grp>summary span::before{content:"▸ ";color:var(--mute)}details.grp[open]>summary span::before{content:"▾ "}
+.sub{padding:0 0 6px 14px}.sub .b{padding:4px 0;border:0}.sub .b span{font-size:13px}
+.ghead{font-size:11px;font-weight:700;color:var(--mute);margin:12px 0 6px;letter-spacing:.02em}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
 .chip{min-height:40px;font-size:13px;border:1px solid var(--line);background:var(--bg);border-radius:10px;cursor:pointer;text-align:left;padding:4px 8px;display:flex;gap:6px;align-items:center;line-height:1.15}
 .chip i{width:8px;height:8px;border-radius:50%;flex:none}
@@ -141,11 +152,16 @@ dialog h2{margin:0 0 8px;font-size:19px}
    </div>
   </div>
   <div class="small num" id="conv"></div>
-  <div id="pmBox"><label>Mode de paiement</label>
+  <div id="pmBox"><label>Type de dépense</label>
+  <div class="seg fx" role="group" aria-label="Type de dépense" style="margin-bottom:2px">
+   <button type="button" data-v="fixe">Fixe</button><button type="button" data-v="variable">Variable</button>
+  </div>
+  <label>Mode de paiement</label>
   <div class="seg pm" role="group" aria-label="Mode de paiement">
    <button type="button" data-v="carte">Carte</button><button type="button" data-v="especes">Espèces</button><button type="button" data-v="cheque">Chèque</button><button type="button" data-v="virement">Virement</button>
   </div></div>
   <label>Catégorie</label>
+  <div class="groups" id="groups"></div>
   <div class="chips" id="chips"></div>
   <div class="two">
    <div><label for="date">Date</label><input id="date" type="date" required></div>
@@ -184,9 +200,10 @@ dialog h2{margin:0 0 8px;font-size:19px}
    <button type="button" data-v="y" aria-pressed="false">12 derniers mois</button>
   </div>
  </div>
- <div class="card"><h2 style="margin-top:0">Dépenses par catégorie</h2><div class="bars" id="depCats"></div></div>
+ <div class="card"><h2 style="margin-top:0">Dépenses par catégorie</h2><p class="small" style="margin:-4px 0 6px">Touche un groupe pour voir le détail.</p><div class="bars" id="depCats"></div></div>
+ <div class="card"><h2 style="margin-top:0">Dépenses fixes et variables</h2><div class="bars" id="fxBars"></div></div>
  <div class="card"><h2 style="margin-top:0">Dépenses par mode de paiement</h2><div class="bars" id="pmBars"></div></div>
- <div class="card"><h2 style="margin-top:0">Revenus par catégorie</h2><div class="bars" id="revCats"></div></div>
+ <div class="card"><h2 style="margin-top:0">Revenus par catégorie</h2><p class="small" style="margin:-4px 0 6px">Touche un groupe pour voir le détail.</p><div class="bars" id="revCats"></div></div>
 </section>
 
 <!-- REGLAGES -->
@@ -235,8 +252,15 @@ dialog h2{margin:0 0 8px;font-size:19px}
    <button type="button" data-v="dep" aria-pressed="true">Dépenses</button><button type="button" data-v="rev" aria-pressed="false">Revenus</button>
   </div>
   <div id="catList"></div>
-  <form id="catAdd" class="row" style="margin-top:8px"><input id="catName" placeholder="Nouvelle catégorie" style="flex:1"><button class="btn">Ajouter</button></form>
-  <p class="small">Supprimer une catégorie la retire des choix. Les opérations passées gardent leur catégorie.</p>
+  <form id="catAdd" class="card" style="margin:10px 0 0;padding:10px;background:var(--bg)">
+   <b style="font-size:13px">Ajouter une sous-catégorie</b>
+   <label for="catName">Nom</label><input id="catName" placeholder="ex : Activité piscine">
+   <label for="catGroup">Groupe</label><select id="catGroup"></select>
+   <input id="catNewGroup" placeholder="Nom du nouveau groupe" hidden style="margin-top:6px">
+   <div id="catFxBox"><label for="catFx">Type par défaut</label><select id="catFx"><option value="variable">Variable</option><option value="fixe">Fixe</option></select></div>
+   <button class="btn" style="margin-top:8px">Ajouter</button>
+  </form>
+  <p class="small">Supprimer une sous-catégorie la retire des choix. Les opérations passées la gardent.</p>
  </div>
  <div class="card">
   <h2 style="margin-top:0">Effacer toutes les données</h2>
@@ -273,8 +297,9 @@ dialog h2{margin:0 0 8px;font-size:19px}
 const RATE = 1000 / 8.38;           // parité fixe : 1000 XPF = 8,38 €
 const KEY = 'comptes.v1';
 const COLORS = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#0d7680','#990f3d','#8a6d3b','#5b6770'];
-const DEF_DEP = ['Alimentation','Logement','Énergie & télécom','Transport','Santé','Restaurants','Loisirs','Shopping','Abonnements','Enfants & éducation','Cadeaux','Divers'];
-const DEF_REV = ['Salaire','Primes','Remboursements','Autres revenus'];
+const CATALOG = [{"id": "c-loyer-logement", "name": "Loyer logement", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 1, "fx": "fixe"}, {"id": "c-charges-logement", "name": "Charges logement", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 1, "fx": "fixe"}, {"id": "c-assurance-habitation", "name": "Assurance habitation", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 1, "fx": "fixe"}, {"id": "c-electricite", "name": "Électricité", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 1, "fx": "fixe"}, {"id": "c-box-internet-opt", "name": "Box Internet + OPT", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 1, "fx": "fixe"}, {"id": "c-forfaits-m-helia", "name": "Forfaits M Helia", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 1, "fx": "fixe"}, {"id": "c-courses-et-alimentation", "name": "Courses et alimentation", "t": "dep", "g": "FAMILLE / VIE QUOTIDIENNE", "color": "#00b894", "u": 1, "fx": "variable"}, {"id": "c-assurance-gav-pj", "name": "Assurance (GAV/PJ)", "t": "dep", "g": "FAMILLE / VIE QUOTIDIENNE", "color": "#00b894", "u": 1, "fx": "fixe"}, {"id": "c-medecin-pharmacie", "name": "Médecin & pharmacie", "t": "dep", "g": "FAMILLE / VIE QUOTIDIENNE", "color": "#00b894", "u": 1, "fx": "variable"}, {"id": "c-frais-bancaires-bnc", "name": "Frais bancaires BNC", "t": "dep", "g": "FAMILLE / VIE QUOTIDIENNE", "color": "#00b894", "u": 1, "fx": "fixe"}, {"id": "c-essence-clio", "name": "Essence Clio", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 1, "fx": "variable"}, {"id": "c-assurance-clio", "name": "Assurance Clio", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 1, "fx": "fixe"}, {"id": "c-entretien-clio", "name": "Entretien Clio", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 1, "fx": "variable"}, {"id": "c-essence-sx4", "name": "Essence SX4", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 1, "fx": "variable"}, {"id": "c-assurance-sx4", "name": "Assurance SX4", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 1, "fx": "fixe"}, {"id": "c-entretien-sx4", "name": "Entretien SX4", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 1, "fx": "variable"}, {"id": "c-frais-de-scolarite", "name": "Frais de scolarité", "t": "dep", "g": "SCOLARITÉ / ENFANTS", "color": "#ee7fac", "u": 1, "fx": "fixe"}, {"id": "c-uniformes-ecole", "name": "Uniformes école", "t": "dep", "g": "SCOLARITÉ / ENFANTS", "color": "#ee7fac", "u": 1, "fx": "variable"}, {"id": "c-frais-de-cantine", "name": "Frais de cantine", "t": "dep", "g": "SCOLARITÉ / ENFANTS", "color": "#ee7fac", "u": 1, "fx": "fixe"}, {"id": "c-frais-de-creche", "name": "Frais de crèche", "t": "dep", "g": "SCOLARITÉ / ENFANTS", "color": "#ee7fac", "u": 1, "fx": "fixe"}, {"id": "c-activites-enfants", "name": "Activités enfants", "t": "dep", "g": "ACTIVITÉS EXTRASCOLAIRES", "color": "#6a4ce2", "u": 1, "fx": "fixe"}, {"id": "c-activite-claire", "name": "Activité Claire", "t": "dep", "g": "ACTIVITÉS EXTRASCOLAIRES", "color": "#6a4ce2", "u": 1, "fx": "fixe"}, {"id": "c-activite-clement", "name": "Activité Clément", "t": "dep", "g": "ACTIVITÉS EXTRASCOLAIRES", "color": "#6a4ce2", "u": 1, "fx": "fixe"}, {"id": "c-sorties-loisirs", "name": "Sorties, loisirs", "t": "dep", "g": "LOISIRS", "color": "#f2a600", "u": 1, "fx": "variable"}, {"id": "c-dej-claire", "name": "Déj Claire", "t": "dep", "g": "LOISIRS", "color": "#f2a600", "u": 1, "fx": "variable"}, {"id": "c-dej-clement", "name": "Déj Clément", "t": "dep", "g": "LOISIRS", "color": "#f2a600", "u": 1, "fx": "variable"}, {"id": "c-equipement", "name": "Équipement", "t": "dep", "g": "ÉQUIPEMENT", "color": "#5b6770", "u": 1, "fx": "variable"}, {"id": "c-depenses-one-shot", "name": "Dépenses one-shot", "t": "dep", "g": "EXCEPTIONNEL", "color": "#ec4647", "u": 1, "fx": "variable"}, {"id": "c-salaire-clement", "name": "Salaire Clément", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 1}, {"id": "c-salaire-claire", "name": "Salaire Claire", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 1}, {"id": "c-allocations-familiales", "name": "Allocations familiales", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 1}, {"id": "c-revenus-exceptionnels", "name": "Revenus exceptionnels", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 1}, {"id": "c-sante", "name": "Santé", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 1}, {"id": "c-autre", "name": "Autre", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 1}];
+const REMOVED = ["c-essence-vehicule-a-preciser", "c-activite-constance", "c-activite-gauthier", "c-assurance-pret-getigne", "c-assurance-gmf-getigne", "c-echeance-credit-leon-jost", "c-complement-credit", "c-assurance-pret-leon-jost", "c-epargne-enfants", "c-loyer-getigne", "c-loyer-leon-jost"];
+const OLD_DEFAULTS = ['dep-0','dep-1','dep-2','dep-3','dep-4','dep-5','dep-6','dep-7','dep-8','dep-9','dep-10','dep-11','rev-0','rev-1','rev-2','rev-3'];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const now = () => Date.now();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -289,20 +314,38 @@ const mName = (m, short) => new Date(+m.slice(0,4), +m.slice(5)-1, 1).toLocaleDa
 function fresh() {
   const t = 0; // ids et dates fixes : identiques sur tous les appareils, pour que la fusion ne crée pas de doublons
   return { version: 1,
-    cats: [...DEF_DEP.map((n, i) => ({id: 'dep-' + i, name: n, t: 'dep', color: COLORS[i % 12], u: t})),
-           ...DEF_REV.map((n, i) => ({id: 'rev-' + i, name: n, t: 'rev', color: COLORS[(i+8) % 12], u: t}))],
-    tx: [], settings: { disp: 'XPF', lastBackup: 0 } };
+    cats: CATALOG.map(c => ({ ...c })),
+    tx: [], settings: { disp: 'XPF', lastBackup: 0, catv: 4 } };
 }
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
 if (!db || !Array.isArray(db.tx)) db = fresh();
 db.settings = Object.assign({ disp: 'XPF', lastBackup: 0 }, db.settings);
+// Migration vers les catégories de la Synthèse : ajoute le catalogue, masque les anciennes catégories par défaut
+if (db.settings.catv !== 2) {
+  CATALOG.forEach(c => { if (!db.cats.some(x => x.id === c.id)) db.cats.push({ ...c }); });
+  db.cats.forEach(c => { if (OLD_DEFAULTS.includes(c.id) && !c.del) { c.del = true; c.u = Date.now(); } });
+  db.cats.forEach(c => { if (!c.g) c.g = c.t === 'dep' ? 'AUTRES' : 'REVENUS'; });
+  db.settings.catv = 2;
+}
+if (db.settings.catv < 3) {   // Gétigné retiré, essence répartie, activités Constance + Gauthier regroupées, revenu « Autre »
+  CATALOG.forEach(c => { if (!db.cats.some(x => x.id === c.id)) db.cats.push({ ...c }); });
+  db.cats.forEach(c => { if (REMOVED.includes(c.id) && !c.del) { c.del = true; c.u = Date.now(); } });
+  db.settings.catv = 3;
+}
+if (db.settings.catv < 4) {   // revenu « Santé » (remboursements médicaux)
+  CATALOG.forEach(c => { if (!db.cats.some(x => x.id === c.id)) db.cats.push({ ...c }); });
+  db.settings.catv = 4;
+}
 save();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Erreur : impossible d\'enregistrer sur cet appareil'); } }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(ok => { $('storageInfo').textContent = ok ? 'Stockage protégé : le navigateur ne supprimera pas les données automatiquement.' : 'Stockage non protégé par le navigateur : exporte une sauvegarde régulièrement.'; }).catch(() => {});
 
 const live = () => db.tx.filter(x => !x.del);
-const catById = id => db.cats.find(c => c.id === id) || { name: 'Sans catégorie', color: '#999', t: 'dep' };
+const catById = id => db.cats.find(c => c.id === id) || { name: 'Sans catégorie', color: '#999', t: 'dep', g: 'AUTRES' };
+const groupsOf = t => { const g = []; db.cats.forEach(c => { if (c.t === t && !c.del && !g.includes(c.g)) g.push(c.g); }); return g; };
+const groupColor = g => (db.cats.find(c => c.g === g) || {}).color || '#999';
+const FX = { fixe: 'Fixe', variable: 'Variable' };
 const toXPF = x => x.c === 'EUR' ? x.a * RATE : x.a;
 const inDisp = xpf => db.settings.disp === 'EUR' ? xpf / RATE : xpf;
 const fmtCur = (v, c) => c === 'EUR'
@@ -329,19 +372,35 @@ function seg(sel, val, cb) {
 }
 
 /* ---------- Saisie ---------- */
-let fType = 'dep', fCur = 'XPF', fCat = null, editing = null;
+let fType = 'dep', fCur = 'XPF', fCat = null, editing = null, fGroup = null, fFx = 'variable', autoCur = false;
 const PM = { carte: 'Carte', especes: 'Espèces', cheque: 'Chèque', virement: 'Virement' };
 let fPm = db.settings.lastPm || 'carte';
 const setPm = seg('.seg.pm', fPm, v => { fPm = v; });
+const setFx = seg('.seg.fx', fFx, v => { fFx = v; });
 const showPm = () => { $('pmBox').hidden = fType !== 'dep'; };
 const setType = seg('.seg.type', fType, v => { fType = v; fCat = null; showPm(); renderChips(); });
 const setCur = seg('.seg.cur', fCur, v => { fCur = v; renderConv(); });
 $('date').value = today(); showPm();
 function renderChips() {
-  const cats = db.cats.filter(c => c.t === fType && !c.del);
+  const gs = groupsOf(fType);
+  if (fCat) fGroup = catById(fCat).g;
+  if (!gs.includes(fGroup)) fGroup = gs[0];
+  $('groups').innerHTML = gs.map(g => `<button type="button" class="gp" data-g="${esc(g)}" aria-pressed="${g === fGroup}"><i style="background:${esc(groupColor(g))}"></i>${esc(g)}</button>`).join('');
+  const cats = db.cats.filter(c => c.t === fType && !c.del && c.g === fGroup);
   $('chips').innerHTML = cats.map(c => `<button type="button" class="chip" data-id="${esc(c.id)}" aria-pressed="${c.id === fCat}"><i style="background:${esc(c.color)}"></i>${esc(c.name)}</button>`).join('');
 }
-$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; fCat = b.dataset.id; renderChips(); });
+$('groups').addEventListener('click', e => { const b = e.target.closest('.gp'); if (!b) return; fGroup = b.dataset.g; if (fCat && catById(fCat).g !== fGroup) fCat = null; renderChips(); });
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return; fCat = b.dataset.id;
+  const c = catById(fCat);
+  if (c.fx) { fFx = c.fx; setFx(c.fx); }                       // type proposé par la catégorie, modifiable
+  if (!editing && !$('amt').value) {                          // devise proposée par la catégorie (Gétigné en €), sinon retour en XPF
+    if (c.cur) { fCur = c.cur; setCur(c.cur); autoCur = true; }
+    else if (autoCur) { fCur = 'XPF'; setCur('XPF'); autoCur = false; }
+    renderConv();
+  }
+  renderChips();
+});
 function renderConv() {
   const v = parseAmt($('amt').value);
   $('conv').textContent = isNaN(v) || !v ? '' : fCur === 'EUR' ? '≈ ' + fmtCur(v * RATE, 'XPF') : '≈ ' + fmtCur(v / RATE, 'EUR');
@@ -355,10 +414,10 @@ function resetForm() {
 $('form').addEventListener('submit', e => {
   e.preventDefault();
   const a = parseAmt($('amt').value);
-  if (isNaN(a) || a <= 0) { toast('Saisis un montant positif'); $('amt').focus(); return; }
+  if (isNaN(a) || a === 0) { toast('Saisis un montant'); $('amt').focus(); return; }
   if (!fCat) { toast('Choisis une catégorie'); return; }
   const rec = { d: $('date').value || today(), t: fType, a: Math.round(a * 100) / 100, c: fCur, cat: fCat, n: $('note').value.trim(), u: now() };
-  if (fType === 'dep') { rec.pm = fPm; db.settings.lastPm = fPm; } else rec.pm = undefined;
+  if (fType === 'dep') { rec.pm = fPm; rec.fx = fFx; db.settings.lastPm = fPm; } else { rec.pm = undefined; rec.fx = undefined; }
   if (editing) {
     const x = db.tx.find(x => x.id === editing), before = {...x};
     Object.assign(x, rec); save(); toast('Opération modifiée', () => { Object.assign(x, before, {u: now()}); save(); render(); });
@@ -373,6 +432,7 @@ function editTx(id) {
   go('saisie'); editing = id;
   fType = x.t; setType(x.t); fCur = x.c; setCur(x.c); fCat = x.cat; showPm();
   if (x.pm) { fPm = x.pm; setPm(x.pm); }
+  fFx = x.fx || catById(x.cat).fx || 'variable'; setFx(fFx);
   $('amt').value = String(x.a).replace('.', ','); $('date').value = x.d; $('note').value = x.n || '';
   $('formTitle').textContent = 'Modifier l\'opération'; $('saveBtn').textContent = 'Mettre à jour'; $('editActions').hidden = false;
   renderChips(); renderConv();
@@ -384,10 +444,10 @@ $('delBtn').addEventListener('click', () => {
   toast('Opération supprimée', () => { x.del = false; x.u = now(); save(); render(); }); go('journal');
 });
 function txRow(x) {
-  const c = catById(x.cat), sign = x.t === 'dep' ? '−' : '+';
+  const c = catById(x.cat), sv = x.t === 'dep' ? -toXPF(x) : toXPF(x), sign = sv < 0 ? '−' : '+';
   return `<div class="tx" data-id="${esc(x.id)}"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${esc(c.color)};margin-right:8px"></i>${esc(c.name)}</span>
-   <b class="num ${x.t === 'dep' ? 'neg' : 'pos'}">${sign} ${fmt(toXPF(x))}</b>
-   <small>${[x.t === 'dep' && x.pm ? PM[x.pm] : '', x.n].filter(Boolean).map(esc).join(' · ')}</small><span class="orig num">${x.c !== db.settings.disp ? esc(fmtCur(x.a, x.c)) : ''}</span></div>`;
+   <b class="num ${sv < 0 ? 'neg' : 'pos'}">${sign} ${fmt(Math.abs(toXPF(x)))}</b>
+   <small>${[x.t === 'dep' && x.fx ? FX[x.fx] : '', x.t === 'dep' && x.pm ? PM[x.pm] : '', x.n].filter(Boolean).map(esc).join(' · ')}</small><span class="orig num">${x.c !== db.settings.disp ? esc(fmtCur(x.a, x.c)) : ''}</span></div>`;
 }
 function renderSaisie() {
   renderChips();
@@ -415,12 +475,12 @@ function kpis(el, t, extra) {
 function renderJournal() {
   const list = ofMonth(month); kpis($('jKpis'), totals(list));
   const q = $('search').value.trim().toLowerCase();
-  const f = q ? list.filter(x => (x.n || '').toLowerCase().includes(q) || catById(x.cat).name.toLowerCase().includes(q) || (PM[x.pm] || '').toLowerCase().includes(q) || String(x.a).includes(q.replace(',', '.'))) : list;
+  const f = q ? list.filter(x => (x.n || '').toLowerCase().includes(q) || catById(x.cat).name.toLowerCase().includes(q) || (catById(x.cat).g || '').toLowerCase().includes(q) || (PM[x.pm] || '').toLowerCase().includes(q) || String(x.a).includes(q.replace(',', '.'))) : list;
   if (!f.length) { $('jList').innerHTML = `<p class="empty">${q ? 'Aucun résultat ce mois-ci.' : 'Aucune opération ce mois-ci.'}</p>`; return; }
   const by = {}; f.forEach(x => (by[x.d] = by[x.d] || []).push(x));
   $('jList').innerHTML = Object.keys(by).sort().reverse().map(d => {
     const t = totals(by[d]), lbl = new Date(d + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
-    return `<div class="day"><span>${esc(lbl)}</span><span class="num">${t.dep ? '− ' + fmt(t.dep) : ''}${t.dep && t.rev ? ' · ' : ''}${t.rev ? '+ ' + fmt(t.rev) : ''}</span></div>
+    return `<div class="day"><span>${esc(lbl)}</span><span class="num">${t.dep > 0 ? '− ' + fmt(t.dep) : t.dep < 0 ? '+ ' + fmt(-t.dep) : ''}${t.dep && t.rev ? ' · ' : ''}${t.rev ? '+ ' + fmt(t.rev) : ''}</span></div>
      <div class="list">${by[d].sort((a, b) => b.u - a.u).map(txRow).join('')}</div>`;
   }).join('');
 }
@@ -430,20 +490,31 @@ $('jList').addEventListener('click', e => { const t = e.target.closest('.tx'); i
 /* ---------- Statistiques ---------- */
 seg('.seg.per', period, v => { period = v; renderStats(); });
 function catBars(el, list, type, prevList) {
-  const sum = {}, prev = {}; let tot = 0;
-  list.filter(x => x.t === type).forEach(x => { sum[x.cat] = (sum[x.cat] || 0) + toXPF(x); tot += toXPF(x); });
-  (prevList || []).filter(x => x.t === type).forEach(x => prev[x.cat] = (prev[x.cat] || 0) + toXPF(x));
-  const rows = Object.entries(sum).sort((a, b) => b[1] - a[1]);
-  if (!rows.length) { el.innerHTML = '<p class="empty">Rien sur cette période.</p>'; return; }
-  const max = rows[0][1];
-  el.innerHTML = rows.map(([id, v]) => {
-    const c = catById(id), p = prev[id] || 0;
+  const L = list.filter(x => x.t === type), P = (prevList || []).filter(x => x.t === type);
+  const tot = L.reduce((s, x) => s + toXPF(x), 0);
+  if (!L.length) { el.innerHTML = '<p class="empty">Rien sur cette période.</p>'; return; }
+  const G = {}, PG = {};
+  L.forEach(x => { const c = catById(x.cat), g = c.g || 'AUTRES'; (G[g] = G[g] || { v: 0, s: {} }).v += toXPF(x); G[g].s[x.cat] = (G[g].s[x.cat] || 0) + toXPF(x); });
+  P.forEach(x => { const g = catById(x.cat).g || 'AUTRES'; PG[g] = (PG[g] || 0) + toXPF(x); });
+  const rows = Object.entries(G).sort((a, b) => b[1].v - a[1].v), max = rows[0][1].v;
+  const col = type === 'dep' ? 'var(--dep)' : 'var(--rev)';
+  el.innerHTML = rows.map(([g, o]) => {
     let delta = '';
-    if (prevList) { if (p) { const d = (v - p) / p * 100; delta = ` · ${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(0)} % vs mois préc.`; } else delta = ' · nouveau ce mois'; }
-    return `<div class="b"><span>${esc(c.name)}</span><b class="num">${fmt(v)}</b>
-      <div class="track"><div class="fill" style="width:${(v / max * 100).toFixed(1)}%;background:${type === 'dep' ? 'var(--dep)' : 'var(--rev)'}"></div></div>
-      <small class="num">${(v / tot * 100).toFixed(0)} % du total${delta}</small></div>`;
+    if (prevList) { const p = PG[g] || 0; if (p) { const d = (o.v - p) / p * 100; delta = ` · ${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(0)} % vs mois préc.`; } else delta = ' · nouveau ce mois'; }
+    const subs = Object.entries(o.s).sort((a, b) => b[1] - a[1]).map(([id, v]) => `<div class="b"><span>${esc(catById(id).name)}</span><b class="num">${fmt(v)}</b>
+      <div class="track"><div class="fill" style="width:${Math.max(0, v / o.v * 100).toFixed(1)}%;background:${col};opacity:.55"></div></div></div>`).join('');
+    return `<details class="grp"><summary><div class="b"><span>${esc(g)}</span><b class="num">${fmt(o.v)}</b>
+      <div class="track"><div class="fill" style="width:${Math.max(0, o.v / max * 100).toFixed(1)}%;background:${col}"></div></div>
+      <small class="num">${(o.v / tot * 100).toFixed(0)} % du total${delta}</small></div></summary><div class="sub">${subs}</div></details>`;
   }).join('');
+}
+function fxBars(list) {
+  const sum = { fixe: 0, variable: 0, nr: 0 }; let tot = 0;
+  list.filter(x => x.t === 'dep').forEach(x => { const k = x.fx || catById(x.cat).fx || 'nr'; sum[k] += toXPF(x); tot += toXPF(x); });
+  if (!tot) { $('fxBars').innerHTML = '<p class="empty">Rien sur cette période.</p>'; return; }
+  $('fxBars').innerHTML = Object.entries(sum).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="b"><span>${esc(FX[k] || 'Non renseigné')}</span><b class="num">${fmt(v)}</b>
+    <div class="track"><div class="fill" style="width:${(v / tot * 100).toFixed(1)}%;background:${k === 'fixe' ? 'var(--ink)' : 'var(--dep)'}"></div></div>
+    <small class="num">${(v / tot * 100).toFixed(0)} % des dépenses</small></div>`).join('');
 }
 function pmBars(list) {
   const sum = {}; let tot = 0;
@@ -467,7 +538,7 @@ function renderStats() {
   const prevL = period === 'm' ? ofMonth(shiftM(month, -1)) : null;
   catBars($('depCats'), listP, 'dep', prevL);
   catBars($('revCats'), listP, 'rev', prevL);
-  pmBars(listP);
+  pmBars(listP); fxBars(listP);
   chartData = { series, avgDep }; drawChart();
 }
 let chartData = null;
@@ -522,12 +593,28 @@ seg('.seg.disp', db.settings.disp, v => { db.settings.disp = v; save(); render()
 let catType = 'dep';
 seg('.seg.cattype', catType, v => { catType = v; renderCats(); });
 function renderCats() {
-  $('catList').innerHTML = db.cats.filter(c => c.t === catType && !c.del).map(c =>
-    `<div class="catrow"><i style="background:${esc(c.color)}"></i><input data-id="${esc(c.id)}" value="${esc(c.name)}" aria-label="Nom de la catégorie"><button class="btn danger" data-del="${esc(c.id)}" aria-label="Supprimer ${esc(c.name)}">✕</button></div>`).join('');
+  const gs = groupsOf(catType);
+  $('catList').innerHTML = gs.map(g => `<div class="ghead">${esc(g)}</div>` + db.cats.filter(c => c.t === catType && !c.del && c.g === g).map(c =>
+    `<div class="catrow" style="grid-template-columns:auto minmax(0,1fr) ${catType === 'dep' ? '92px ' : ''}auto"><i style="background:${esc(c.color)}"></i><input data-id="${esc(c.id)}" value="${esc(c.name)}" aria-label="Nom">${catType === 'dep' ? `<select data-fx="${esc(c.id)}" aria-label="Type par défaut"><option value="fixe"${c.fx === 'fixe' ? ' selected' : ''}>Fixe</option><option value="variable"${c.fx !== 'fixe' ? ' selected' : ''}>Variable</option></select>` : ''}<button class="btn danger" data-del="${esc(c.id)}" aria-label="Supprimer ${esc(c.name)}">✕</button></div>`).join('')).join('');
+  $('catGroup').innerHTML = gs.map(g => `<option>${esc(g)}</option>`).join('') + '<option value="__new">Nouveau groupe…</option>';
+  $('catNewGroup').hidden = true; $('catFxBox').hidden = catType !== 'dep';
 }
-$('catList').addEventListener('change', e => { const i = e.target.closest('input'); if (!i) return; const c = db.cats.find(c => c.id === i.dataset.id); const n = i.value.trim(); if (c && n) { c.name = n; c.u = now(); save(); } });
+$('catGroup').addEventListener('change', e => { $('catNewGroup').hidden = e.target.value !== '__new'; });
+$('catList').addEventListener('change', e => {
+  const t = e.target, id = t.dataset.id || t.dataset.fx, c = db.cats.find(c => c.id === id); if (!c) return;
+  if (t.dataset.fx) c.fx = t.value; else { const n = t.value.trim(); if (!n) return; c.name = n; }
+  c.u = now(); save();
+});
 $('catList').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; const c = db.cats.find(c => c.id === b.dataset.del); c.del = true; c.u = now(); save(); renderCats(); toast(`« ${c.name} » supprimée`, () => { c.del = false; c.u = now(); save(); renderCats(); }); });
-$('catAdd').addEventListener('submit', e => { e.preventDefault(); const n = $('catName').value.trim(); if (!n) return; const k = db.cats.filter(c => c.t === catType).length; db.cats.push({ id: uid(), name: n, t: catType, color: COLORS[k % 12], u: now() }); $('catName').value = ''; save(); renderCats(); });
+$('catAdd').addEventListener('submit', e => {
+  e.preventDefault(); const n = $('catName').value.trim(); if (!n) { toast('Donne un nom à la sous-catégorie'); return; }
+  let g = $('catGroup').value; if (g === '__new') { g = $('catNewGroup').value.trim().toUpperCase(); if (!g) { toast('Donne un nom au groupe'); return; } }
+  const known = db.cats.find(c => c.g === g), k = groupsOf(catType).length;
+  const c = { id: uid(), name: n, t: catType, g, color: known ? known.color : COLORS[k % 12], u: now() };
+  if (catType === 'dep') c.fx = $('catFx').value;
+  if (known && known.cur) c.cur = known.cur;
+  db.cats.push(c); $('catName').value = ''; $('catNewGroup').value = ''; save(); renderCats(); toast(`« ${n} » ajoutée dans ${g}`);
+});
 
 function download(name, text, type) {
   const blob = new Blob([text], { type });
@@ -551,9 +638,9 @@ $('expJson').addEventListener('click', async () => {
 $('expCsv').addEventListener('click', () => {
   const n2 = v => String(Math.round(v * 100) / 100).replace('.', ',');
   const q = s => '"' + String(s ?? '').replace(/"/g, '""') + '"';
-  const rows = [['Date', 'Type', 'Catégorie', 'Montant', 'Devise', 'Montant XPF', 'Montant EUR', 'Mode de paiement', 'Note']];
+  const rows = [['Date', 'Type', 'Groupe', 'Catégorie', 'Fixe / variable', 'Montant', 'Devise', 'Montant XPF', 'Montant EUR', 'Mode de paiement', 'Note']];
   live().sort((a, b) => a.d < b.d ? -1 : 1).forEach(x => { const s = x.t === 'dep' ? -1 : 1, X = toXPF(x);
-    rows.push([x.d, x.t === 'dep' ? 'Dépense' : 'Revenu', q(catById(x.cat).name), n2(s * x.a), x.c, n2(s * Math.round(X)), n2(s * X / RATE), x.t === 'dep' ? (PM[x.pm] || '') : '', q(x.n)]); });
+    rows.push([x.d, x.t === 'dep' ? 'Dépense' : 'Revenu', q(catById(x.cat).g), q(catById(x.cat).name), x.t === 'dep' ? (FX[x.fx || catById(x.cat).fx] || '') : '', n2(s * x.a), x.c, n2(s * Math.round(X)), n2(s * X / RATE), x.t === 'dep' ? (PM[x.pm] || '') : '', q(x.n)]); });
   download(`comptes_${stamp()}.csv`, '﻿' + rows.map(r => r.join(';')).join('\r\n'), 'text/csv');
 });
 function mergeList(mine, theirs) {
@@ -575,7 +662,7 @@ $('impJson').addEventListener('change', async e => {
       }
     }
     if (!Array.isArray(data.tx) || !Array.isArray(data.cats)) throw new Error('format');
-    const valid = data.tx.filter(x => x && x.id && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && (x.t === 'dep' || x.t === 'rev') && isFinite(x.a) && (x.c === 'XPF' || x.c === 'EUR') && (!x.pm || x.pm in PM));
+    const valid = data.tx.filter(x => x && x.id && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && (x.t === 'dep' || x.t === 'rev') && isFinite(x.a) && (x.c === 'XPF' || x.c === 'EUR') && (!x.pm || x.pm in PM) && (!x.fx || x.fx in FX));
     const c = mergeList(db.cats, data.cats), t = mergeList(db.tx, valid);
     db.cats = c.list; db.tx = t.list; save(); render();
     $('impMsg').textContent = `Import terminé : ${t.add} opération(s) ajoutée(s), ${t.upd} mise(s) à jour.`;
