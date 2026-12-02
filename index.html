@@ -44,6 +44,16 @@ label{display:block;font-size:12px;color:var(--mute);margin:8px 0 3px}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{flex:1;min-height:38px;border:0;background:transparent;cursor:pointer;padding:0 8px;font-size:14px}
 .seg.cur button{min-width:56px;padding:0 10px}
+.icard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px}
+.icard.off{opacity:.5}.icard.todo{border-color:var(--dep);border-width:2px}
+.ihead{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.ihead label{display:flex;gap:8px;align-items:center;margin:0;color:var(--ink);font-size:13px}
+.ihead input{width:20px;min-height:20px;height:20px}.idesc{font-size:12px;color:var(--mute);margin:2px 0 6px;overflow-wrap:anywhere}
+.icard select{font-size:16px;min-height:38px;padding:4px 8px}.ibadge{font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px;margin-left:4px}
+.ibadge.todo{background:var(--dep);color:#fff}.ibadge.dup{background:var(--soft);color:var(--ink)}.ibadge.auto{background:var(--soft);color:var(--mute)}
+.irule{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);margin:5px 0 0}.irule input{width:18px;min-height:18px;height:18px}
+.impbar{position:sticky;bottom:calc(60px + env(safe-area-inset-bottom));background:var(--bg);display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.impbar span{flex:1}
+#impOnlyTodo[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;font-size:12px;padding:4px 0;border-bottom:1px solid var(--line)}
 .tcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .tcard h3{margin:0 0 6px;font-size:14px}.tcard h3>span{white-space:nowrap}.tcard h3 .tag{margin-left:6px;vertical-align:1px}.tcard h3 small{display:block;font-weight:400;color:var(--mute);font-size:10.5px;margin-top:2px}
 .seg.tper button{font-size:13px;padding:0 4px}
@@ -302,8 +312,22 @@ dialog h2{margin:0 0 8px;font-size:19px}
  </div>
  <div class="card"><h2 style="margin-top:0">Fin de mois</h2><div id="bMonths"></div></div>
 </section>
+<section id="v-import" hidden>
+ <h1>Vérifier l'import</h1>
+ <p class="small" id="impSum" style="margin:-4px 0 8px"></p>
+ <div class="row" style="margin-bottom:8px"><button class="btn" id="impOnlyTodo" aria-pressed="false">Voir seulement « à classer »</button></div>
+ <div id="impList"></div>
+ <div class="impbar"><span id="impCount" class="small"></span><button class="btn" id="impCancel">Annuler</button><button class="btn" id="impGo" style="background:var(--ink);color:var(--bg);border-color:var(--ink)">Importer</button></div>
+</section>
 <section id="v-reglages" hidden>
  <h1>Réglages</h1>
+ <div class="card">
+  <h2 style="margin-top:0">Relevé bancaire</h2>
+  <p class="small">Importe le fichier CSV exporté depuis ta banque, tel quel. Seules les nouvelles opérations sont proposées, déjà classées. Tu vérifies avant d'importer.</p>
+  <label class="btn" style="display:inline-flex;align-items:center;margin:0;color:inherit;font-size:14px;background:var(--ink);color:var(--bg);border-color:var(--ink)">Importer un relevé (CSV)<input type="file" id="bankFile" accept=".csv,text/csv" hidden></label>
+  <p class="small" id="bankMsg" role="status"></p>
+  <details style="margin-top:6px"><summary class="small" style="cursor:pointer">Règles de classement mémorisées (<span id="ruleCount">0</span>)</summary><div id="ruleList" style="margin-top:6px"></div></details>
+ </div>
  <div class="card">
   <h2 style="margin-top:0">Soldes de départ</h2>
   <b style="display:block;font-size:13px">Compte courant</b>
@@ -1079,7 +1103,7 @@ $('expJson').addEventListener('click', async () => {
   if (!hasCrypto()) { $('impMsg').textContent = 'Chiffrement indisponible : ouvre l\'application depuis son adresse https.'; return; }
   const pass = await askPassword({ title: 'Protéger la sauvegarde', text: 'Choisis un mot de passe d\'au moins 8 caractères. Il sera demandé à l\'import.', confirm: true });
   if (pass === null) return;
-  const plain = { ...db, settings: { disp: db.settings.disp, open: db.settings.open, openE: db.settings.openE } };   // le code PIN ne quitte jamais l'appareil
+  const plain = { ...db, settings: { disp: db.settings.disp, open: db.settings.open, openE: db.settings.openE, rules: db.settings.rules } };   // le code PIN ne quitte jamais l'appareil
   const file = await encryptJSON(plain, pass);
   db.settings.lastBackup = now(); save();
   download(`comptes_${stamp()}.json`, JSON.stringify(file), 'application/json'); renderReglages();
@@ -1121,6 +1145,10 @@ $('impJson').addEventListener('change', async e => {
     db.cats = c.list; db.tx = t.list;
     const so = data.settings && data.settings.open;
     if (so && isFinite(so.a) && (data.replace === true || (so.u || 0) > ((db.settings.open || {}).u || 0))) db.settings.open = { a: +so.a, d: so.d || '', u: so.u || now() };
+    if (data.settings && Array.isArray(data.settings.rules)) {   // règles de classement : la plus récente gagne
+      const R = db.settings.rules = db.settings.rules || [];
+      data.settings.rules.forEach(r => { if (!r || !r.k || !r.v) return; const ex = R.find(q => q.k === r.k); if (!ex) R.push({ k: String(r.k), v: String(r.v), u: r.u || 0, del: !!r.del }); else if ((r.u || 0) > (ex.u || 0)) Object.assign(ex, { v: String(r.v), u: r.u, del: !!r.del }); });
+    }
     const se = data.settings && data.settings.openE;
     if (se && isFinite(se.a) && (data.replace === true || (se.u || 0) > ((db.settings.openE || {}).u || 0))) db.settings.openE = { a: +se.a, d: se.d || '', u: se.u || now() };
     if (data.replace === true) db.settings.catv = 5;
@@ -1139,7 +1167,7 @@ $('openSave').addEventListener('click', () => {
   db.settings.openE = { a: Math.round(ae), d: $('openED').value || '', u: now() }; save(); toast('Soldes de départ enregistrés');
 });
 function renderReglages() {
-  renderCats(); renderPin();
+  renderCats(); renderPin(); renderRules();
   const op = db.settings.open || {}; $('openA').value = op.a ? String(op.a) : ''; $('openD').value = op.d || '';
   const oe = db.settings.openE || {}; $('openEA').value = oe.a ? String(oe.a) : ''; $('openED').value = oe.d || '';
   const lb = db.settings.lastBackup;
@@ -1290,6 +1318,168 @@ document.addEventListener('visibilitychange', () => {
 });
 buildKeys();
 
+/* ---------- Import du relevé bancaire ---------- */
+const OWN = /PINCEMAILLE CLEMENT OU CLAIR/;                     // tes propres comptes (épargne)
+const normDesc = s => String(s || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Z0-9]/g, '');
+function merchantKey(desc) {   // « marchand » stable d'un libellé bancaire, pour apprendre et appliquer les classements
+  const d = String(desc || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/�/g, ' ').trim();
+  const words = t => t.split(/\s+/).filter(w => /[A-Z]/.test(w) && !/\d/.test(w));
+  if (d.startsWith('CARTE ')) { const m = /^CARTE (.+?)\s+\d{2}\/\d{2}\b/.exec(d); return 'CARTE ' + (m ? m[1] : d.slice(6, 22)).trim().replace(/\s+/g, ' '); }
+  if (d.startsWith('RETRAIT')) return 'RETRAIT';
+  if (d.startsWith('PRELEVEMENT')) { const [a, b = ''] = d.split(' - '); const ref = (b.split(/\s+/).find(w => /\d/.test(w)) || ''); return (a + ' ' + ref).trim(); }
+  if (/^VIRT? (A|DE) /.test(d)) { const raw = String(desc).trim().split(/\s+/); const pre = raw.slice(0, 2).join(' ').toUpperCase(); const out = [];
+    for (const w of raw.slice(2)) { if (w !== w.toUpperCase() || /\d/.test(w) || out.length >= 4) break; out.push(w.toUpperCase()); } return pre + ' ' + out.join(' '); }
+  return words(d.replace(/^\/+/, '')).slice(0, 3).join(' ');
+}
+function heuristic(desc, credit) {   // règles de base quand l'historique ne connaît pas le libellé
+  const d = String(desc || '').toUpperCase(), byName = (n, t) => db.cats.find(c => !c.del && c.t === t && c.name === n);
+  if (/^VIRT A /.test(d) && OWN.test(d)) return { t: 'epa', dir: 'vers' };
+  if (/^VIR DE /.test(d) && OWN.test(d)) return { t: 'epa', dir: 'depuis' };
+  if (!credit) {
+    if (/^RETRAIT/.test(d)) { const c = byName('Retrait cash', 'dep'); if (c) return { t: 'dep', cat: c.id }; }
+    if (/^(TOF|\/|AGIOS|COM |FRAIS)|COTISATION|COMMISS/.test(d)) { const c = byName('Frais bancaires BNC', 'dep'); if (c) return { t: 'dep', cat: c.id }; }
+  } else {
+    if (/MUTUELLE|CAFAT DEC/.test(d)) { const c = byName('Santé', 'rev'); if (c) return { t: 'rev', cat: c.id }; }
+    if (/PROVINCE SUD TRAITEMENT/.test(d)) { const c = byName('Salaire Claire', 'rev'); if (c) return { t: 'rev', cat: c.id }; }
+    if (/C\.A\.F\.A\.T\. VIREMENT MOIS/.test(d)) { const c = byName('Salaire Clément', 'rev'); if (c) return { t: 'rev', cat: c.id }; }
+    if (/^ANNUL/.test(d)) { const c = byName('Autre', 'rev'); if (c) return { t: 'rev', cat: c.id }; }
+  }
+  return null;
+}
+function learned() {   // classement le plus fréquent par marchand dans ton historique (le plus récent départage)
+  const M = {};
+  live().forEach(x => { if (!x.n || (x.t !== 'epa' && !x.cat)) return; const k = merchantKey(x.n); if (!k) return;
+    const v = x.t === 'epa' ? 'epa:' + (x.dir || 'vers') : x.t + ':' + x.cat; const m = M[k] = M[k] || {};
+    m[v] = m[v] || { n: 0, last: '' }; m[v].n++; if (x.d > m[v].last) m[v].last = x.d; });
+  const out = {};
+  for (const k in M) { const best = Object.entries(M[k]).sort((a, b) => b[1].n - a[1].n || (a[1].last < b[1].last ? 1 : -1))[0]; out[k] = best[0]; }
+  return out;
+}
+const toChoice = r => !r ? '' : r.t === 'epa' ? 'epa:' + r.dir : r.t + ':' + r.cat;
+function suggest(desc, credit, L) {
+  const k = merchantKey(desc), rule = (db.settings.rules || []).find(r => r.k === k && !r.del);
+  const ok = v => v && (credit ? /^(rev:|epa:depuis)/.test(v) : /^(dep:|epa:vers)/.test(v)) && (v.startsWith('epa') || db.cats.some(c => c.id === v.split(':')[1] && !c.del));
+  if (rule && ok(rule.v)) return { v: rule.v, src: 'règle' };
+  if (ok(L[k])) return { v: L[k], src: 'historique' };
+  const h = toChoice(heuristic(desc, credit)); if (ok(h)) return { v: h, src: 'auto' };
+  return { v: '', src: '' };
+}
+function parseCSV(text) {
+  const lines = text.replace(/^﻿/, '').split(/\r?\n/).filter(l => l.trim() && !/^sep=/i.test(l.trim()));
+  const split = l => { const out = []; let cur = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === ';' && !q) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out.map(v => v.trim()); };
+  const hdr = split(lines[0]).map(h => normDesc(h));
+  const idx = n => hdr.findIndex(h => h.startsWith(n));
+  const iD = idx('DATEDOPERATION'), iL = idx('DESCRIPTION'), iDeb = idx('DEBIT'), iCre = idx('CREDIT'), iSol = idx('SOLDEINTERMEDIAIRE');
+  if (iD < 0 || iL < 0 || iDeb < 0 || iCre < 0) throw new Error('colonnes');
+  const num = v => { v = String(v || '').replace(/[^\d,.-]/g, '').replace(',', '.'); return v ? Math.round(parseFloat(v)) : null; };
+  return lines.slice(1).map((l, i) => { const c = split(l); const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(c[iD] || ''); if (!m) return null;
+    const deb = num(c[iDeb]), cre = num(c[iCre]);
+    return { i, d: `${m[3]}-${m[2]}-${m[1]}`, desc: c[iL], credit: !!cre && !deb, a: cre && !deb ? cre : deb, sol: iSol >= 0 ? num(c[iSol]) : null }; })
+    .filter(r => r && r.a);
+}
+let impRows = null, impMeta = null;
+async function readFile(f) {
+  const buf = await f.arrayBuffer();
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { return new TextDecoder('windows-1252').decode(buf); }
+}
+$('bankFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  let rows; try { rows = parseCSV(await readFile(f)); } catch (err) { $('bankMsg').textContent = 'Fichier non reconnu : il faut le CSV « Liste des mouvements » de la banque.'; return; }
+  if (!rows.length) { $('bankMsg').textContent = 'Aucune opération trouvée dans ce fichier.'; return; }
+  const sideOf = x => x.t === 'rev' || (x.t === 'epa' && x.dir === 'depuis') ? 1 : -1;
+  const existing = live().map(x => ({ x, k: x.bk || (x.n ? x.d + '|' + normDesc(x.n) + '|' + Math.round(toXPF(x)) + '|' + sideOf(x) : null), used: false }));
+  const L = learned(); let known = 0;
+  impRows = [];
+  rows.forEach(r => {
+    const side = r.credit ? 1 : -1, k = r.d + '|' + normDesc(r.desc) + '|' + r.a + '|' + side;
+    let hit = existing.find(e => !e.used && e.k === k);                                           // déjà importée
+    if (!hit) hit = existing.find(e => !e.used && e.x.n && normDesc(e.x.n) === normDesc(r.desc) && Math.round(toXPF(e.x)) === r.a && sideOf(e.x) === side && Math.abs(new Date(e.x.d) - new Date(r.d)) <= 5 * 864e5);   // même opération, date décalée
+    if (hit) { hit.used = true; known++; return; }
+    const manual = existing.find(e => !e.used && !e.x.bk && !e.x.o && Math.round(toXPF(e.x)) === r.a && sideOf(e.x) === side && Math.abs(new Date(e.x.d) - new Date(r.d)) <= 5 * 864e5);   // saisie à la main ?
+    if (manual) manual.used = true;
+    const sg = suggest(r.desc, r.credit, L);
+    impRows.push({ ...r, k, key: merchantKey(r.desc), v: sg.v, src: sg.src, v0: sg.v, on: !manual, dup: manual ? manual.x : null, remember: true });
+  });
+  const withSol = rows.filter(r => r.sol != null).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : a.i - b.i)[0];
+  impMeta = { known, total: rows.length, bank: withSol ? { d: withSol.d, sol: withSol.sol } : null, file: f.name };
+  if (!impRows.length) { $('bankMsg').textContent = `Rien de nouveau : les ${rows.length} opérations du relevé sont déjà dans l'application.` + balCheck(); return; }
+  go('import');
+});
+function balCheck() {
+  if (!impMeta || !impMeta.bank) return '';
+  const b = balanceAt(impMeta.bank.d), diff = Math.round(b) - impMeta.bank.sol;
+  return Math.abs(diff) < 1 ? ` Solde vérifié au ${new Date(impMeta.bank.d + 'T12:00').toLocaleDateString('fr-FR')} : identique à la banque (${fmt(b)}).`
+    : ` Écart de ${fmt(Math.abs(diff))} au ${new Date(impMeta.bank.d + 'T12:00').toLocaleDateString('fr-FR')} : la banque indique ${fmt(Math.abs(impMeta.bank.sol))}, l'application ${fmt(b)}. Causes possibles : une opération saisie à la main à une autre date que celle de la banque, ou une opération absente du relevé.`;
+}
+function choiceOptions(credit, sel) {
+  const t = credit ? 'rev' : 'dep', gs = groupsOf(t);
+  let h = `<option value=""${sel ? '' : ' selected'}>— À classer —</option>`;
+  h += gs.map(g => `<optgroup label="${esc(g)}">` + db.cats.filter(c => c.t === t && !c.del && c.g === g).map(c => `<option value="${t}:${esc(c.id)}"${sel === t + ':' + c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('') + '</optgroup>').join('');
+  const e = credit ? 'epa:depuis' : 'epa:vers';
+  return h + `<optgroup label="ÉPARGNE"><option value="${e}"${sel === e ? ' selected' : ''}>${credit ? 'Depuis l\'épargne' : 'Vers l\'épargne'}</option></optgroup>`;
+}
+let impTodoOnly = false;
+function renderImport() {
+  if (!impRows) { go('reglages'); return; }
+  const todo = impRows.filter(r => r.on && !r.v).length, n = impRows.filter(r => r.on).length;
+  $('impSum').textContent = `${impMeta.file} : ${impMeta.total} opérations, dont ${impMeta.known} déjà présentes (ignorées) et ${impRows.length} nouvelles.` + (impRows.some(r => r.dup) ? ' Les lignes « déjà saisie ? » correspondent peut-être à une opération entrée à la main : elles sont décochées.' : '');
+  $('impOnlyTodo').setAttribute('aria-pressed', impTodoOnly);
+  const rows = impRows.map((r, i) => ({ r, i })).filter(o => !impTodoOnly || !o.r.v).sort((a, b) => a.r.d < b.r.d ? 1 : a.r.d > b.r.d ? -1 : a.r.i - b.r.i);
+  $('impList').innerHTML = rows.map(({ r, i }) => `<div class="icard${r.on ? '' : ' off'}${r.on && !r.v ? ' todo' : ''}" data-i="${i}">
+    <div class="ihead"><label><input type="checkbox" data-on ${r.on ? 'checked' : ''}>${esc(new Date(r.d + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }))}
+      ${!r.v ? '<span class="ibadge todo">à classer</span>' : r.v !== r.v0 ? '' : `<span class="ibadge auto">${esc(r.src)}</span>`}${r.dup ? '<span class="ibadge dup">déjà saisie ?</span>' : ''}</label>
+      <b class="num ${r.credit ? 'pos' : r.v.startsWith('epa') ? 'epa' : 'neg'}">${r.credit ? '+' : '−'} ${fmtH(r.a)}</b></div>
+    <div class="idesc">${esc(r.desc)}${r.dup ? `<br>Saisie à la main : ${esc(txLabel(r.dup))} du ${esc(new Date(r.dup.d + 'T12:00').toLocaleDateString('fr-FR'))}${r.dup.n ? ' (' + esc(r.dup.n) + ')' : ''}` : ''}</div>
+    <select data-sel aria-label="Classement">${choiceOptions(r.credit, r.v)}</select>
+    ${r.v && r.v !== r.v0 && r.key ? `<label class="irule"><input type="checkbox" data-rem ${r.remember ? 'checked' : ''}>Toujours classer « ${esc(r.key)} » ainsi</label>` : ''}</div>`).join('') || '<p class="empty">Plus rien à classer.</p>';
+  $('impCount').textContent = todo ? `${todo} ligne(s) à classer avant l'import` : `${n} opération(s) à importer`;
+  $('impGo').disabled = !!todo || !n; $('impGo').style.opacity = todo || !n ? .4 : 1;
+}
+$('impList').addEventListener('change', e => {
+  const card = e.target.closest('.icard'); if (!card) return; const r = impRows[+card.dataset.i];
+  if (e.target.matches('[data-on]')) r.on = e.target.checked;
+  if (e.target.matches('[data-sel]')) {
+    r.v = e.target.value;
+    if (r.v && r.key) impRows.forEach(o => { if (o !== r && o.key === r.key && o.v === o.v0 && o.credit === r.credit) o.v = r.v; });   // même marchand : même choix
+  }
+  if (e.target.matches('[data-rem]')) r.remember = e.target.checked;
+  renderImport();
+});
+$('impOnlyTodo').addEventListener('click', () => { impTodoOnly = !impTodoOnly; renderImport(); });
+$('impCancel').addEventListener('click', () => { impRows = null; go('reglages'); $('bankMsg').textContent = 'Import annulé.'; });
+$('impGo').addEventListener('click', () => {
+  if (!impRows) return;
+  const sel = impRows.filter(r => r.on && r.v); if (sel.length !== impRows.filter(r => r.on).length) return;
+  // ordre dans la journée : on suit le solde intermédiaire du relevé quand il existe
+  const byDay = {}; impRows.forEach(r => (byDay[r.d] = byDay[r.d] || []).push(r));
+  Object.entries(byDay).forEach(([d, rs]) => {
+    const base = Math.max(0, ...live().filter(x => x.d === d && x.o !== undefined).map(x => x.o)) + 1;
+    rs.sort((a, b) => b.i - a.i).forEach((r, j) => r.o = base + j);
+  });
+  const t0 = now(); let rules = 0;
+  sel.forEach((r, j) => {
+    const [t, v] = r.v.split(':'), x = { id: uid() + j, d: r.d, a: r.a, c: 'XPF', n: r.desc, u: t0 + j, o: r.o, bk: r.k };
+    if (t === 'epa') Object.assign(x, { t: 'epa', dir: v });
+    else { const c = catById(v); Object.assign(x, { t, cat: v }); if (t === 'dep') { x.fx = c.fx || 'variable';
+      const D = r.desc.toUpperCase(); const pm = D.startsWith('CARTE') ? 'carte' : D.startsWith('RETRAIT') ? 'especes' : D.startsWith('PRELEVEMENT') ? 'prelevement' : /^VIRT? /.test(D) ? 'virement' : /CHQ|CHEQUE/.test(D) ? 'cheque' : null; if (pm) x.pm = pm; } }
+    db.tx.push(x);
+    if (r.v !== r.v0 && r.remember && r.key) { const R = db.settings.rules = db.settings.rules || []; const ex = R.find(q => q.k === r.key);
+      if (ex) Object.assign(ex, { v: r.v, u: t0, del: false }); else R.push({ k: r.key, v: r.v, u: t0 }); rules++; }
+  });
+  impRows.filter(r => !r.on && r.dup).forEach(r => { r.dup.bk = r.k; r.dup.u = t0; });   // lien avec la saisie manuelle : plus proposée la prochaine fois
+  save(); impRows = null; go('journal');
+  $('bankMsg').textContent = `${sel.length} opération(s) importée(s)` + (rules ? `, ${rules} règle(s) mémorisée(s)` : '') + '.' + balCheck();
+  toast(`${sel.length} opération(s) importée(s)`);
+});
+function renderRules() {
+  const R = (db.settings.rules || []).filter(r => !r.del);
+  $('ruleCount').textContent = R.length;
+  const lbl = v => { const [t, x] = v.split(':'); return t === 'epa' ? (x === 'depuis' ? 'Depuis l\'épargne' : 'Vers l\'épargne') : catById(x).name; };
+  $('ruleList').innerHTML = R.length ? R.map(r => `<div class="rrow"><span><b>${esc(r.k)}</b> → ${esc(lbl(r.v))}</span><button class="btn danger" data-rk="${esc(r.k)}" aria-label="Supprimer la règle">✕</button></div>`).join('')
+    : '<p class="small">Aucune règle pour l\'instant. Quand tu changes un classement à l\'import, tu peux le mémoriser ici. Sinon, l\'application apprend de ton historique.</p>';
+}
+$('ruleList').addEventListener('click', e => { const b = e.target.closest('[data-rk]'); if (!b) return; const r = db.settings.rules.find(q => q.k === b.dataset.rk); if (r) { r.del = true; r.u = now(); save(); renderRules(); } });
+
 /* ---------- Toast ---------- */
 let tt;
 function toast(msg, undo) {
@@ -1304,6 +1494,7 @@ function render() {
   if (view === 'journal') renderJournal();
   if (view === 'stats') renderStats();
   if (view === 'reglages') renderReglages();
+  if (view === 'import') renderImport();
   if (view === 'solde') renderSolde();
   if (view === 'evo') renderEvo();
   if (view === 'treso') renderTreso();
