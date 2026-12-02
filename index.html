@@ -22,7 +22,7 @@ TYPE    police système (hors ligne), chiffres tabulaires
 :root{color-scheme:light dark;
 --bg:light-dark(#fff5f1,#1c1512);--card:light-dark(#ffffff,#2a201c);--ink:light-dark(#1a1817,#f3ece8);
 --mute:light-dark(#6b625e,#a99d97);--line:light-dark(#efe2dc,#3a2e29);
---rev:light-dark(#0d7680,#3fb0b8);--dep:light-dark(#990f3d,#e0567f);--soft:light-dark(#ffe3dc,#3a2621)}
+--rev:light-dark(#0d7680,#3fb0b8);--epa:light-dark(#a86b00,#e0a83a);--dep:light-dark(#990f3d,#e0567f);--soft:light-dark(#ffe3dc,#3a2621)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
@@ -69,6 +69,9 @@ label{display:block;font-size:12px;color:var(--mute);margin:8px 0 3px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
 .seg.type button[data-v=dep][aria-pressed=true]{background:var(--dep);color:#fff}
 .seg.type button[data-v=rev][aria-pressed=true]{background:var(--rev);color:#fff}
+.seg.type button[data-v=epa][aria-pressed=true]{background:var(--epa);color:#fff}
+.epa{color:var(--epa)}
+.u,b span.u,.num span.u,.kpi b span.u,.tgrid b span.u{display:inline;color:inherit;font-size:.78em;font-weight:600;margin-left:.15em}
 .amount{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
 .amount input{font-size:28px;font-weight:700;min-height:52px;text-align:right}
 .groups{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:4px;scrollbar-width:none}
@@ -179,12 +182,13 @@ dialog h2{margin:0 0 8px;font-size:19px}
   <div class="seg type" role="group" aria-label="Type">
    <button type="button" data-v="dep" aria-pressed="true">Dépense</button>
    <button type="button" data-v="rev" aria-pressed="false">Revenu</button>
+   <button type="button" data-v="epa" aria-pressed="false">Épargne</button>
   </div>
   <label for="amt">Montant</label>
   <div class="amount">
    <input id="amt" inputmode="decimal" placeholder="0" required>
    <div class="seg cur" role="group" aria-label="Devise">
-    <button type="button" data-v="XPF" aria-pressed="true">XPF</button>
+    <button type="button" data-v="XPF" aria-pressed="true" aria-label="Francs pacifique">₣</button>
     <button type="button" data-v="EUR" aria-pressed="false">€</button>
    </div>
   </div>
@@ -197,9 +201,14 @@ dialog h2{margin:0 0 8px;font-size:19px}
   <div class="seg pm" role="group" aria-label="Mode de paiement">
    <button type="button" data-v="carte">Carte</button><button type="button" data-v="especes">Espèces</button><button type="button" data-v="cheque">Chèque</button><button type="button" data-v="virement">Virement</button><button type="button" data-v="prelevement">Prélèvement</button>
   </div></div>
-  <label>Catégorie</label>
+  <div id="epaBox" hidden><label>Sens du virement</label>
+  <div class="seg dir" role="group" aria-label="Sens du virement">
+   <button type="button" data-v="vers">Vers l'épargne</button><button type="button" data-v="depuis">Depuis l'épargne</button>
+  </div>
+  <p class="small" style="margin:6px 0 0">Ni dépense ni revenu : seuls les soldes du compte courant et de l'épargne changent.</p></div>
+  <div id="catBox"><label>Catégorie</label>
   <div class="groups" id="groups"></div>
-  <div class="chips" id="chips"></div>
+  <div class="chips" id="chips"></div></div>
   <div class="two">
    <div><label for="date">Date</label><input id="date" type="date" required></div>
    <div><label for="note">Note (facultatif)</label><input id="note" placeholder="ex : Casino, essence…"></div>
@@ -287,6 +296,7 @@ dialog h2{margin:0 0 8px;font-size:19px}
   <button type="button" data-v="3">3 mois</button><button type="button" data-v="6">6 mois</button><button type="button" data-v="12">1 an</button><button type="button" data-v="0">Tout</button>
  </div>
  <div class="card">
+  <div class="legend"><span><i style="background:var(--rev)"></i>Compte courant</span><span><i style="background:var(--epa)"></i>Épargne</span></div>
   <div class="fig" id="bfig" style="height:220px"><svg id="bchart" role="img" aria-label="Évolution du solde"></svg><div class="tip" id="btip"></div></div>
   <p class="small" id="bNote" style="margin:6px 0 0"></p>
  </div>
@@ -295,11 +305,15 @@ dialog h2{margin:0 0 8px;font-size:19px}
 <section id="v-reglages" hidden>
  <h1>Réglages</h1>
  <div class="card">
-  <h2 style="margin-top:0">Solde de départ</h2>
+  <h2 style="margin-top:0">Soldes de départ</h2>
+  <b style="display:block;font-size:13px">Compte courant</b>
   <p class="small">Point de départ du solde intermédiaire : le montant du compte au début de la journée choisie. Les opérations antérieures ne comptent pas dans le solde.</p>
-  <div class="two"><div><label for="openA">Montant (XPF)</label><input id="openA" inputmode="decimal" placeholder="0"></div>
+  <div class="two"><div><label for="openA">Montant (₣)</label><input id="openA" inputmode="decimal" placeholder="0"></div>
   <div><label for="openD">Au début du</label><input id="openD" type="date"></div></div>
-  <button class="btn" id="openSave" style="margin-top:8px">Enregistrer le solde de départ</button>
+  <b style="display:block;margin-top:10px;font-size:13px">Compte épargne</b>
+  <div class="two"><div><label for="openEA">Montant (₣)</label><input id="openEA" inputmode="decimal" placeholder="0"></div>
+  <div><label for="openED">Au début du</label><input id="openED" type="date"></div></div>
+  <button class="btn" id="openSave" style="margin-top:8px">Enregistrer les soldes de départ</button>
  </div>
  <div class="card">
   <h2 style="margin-top:0">Apparence</h2>
@@ -311,9 +325,9 @@ dialog h2{margin:0 0 8px;font-size:19px}
  <div class="card">
   <h2 style="margin-top:0">Devise d'affichage des totaux</h2>
   <div class="seg disp" role="group" aria-label="Devise d'affichage">
-   <button type="button" data-v="XPF">XPF</button><button type="button" data-v="EUR">Euro</button>
+   <button type="button" data-v="XPF">Franc ₣</button><button type="button" data-v="EUR">Euro €</button>
   </div>
-  <p class="small">Conversion à la parité fixe : 1 € = 119,33 XPF. Chaque opération garde sa devise d'origine.</p>
+  <p class="small">Conversion à la parité fixe : 1 € = 119,33 ₣ (XPF). Chaque opération garde sa devise d'origine.</p>
  </div>
  <div class="card">
   <h2 style="margin-top:0">Code PIN</h2>
@@ -450,8 +464,9 @@ const toXPF = x => x.c === 'EUR' ? x.a * RATE : x.a;
 const inDisp = xpf => db.settings.disp === 'EUR' ? xpf / RATE : xpf;
 const fmtCur = (v, c) => c === 'EUR'
   ? new Intl.NumberFormat('fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(v) + ' €'
-  : new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 0}).format(Math.round(v)) + ' XPF';
+  : new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 0}).format(Math.round(v)) + ' ₣';
 const fmt = xpf => fmtCur(inDisp(xpf), db.settings.disp);
+const fmtH = xpf => esc(fmt(xpf)).replace(/\s?(₣|€)$/, '<span class="u">$1</span>');
 const parseAmt = s => { const v = parseFloat(String(s).replace(/\s/g, '').replace(',', '.')); return isFinite(v) ? v : NaN; };
 
 /* ---------- Navigation ---------- */
@@ -477,7 +492,9 @@ const PM = { carte: 'Carte', especes: 'Espèces', cheque: 'Chèque', virement: '
 let fPm = db.settings.lastPm || 'carte';
 const setPm = seg('.seg.pm', fPm, v => { fPm = v; });
 const setFx = seg('.seg.fx', fFx, v => { fFx = v; });
-const showPm = () => { $('pmBox').hidden = fType !== 'dep'; };
+let fDir = 'vers';
+const setDir = seg('.seg.dir', fDir, v => { fDir = v; });
+const showPm = () => { $('pmBox').hidden = fType !== 'dep'; $('epaBox').hidden = fType !== 'epa'; $('catBox').hidden = fType === 'epa'; };
 const setType = seg('.seg.type', fType, v => { fType = v; fCat = null; showPm(); renderChips(); });
 const setCur = seg('.seg.cur', fCur, v => { fCur = v; renderConv(); });
 $('date').value = today(); showPm();
@@ -515,8 +532,9 @@ $('form').addEventListener('submit', e => {
   e.preventDefault();
   const a = parseAmt($('amt').value);
   if (isNaN(a) || a === 0) { toast('Saisis un montant'); $('amt').focus(); return; }
-  if (!fCat) { toast('Choisis une catégorie'); return; }
-  const rec = { d: $('date').value || today(), t: fType, a: Math.round(a * 100) / 100, c: fCur, cat: fCat, n: $('note').value.trim(), u: now() };
+  if (!fCat && fType !== 'epa') { toast('Choisis une catégorie'); return; }
+  const rec = { d: $('date').value || today(), t: fType, a: Math.round(a * 100) / 100, c: fCur, cat: fType === 'epa' ? undefined : fCat, n: $('note').value.trim(), u: now() };
+  rec.dir = fType === 'epa' ? fDir : undefined;
   if (fType === 'dep') { rec.pm = fPm; rec.fx = fFx; db.settings.lastPm = fPm; } else { rec.pm = undefined; rec.fx = undefined; }
   if (editing) {
     const x = db.tx.find(x => x.id === editing), before = {...x};
@@ -524,13 +542,14 @@ $('form').addEventListener('submit', e => {
     resetForm(); go('journal'); return;
   }
   const x = { id: uid(), ...rec }; db.tx.push(x); save();
-  toast(`${fmtCur(x.a, x.c)} · ${catById(x.cat).name}`, () => { x.del = true; x.u = now(); save(); render(); });
+  toast(`${fmtCur(x.a, x.c)} · ${txLabel(x)}`, () => { x.del = true; x.u = now(); save(); render(); });
   const keepDate = $('date').value; resetForm(); $('date').value = keepDate; render(); $('amt').focus();
 });
 function editTx(id) {
   const x = db.tx.find(x => x.id === id); if (!x) return;
   go('saisie'); editing = id;
-  fType = x.t; setType(x.t); fCur = x.c; setCur(x.c); fCat = x.cat; showPm();
+  fType = x.t; setType(x.t); fCur = x.c; setCur(x.c); fCat = x.cat || null; showPm();
+  if (x.t === 'epa') { fDir = x.dir || 'vers'; setDir(fDir); }
   if (x.pm) { fPm = x.pm; setPm(x.pm); }
   fFx = x.fx || catById(x.cat).fx || 'variable'; setFx(fFx);
   $('amt').value = String(x.a).replace('.', ','); $('date').value = x.d; $('note').value = x.n || '';
@@ -543,11 +562,13 @@ $('delBtn').addEventListener('click', () => {
   x.del = true; x.u = now(); save(); resetForm();
   toast('Opération supprimée', () => { x.del = false; x.u = now(); save(); render(); }); go('journal');
 });
+const txLabel = x => x.t === 'epa' ? (x.dir === 'depuis' ? 'Depuis l\'épargne' : 'Vers l\'épargne') : catById(x.cat).name;
 function txRow(x) {
-  const c = catById(x.cat), sv = x.t === 'dep' ? -toXPF(x) : toXPF(x), sign = sv < 0 ? '−' : '+';
+  const isE = x.t === 'epa', c = isE ? { name: txLabel(x), color: 'var(--epa)' } : catById(x.cat);
+  const sv = x.t === 'dep' || (isE && x.dir !== 'depuis') ? -toXPF(x) : toXPF(x), sign = sv < 0 ? '−' : '+';
   return `<div class="tx" data-id="${esc(x.id)}"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${esc(c.color)};margin-right:8px"></i>${esc(c.name)}</span>
-   <b class="num ${sv < 0 ? 'neg' : 'pos'}">${sign} ${fmt(Math.abs(toXPF(x)))}</b>
-   <small>${[x.t === 'dep' && x.fx ? FX[x.fx] : '', x.t === 'dep' && x.pm ? PM[x.pm] : '', x.n].filter(Boolean).map(esc).join(' · ')}</small><span class="orig num">${[x.c !== db.settings.disp ? fmtCur(x.a, x.c) : '', balances().after.has(x.id) ? 'solde ' + fmt(balances().after.get(x.id)) : ''].filter(Boolean).map(esc).join(' · ')}</span></div>`;
+   <b class="num ${isE ? 'epa' : sv < 0 ? 'neg' : 'pos'}">${sign} ${fmt(Math.abs(toXPF(x)))}</b>
+   <small>${[x.t === 'dep' && x.fx ? FX[x.fx] : '', x.t === 'dep' && x.pm ? PM[x.pm] : '', x.n, isE && balances().after.has(x.id) ? 'courant ' + fmt(balances().after.get(x.id)) : ''].filter(Boolean).map(esc).join(' · ')}</small><span class="orig num">${[x.c !== db.settings.disp ? fmtCur(x.a, x.c) : '', !isE && balances().after.has(x.id) ? 'solde ' + fmt(balances().after.get(x.id)) : '', isE && balances().afterE.has(x.id) ? 'épargne ' + fmt(balances().afterE.get(x.id)) : ''].filter(Boolean).map(esc).join(' · ')}</span></div>`;
 }
 function renderSaisie() {
   renderChips();
@@ -566,35 +587,45 @@ const ord = x => x.o ?? x.u;
 const chrono = (a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : ord(a) - ord(b);
 function balances() {
   if (balCache) return balCache;
-  const op = db.settings.open || { a: 0, d: '' }, after = new Map(), days = [];
-  let b = +op.a || 0;
-  live().filter(x => !op.d || x.d >= op.d).sort(chrono).forEach(x => {
-    b += x.t === 'rev' ? toXPF(x) : -toXPF(x); after.set(x.id, b);
-    if (days.length && days[days.length - 1].d === x.d) days[days.length - 1].b = b; else days.push({ d: x.d, b });
+  const op = db.settings.open || { a: 0, d: '' }, oe = db.settings.openE || { a: 0, d: '' };
+  const after = new Map(), afterE = new Map(), days = [];
+  let b = +op.a || 0, e = +oe.a || 0;
+  live().sort(chrono).forEach(x => {
+    const v = toXPF(x), inC = !op.d || x.d >= op.d, inE = !oe.d || x.d >= oe.d;
+    if (x.t === 'epa') { const s = x.dir === 'depuis' ? 1 : -1; if (inC) b += s * v; if (inE) e -= s * v; }
+    else if (inC) b += x.t === 'rev' ? v : -v;
+    if (inC) after.set(x.id, b); if (x.t === 'epa' && inE) afterE.set(x.id, e);
+    if (!inC && !(x.t === 'epa' && inE)) return;
+    if (days.length && days[days.length - 1].d === x.d) Object.assign(days[days.length - 1], { b, e }); else days.push({ d: x.d, b, e });
   });
-  return balCache = { after, days, now: b, start: +op.a || 0, startD: op.d };
+  return balCache = { after, afterE, days, now: b, nowE: e, start: +op.a || 0, startE: +oe.a || 0, startD: op.d };
 }
 function balanceAt(d) { const ds = balances().days; let b = balances().start; for (const x of ds) { if (x.d > d) break; b = x.b; } return b; }
+function balanceEAt(d) { const ds = balances().days; let e = balances().startE; for (const x of ds) { if (x.d > d) break; e = x.e; } return e; }
 
 /* ---------- Agrégats ---------- */
-function totals(list) { let rev = 0, dep = 0; list.forEach(x => x.t === 'rev' ? rev += toXPF(x) : dep += toXPF(x)); return { rev, dep, sol: rev - dep }; }
+function totals(list) {   // l'épargne n'est ni une dépense ni un revenu : comptée à part (net vers l'épargne)
+  let rev = 0, dep = 0, epa = 0;
+  list.forEach(x => x.t === 'rev' ? rev += toXPF(x) : x.t === 'dep' ? dep += toXPF(x) : x.t === 'epa' ? epa += (x.dir === 'depuis' ? -1 : 1) * toXPF(x) : 0);
+  return { rev, dep, sol: rev - dep, epa };
+}
 const ofMonth = m => live().filter(x => mKey(x.d) === m);
 function kpis(el, t, extra) {
   const u = db.settings.disp === 'EUR' ? '€' : 'XPF';
-  const n = xpf => fmt(xpf).replace(/\s?(XPF|€)$/, '');
-  el.innerHTML = `<div class="kpi"><span>Revenus (${u})</span><b class="num pos">${n(t.rev)}</b></div>
-   <div class="kpi"><span>Dépenses (${u})</span><b class="num neg">${n(t.dep)}</b></div>
-   <div class="kpi"><span>${extra ? extra[0] : 'Solde (' + u + ')'}</span><b class="num ${(extra && extra[2] !== undefined ? extra[2] : t.sol) >= 0 ? 'pos' : 'neg'}">${extra ? extra[1] : (t.sol >= 0 ? '+' : '−') + ' ' + n(Math.abs(t.sol))}</b></div>`;
+  const n = xpf => fmtH(xpf);
+  el.innerHTML = `<div class="kpi"><span>Revenus</span><b class="num pos">${n(t.rev)}</b></div>
+   <div class="kpi"><span>Dépenses</span><b class="num neg">${n(t.dep)}</b></div>
+   <div class="kpi"><span>${extra ? extra[0] : 'Solde'}</span><b class="num ${(extra && extra[2] !== undefined ? extra[2] : t.sol) >= 0 ? 'pos' : 'neg'}">${extra ? extra[1] : (t.sol >= 0 ? '+' : '−') + ' ' + n(Math.abs(t.sol))}</b></div>`;
 }
 
 /* ---------- Journal ---------- */
 function renderJournal() {
   const list = ofMonth(month), endD = month === mKey(today()) ? today() : month + '-31', eb = balanceAt(endD);
-  kpis($('jKpis'), totals(list), [(month === mKey(today()) ? 'Solde actuel' : 'Solde fin de mois') + (db.settings.disp === 'EUR' ? ' (€)' : ' (XPF)'), (eb < 0 ? '−' : '') + fmt(Math.abs(eb)).replace(/\s?(XPF|€)$/, ''), eb]);
+  kpis($('jKpis'), totals(list), [(month === mKey(today()) ? 'Solde actuel' : 'Solde fin de mois'), (eb < 0 ? '−' : '') + fmtH(Math.abs(eb)), eb]);
   const q = $('search').value.trim().toLowerCase();
   document.querySelector('.seg.sscope').hidden = !q;
   const src = q && searchAll ? live() : list;
-  const f = q ? src.filter(x => (x.n || '').toLowerCase().includes(q) || catById(x.cat).name.toLowerCase().includes(q) || (catById(x.cat).g || '').toLowerCase().includes(q) || (PM[x.pm] || '').toLowerCase().includes(q) || String(x.a).includes(q.replace(',', '.'))) : list;
+  const f = q ? src.filter(x => (x.n || '').toLowerCase().includes(q) || txLabel(x).toLowerCase().includes(q) || (catById(x.cat).g || '').toLowerCase().includes(q) || (PM[x.pm] || '').toLowerCase().includes(q) || String(x.a).includes(q.replace(',', '.'))) : list;
   if (q && f.length) {
     const t = totals(f), parts = [`<span class="lbl">${f.length} résultat${f.length > 1 ? 's' : ''}${searchAll ? ' sur tous les mois' : ''}</span>`];
     if (t.dep) parts.push(`<span><span class="lbl">Dépenses</span> <b class="num neg">${t.dep > 0 ? '− ' : '+ '}${fmt(Math.abs(t.dep))}</b></span>`);
@@ -607,7 +638,7 @@ function renderJournal() {
   $('jList').innerHTML = Object.keys(by).sort().reverse().map(d => {
     const t = totals(by[d]), lbl = new Date(d + 'T12:00').toLocaleDateString('fr-FR', q && searchAll ? {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'} : {weekday: 'long', day: 'numeric', month: 'long'});
     const closed = (db.settings.closedDays || []).includes(d), Lbl = lbl.charAt(0).toUpperCase() + lbl.slice(1);
-    return `<div class="day" role="button" tabindex="0" data-day="${esc(d)}" aria-expanded="${!closed}"><span>${esc(Lbl)}</span><span class="num">${t.dep > 0 ? '− ' + fmt(t.dep) : t.dep < 0 ? '+ ' + fmt(-t.dep) : ''}${t.dep && t.rev ? ' · ' : ''}${t.rev ? '+ ' + fmt(t.rev) : ''}</span></div>
+    return `<div class="day" role="button" tabindex="0" data-day="${esc(d)}" aria-expanded="${!closed}"><span>${esc(Lbl)}</span><span class="num">${t.dep > 0 ? '− ' + fmt(t.dep) : t.dep < 0 ? '+ ' + fmt(-t.dep) : ''}${t.epa ? (t.dep ? ' · ' : '') + 'épargne ' + (t.epa > 0 ? '+' : '−') + ' ' + fmt(Math.abs(t.epa)) : ''}${t.dep && t.rev ? ' · ' : ''}${t.rev ? '+ ' + fmt(t.rev) : ''}</span></div>
      <div class="list"${closed ? ' hidden' : ''}>${by[d].sort((a, b) => ord(b) - ord(a)).map(txRow).join('')}</div>`;
   }).join('');
 }
@@ -860,10 +891,11 @@ function tPeriods() {
   }
   const L = live();
   P.forEach(p => {
-    p.rec = 0; p.pon = 0; p.dep = 0;
+    p.rec = 0; p.pon = 0; p.dep = 0; p.epa = 0;
     L.forEach(x => {
       if (x.t === 'rev' && x.d >= p.rs && x.d <= p.re) isRec(x) ? p.rec += toXPF(x) : p.pon += toXPF(x);
       if (x.t === 'dep' && x.d >= p.ds && x.d <= p.de) p.dep += toXPF(x);
+      if (x.t === 'epa' && x.d >= p.ds && x.d <= p.de) p.epa += (x.dir === 'depuis' ? -1 : 1) * toXPF(x);
     });
     p.b0 = balanceAt(shiftDay(p.ds, -1)); p.b1 = balanceAt(p.open ? today() : p.de);
     p.gapRec = p.rec - p.dep; p.gapAll = p.rec + p.pon - p.dep; p.partial = !first || p.ds < first;
@@ -877,17 +909,18 @@ function renderTreso() {
   const P = tPeriods(), done = P.filter(p => !p.open && !p.partial && (p.dep || p.rec || p.pon));
   tData = P;
   const avg = f => done.length ? done.reduce((s, p) => s + f(p), 0) / done.length : 0;
-  const n = v => (v < 0 ? '−' : '+') + fmt(Math.abs(v)).replace(/\s?(XPF|€)$/, ''), u = db.settings.disp === 'EUR' ? '€' : 'XPF';
+  const n = v => (v < 0 ? '−' : '+') + fmtH(Math.abs(v)), u = db.settings.disp === 'EUR' ? '€' : 'XPF';
   const g = avg(p => p.gapRec);
   $('tKpis').title = `Moyennes sur ${done.length} période(s) complète(s)`;
-  $('tKpis').innerHTML = `<div class="kpi"><span>Dépenses moy. (${u})</span><b class="num neg">${fmt(avg(p => p.dep)).replace(/\s?(XPF|€)$/, '')}</b></div>
-    <div class="kpi"><span>Récurrents moy. (${u})</span><b class="num pos">${fmt(avg(p => p.rec)).replace(/\s?(XPF|€)$/, '')}</b></div>
-    <div class="kpi"><span>Écart moyen (${u})</span><b class="num ${g >= 0 ? 'pos' : 'neg'}">${done.length ? n(g) : '–'}</b></div>`;
+  $('tKpis').innerHTML = `<div class="kpi"><span>Dépenses moy.</span><b class="num neg">${fmtH(avg(p => p.dep))}</b></div>
+    <div class="kpi"><span>Récurrents moy.</span><b class="num pos">${fmtH(avg(p => p.rec))}</b></div>
+    <div class="kpi"><span>Écart moyen</span><b class="num ${g >= 0 ? 'pos' : 'neg'}">${done.length ? n(g) : '–'}</b></div>`;
   const row = (l, v, cls) => `<span>${l}</span><b class="num ${cls || ''}">${v}</b>`;
   $('tList').innerHTML = P.slice().reverse().filter(p => p.dep || p.rec || p.pon).map(p => `<div class="tcard"><h3><span>${esc(p.label.charAt(0).toUpperCase() + p.label.slice(1))} ${p.open ? '<span class="tag">en cours</span>' : p.partial ? '<span class="tag">données partielles</span>' : ''}</span><small>${esc(p.sub)}</small></h3>
     <div class="tgrid">${row('Revenus récurrents', '+ ' + fmt(p.rec), 'pos')}${row('Rentrées ponctuelles', '+ ' + fmt(p.pon))}${row('Dépenses', '− ' + fmt(p.dep), 'neg')}
-    <div class="sep"></div>${row('Écart avec les récurrents', n(p.gapRec) + ' ' + u, p.gapRec >= 0 ? 'pos' : 'neg')}${row('Écart avec toutes les rentrées', n(p.gapAll) + ' ' + u, p.gapAll >= 0 ? 'pos' : 'neg')}
+    <div class="sep"></div>${row('Écart avec les récurrents', n(p.gapRec), p.gapRec >= 0 ? 'pos' : 'neg')}${row('Écart avec toutes les rentrées', n(p.gapAll), p.gapAll >= 0 ? 'pos' : 'neg')}
     ${p.rec ? row('Dépenses / récurrents', Math.round(p.dep / p.rec * 100) + ' %', p.dep > p.rec ? 'neg' : 'pos') : ''}
+    ${p.epa ? row(p.epa > 0 ? 'Mis en épargne (net)' : 'Repris sur l\'épargne (net)', fmt(Math.abs(p.epa)), 'epa') : ''}
     <div class="sep"></div>${row(`Solde au début (${esc(dLong(p.ds))})`, fmt(p.b0))}${row(p.open ? 'Solde aujourd\'hui' : `Solde à la fin (${esc(dLong(p.de))})`, fmt(p.b1))}</div></div>`).join('')
     || '<p class="empty">Aucune donnée sur ces périodes.</p>';
   drawTreso();
@@ -925,19 +958,19 @@ let bPer = 6, bData = null;
 seg('.seg.bper', String(bPer), v => { bPer = +v; renderSolde(); });
 function renderSolde() {
   const B = balances(), all = B.days;
-  const u = db.settings.disp === 'EUR' ? '€' : 'XPF', n = v => (v < 0 ? '−' : '') + fmt(Math.abs(v)).replace(/\s?(XPF|€)$/, '');
+  const u = db.settings.disp === 'EUR' ? '€' : 'XPF', n = v => (v < 0 ? '−' : '') + fmtH(Math.abs(v));
   const from = bPer ? (() => { const d = new Date(); d.setMonth(d.getMonth() - bPer); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; })() : '';
   const pts = all.filter(p => p.d >= from);
-  const startB = from ? balanceAt(shiftDay(from, -1)) : B.start;
-  const series = (from && (!pts.length || pts[0].d > from)) ? [{ d: from, b: startB }, ...pts] : (pts.length ? [{ d: shiftDay(pts[0].d, -1), b: from ? startB : B.start }, ...pts] : []);
-  const vals = series.map(p => p.b), lo = vals.length ? Math.min(...vals) : 0, hi = vals.length ? Math.max(...vals) : 0;
-  $('bKpis').innerHTML = `<div class="kpi"><span>Solde actuel (${u})</span><b class="num ${B.now >= 0 ? 'pos' : 'neg'}">${n(B.now)}</b></div>
-   <div class="kpi"><span>Plus bas (${u})</span><b class="num ${lo >= 0 ? '' : 'neg'}">${n(lo)}</b></div>
-   <div class="kpi"><span>Plus haut (${u})</span><b class="num">${n(hi)}</b></div>`;
+  const s0 = from ? { b: balanceAt(shiftDay(from, -1)), e: balanceEAt(shiftDay(from, -1)) } : { b: B.start, e: B.startE };
+  const series = (from && (!pts.length || pts[0].d > from)) ? [{ d: from, ...s0 }, ...pts] : (pts.length ? [{ d: shiftDay(pts[0].d, -1), ...s0 }, ...pts] : []);
+  $('bKpis').innerHTML = `<div class="kpi"><span>Compte courant</span><b class="num ${B.now >= 0 ? 'pos' : 'neg'}">${n(B.now)}</b></div>
+   <div class="kpi"><span>Épargne</span><b class="num epa">${n(B.nowE)}</b></div>
+   <div class="kpi"><span>Total</span><b class="num">${n(B.now + B.nowE)}</b></div>`;
   $('bNote').textContent = B.startD ? `Départ : ${fmt(B.start)} au ${new Date(B.startD + 'T12:00').toLocaleDateString('fr-FR')}. Modifiable dans les Réglages.` : `Départ : ${fmt(B.start)}, avant la première opération. Modifiable dans les Réglages.`;
-  const ms = []; all.forEach(p => { const m = mKey(p.d); if (!ms.length || ms[ms.length - 1].m !== m) ms.push({ m, b: p.b }); else ms[ms.length - 1].b = p.b; });
+  const ms = []; all.forEach(p => { const m = mKey(p.d); if (!ms.length || ms[ms.length - 1].m !== m) ms.push({ m, b: p.b, e: p.e }); else Object.assign(ms[ms.length - 1], { b: p.b, e: p.e }); });
+  const hasE = B.startE || all.some(p => p.e);
   $('bMonths').innerHTML = ms.length ? '<div class="bars">' + ms.slice().reverse().map((x, i, arr) => { const prev = arr[i + 1] ? arr[i + 1].b : B.start, dv = x.b - prev;
-    return `<div class="b"><span style="text-transform:capitalize">${esc(mName(x.m))}</span><b class="num ${x.b < 0 ? 'neg' : ''}">${esc(n(x.b))} ${u}</b><small class="num">${dv >= 0 ? '+' : '−'} ${esc(fmt(Math.abs(dv)))} sur le mois</small></div>`; }).join('') + '</div>'
+    return `<div class="b"><span style="text-transform:capitalize">${esc(mName(x.m))}</span><b class="num ${x.b < 0 ? 'neg' : ''}">${n(x.b)}</b><small class="num">${dv >= 0 ? '+' : '−'} ${esc(fmt(Math.abs(dv)))} sur le mois</small>${hasE ? `<small class="num epa" style="text-align:right">épargne ${n(x.e)}</small>` : ''}</div>`; }).join('') + '</div>'
     : '<p class="empty">Aucune opération.</p>';
   bData = series; drawBal();
 }
@@ -949,7 +982,7 @@ function drawBal() {
   if (!bData.length) { bsvg.innerHTML = ''; return; }
   const L = 46, R = 10, T = 12, Bm = 24, iw = W - L - R, ih = H - T - Bm;
   const t0 = +new Date(bData[0].d + 'T12:00'), t1 = Math.max(+new Date(today() + 'T12:00'), +new Date(bData[bData.length - 1].d + 'T12:00'));
-  const vals = bData.map(p => p.b); let lo = Math.min(0, ...vals), hi = Math.max(...vals, 1);
+  const vals = bData.flatMap(p => [p.b, p.e]); let lo = Math.min(0, ...vals), hi = Math.max(...vals, 1);
   hi = niceMax(hi); const bigNeg = lo < -hi * 0.08; lo = lo < 0 ? (bigNeg ? -niceMax(-lo) : lo * 1.2) : 0;
   const x = d => L + (t1 === t0 ? 0 : (+new Date(d + 'T12:00') - t0) / (t1 - t0) * iw), y = v => T + ih - (v - lo) / (hi - lo) * ih;
   let h = '';
@@ -959,11 +992,16 @@ function drawBal() {
   for (let i = 1; i < bData.length; i++) d += ` H${x(bData[i].d)} V${y(bData[i].b)}`;
   const endX = x(today() > bData[bData.length - 1].d ? today() : bData[bData.length - 1].d); d += ` H${endX}`;
   h += `<path d="${d} V${y(Math.max(lo, 0))} H${x(bData[0].d)} Z" fill="var(--rev)" opacity=".12"/><path d="${d}" fill="none" stroke="var(--rev)" stroke-width="2" stroke-linejoin="round"/>`;
+  if (bData.some(p => p.e)) {   // courbe de l'épargne
+    let de = `M${x(bData[0].d)},${y(bData[0].e)}`;
+    for (let i = 1; i < bData.length; i++) de += ` H${x(bData[i].d)} V${y(bData[i].e)}`;
+    h += `<path d="${de} H${endX}" fill="none" stroke="var(--epa)" stroke-width="2" stroke-linejoin="round"/>`;
+  }
   // repères de mois
   let m = mKey(bData[0].d), k = 0; const nbM = Math.round((t1 - t0) / 2.6e9), narrow = W < 520 && nbM > 6;
   while (true) { m = shiftM(m, 1); const md = m + '-01'; if (+new Date(md + 'T12:00') > t1) break;
     if (!narrow || k % 2 === 0) h += `<text x="${x(md)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(mName(m, true).replace('.', ''))}</text><line x1="${x(md)}" x2="${x(md)}" y1="${T + ih}" y2="${T + ih + 4}" stroke="var(--line)"/>`; k++; }
-  h += `<line id="bcross" x1="0" x2="0" y1="${T}" y2="${T + ih}" stroke="var(--mute)" stroke-dasharray="3 3" visibility="hidden"/><circle id="bdot" r="4" fill="var(--rev)" stroke="var(--card)" stroke-width="2" visibility="hidden"/>`;
+  h += `<line id="bcross" x1="0" x2="0" y1="${T}" y2="${T + ih}" stroke="var(--mute)" stroke-dasharray="3 3" visibility="hidden"/><circle id="bdot" r="4" fill="var(--rev)" stroke="var(--card)" stroke-width="2" visibility="hidden"/><circle id="bdotE" r="4" fill="var(--epa)" stroke="var(--card)" stroke-width="2" visibility="hidden"/>`;
   h += `<rect id="bhit" x="${L}" y="${T}" width="${iw}" height="${ih}" fill="transparent"/>`;
   bsvg.innerHTML = h; bsvg._geo = { x, y, L, iw, t0, t1 };
 }
@@ -977,12 +1015,14 @@ function bShow(e) {
   ['bcross', 'bdot'].forEach(id => bsvg.querySelector('#' + id).setAttribute('visibility', 'visible'));
   bsvg.querySelector('#bcross').setAttribute('x1', cx); bsvg.querySelector('#bcross').setAttribute('x2', cx);
   bsvg.querySelector('#bdot').setAttribute('cx', cx); bsvg.querySelector('#bdot').setAttribute('cy', cy);
-  btip.innerHTML = `<b>${esc(new Date(ds + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }))}</b><br>Solde : ${p.b < 0 ? '−' : ''}${esc(fmt(Math.abs(p.b)))}`;
+  const hasE = bData.some(q => q.e), de = bsvg.querySelector('#bdotE');
+  if (hasE) { de.setAttribute('visibility', 'visible'); de.setAttribute('cx', cx); de.setAttribute('cy', g.y(p.e)); }
+  btip.innerHTML = `<b>${esc(new Date(ds + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }))}</b><br>Courant : ${p.b < 0 ? '−' : ''}${esc(fmt(Math.abs(p.b)))}${hasE ? `<br>Épargne : ${esc(fmt(p.e))}<br>Total : ${esc(fmt(p.b + p.e))}` : ''}`;
   btip.style.display = 'block';
   btip.style.left = Math.min(Math.max(0, cx - btip.offsetWidth / 2), r.width - btip.offsetWidth) + 'px'; btip.style.top = '0px';
 }
 bsvg.addEventListener('pointermove', bShow); bsvg.addEventListener('pointerdown', bShow);
-bsvg.addEventListener('pointerleave', () => { btip.style.display = 'none'; bsvg.querySelectorAll('#bcross,#bdot').forEach(n => n.setAttribute('visibility', 'hidden')); });
+bsvg.addEventListener('pointerleave', () => { btip.style.display = 'none'; bsvg.querySelectorAll('#bcross,#bdot,#bdotE').forEach(n => n.setAttribute('visibility', 'hidden')); });
 
 /* ---------- Réglages ---------- */
 function applyTheme() {
@@ -1039,7 +1079,7 @@ $('expJson').addEventListener('click', async () => {
   if (!hasCrypto()) { $('impMsg').textContent = 'Chiffrement indisponible : ouvre l\'application depuis son adresse https.'; return; }
   const pass = await askPassword({ title: 'Protéger la sauvegarde', text: 'Choisis un mot de passe d\'au moins 8 caractères. Il sera demandé à l\'import.', confirm: true });
   if (pass === null) return;
-  const plain = { ...db, settings: { disp: db.settings.disp, open: db.settings.open } };   // le code PIN ne quitte jamais l'appareil
+  const plain = { ...db, settings: { disp: db.settings.disp, open: db.settings.open, openE: db.settings.openE } };   // le code PIN ne quitte jamais l'appareil
   const file = await encryptJSON(plain, pass);
   db.settings.lastBackup = now(); save();
   download(`comptes_${stamp()}.json`, JSON.stringify(file), 'application/json'); renderReglages();
@@ -1048,8 +1088,8 @@ $('expCsv').addEventListener('click', () => {
   const n2 = v => String(Math.round(v * 100) / 100).replace('.', ',');
   const q = s => '"' + String(s ?? '').replace(/"/g, '""') + '"';
   const rows = [['Date', 'Type', 'Groupe', 'Catégorie', 'Fixe / variable', 'Montant', 'Devise', 'Montant XPF', 'Montant EUR', 'Mode de paiement', 'Note', 'Solde intermédiaire XPF']];
-  live().sort(chrono).forEach(x => { const s = x.t === 'dep' ? -1 : 1, X = toXPF(x);
-    rows.push([x.d, x.t === 'dep' ? 'Dépense' : 'Revenu', q(catById(x.cat).g), q(catById(x.cat).name), x.t === 'dep' ? (FX[x.fx || catById(x.cat).fx] || '') : '', n2(s * x.a), x.c, n2(s * Math.round(X)), n2(s * X / RATE), x.t === 'dep' ? (PM[x.pm] || '') : '', q(x.n), balances().after.has(x.id) ? n2(Math.round(balances().after.get(x.id))) : '']); });
+  live().sort(chrono).forEach(x => { const s = x.t === 'dep' || (x.t === 'epa' && x.dir !== 'depuis') ? -1 : 1, X = toXPF(x);
+    rows.push([x.d, x.t === 'dep' ? 'Dépense' : x.t === 'rev' ? 'Revenu' : 'Épargne', x.t === 'epa' ? '' : q(catById(x.cat).g), q(txLabel(x)), x.t === 'dep' ? (FX[x.fx || catById(x.cat).fx] || '') : '', n2(s * x.a), x.c, n2(s * Math.round(X)), n2(s * X / RATE), x.t === 'dep' ? (PM[x.pm] || '') : '', q(x.n), balances().after.has(x.id) ? n2(Math.round(balances().after.get(x.id))) : '']); });
   download(`comptes_${stamp()}.csv`, '﻿' + rows.map(r => r.join(';')).join('\r\n'), 'text/csv');
 });
 function mergeList(mine, theirs) {
@@ -1076,11 +1116,13 @@ $('impJson').addEventListener('change', async e => {
       if (!ok) { e.target.value = ''; return; }
       db.tx = []; db.cats = [];
     }
-    const valid = data.tx.filter(x => x && x.id && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && (x.t === 'dep' || x.t === 'rev') && isFinite(x.a) && (x.c === 'XPF' || x.c === 'EUR') && (!x.pm || x.pm in PM) && (!x.fx || x.fx in FX) && (x.o === undefined || isFinite(x.o)));
+    const valid = data.tx.filter(x => x && x.id && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && (x.t === 'dep' || x.t === 'rev' || (x.t === 'epa' && (x.dir === 'vers' || x.dir === 'depuis'))) && isFinite(x.a) && (x.c === 'XPF' || x.c === 'EUR') && (!x.pm || x.pm in PM) && (!x.fx || x.fx in FX) && (x.o === undefined || isFinite(x.o)));
     const c = mergeList(db.cats, data.cats), t = mergeList(db.tx, valid);
     db.cats = c.list; db.tx = t.list;
     const so = data.settings && data.settings.open;
     if (so && isFinite(so.a) && (data.replace === true || (so.u || 0) > ((db.settings.open || {}).u || 0))) db.settings.open = { a: +so.a, d: so.d || '', u: so.u || now() };
+    const se = data.settings && data.settings.openE;
+    if (se && isFinite(se.a) && (data.replace === true || (se.u || 0) > ((db.settings.openE || {}).u || 0))) db.settings.openE = { a: +se.a, d: se.d || '', u: se.u || now() };
     if (data.replace === true) db.settings.catv = 5;
     save(); render();
     $('impMsg').textContent = `Import terminé : ${t.add} opération(s) ajoutée(s), ${t.upd} mise(s) à jour.`;
@@ -1092,11 +1134,14 @@ $('wipeNo').addEventListener('click', () => $('wipeConfirm').hidden = true);
 $('wipeYes').addEventListener('click', () => { db = fresh(); save(); renderPin(); $('wipeConfirm').hidden = true; render(); toast('Données effacées'); });
 $('openSave').addEventListener('click', () => {
   const a = parseAmt($('openA').value || '0'); if (isNaN(a)) { toast('Montant invalide'); return; }
-  db.settings.open = { a: Math.round(a), d: $('openD').value || '', u: now() }; save(); toast('Solde de départ enregistré');
+  const ae = parseAmt($('openEA').value || '0'); if (isNaN(ae)) { toast('Montant épargne invalide'); return; }
+  db.settings.open = { a: Math.round(a), d: $('openD').value || '', u: now() };
+  db.settings.openE = { a: Math.round(ae), d: $('openED').value || '', u: now() }; save(); toast('Soldes de départ enregistrés');
 });
 function renderReglages() {
   renderCats(); renderPin();
   const op = db.settings.open || {}; $('openA').value = op.a ? String(op.a) : ''; $('openD').value = op.d || '';
+  const oe = db.settings.openE || {}; $('openEA').value = oe.a ? String(oe.a) : ''; $('openED').value = oe.d || '';
   const lb = db.settings.lastBackup;
   $('lastBackup').textContent = `${live().length} opération(s) sur cet appareil. ` + (lb ? 'Dernière sauvegarde : ' + new Date(lb).toLocaleString('fr-FR') + '.' : 'Aucune sauvegarde exportée pour l\'instant.');
 }
