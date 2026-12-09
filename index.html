@@ -46,6 +46,10 @@ label{display:block;font-size:12px;color:var(--mute);margin:8px 0 3px}
 .seg.cur button{min-width:56px;padding:0 10px}
 .btrack{position:relative;height:8px;background:var(--soft);border-radius:4px;margin:4px 0 2px;grid-column:1/-1}.btrack .fill{height:100%;border-radius:4px}
 .btrack .pace{position:absolute;top:-3px;height:14px;border-left:2px dashed var(--mute)}
+.btrack .over{position:absolute;top:0;height:100%;background:repeating-linear-gradient(135deg,var(--dep) 0 3px,transparent 3px 6px);border-radius:0 4px 4px 0}
+.btrack .bgcap{position:absolute;top:0;left:0;height:100%;background:var(--soft);border-radius:4px}.btrack .fill{position:relative}
+.btrack .cap{position:absolute;top:-4px;height:16px;width:2px;background:var(--ink);margin-left:-1px}
+.btrack{overflow:visible}
 .bsub{grid-column:1/-1;display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
 .st-ok{color:var(--rev);font-weight:600}.st-warn{color:var(--epa);font-weight:600}.st-dep{color:var(--dep);font-weight:600}
 .btot{padding:4px 0 10px;border-bottom:1px solid var(--line);margin-bottom:4px;display:grid;grid-template-columns:minmax(0,1fr) auto}
@@ -94,6 +98,7 @@ label{display:block;font-size:12px;color:var(--mute);margin:8px 0 3px}
 .lg{display:flex;gap:6px;align-items:center;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);cursor:pointer;text-align:left;color:inherit;font-family:inherit;min-height:36px}
 .lg i{width:9px;height:9px;border-radius:2px;flex:none}.lg span{margin-left:auto;color:var(--mute);white-space:nowrap;padding-left:8px}
 .lg[aria-pressed=true]{border-color:var(--ink);background:var(--soft);font-weight:600}
+.seg.bscale button{font-size:12px;min-height:30px}.bsub .fxn{color:var(--mute);font-weight:400}
 .seg.pm button{font-size:12px;padding:0 4px;flex:1 1 auto}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
 .seg.type button[data-v=dep][aria-pressed=true]{background:var(--dep);color:#fff}
@@ -296,6 +301,7 @@ dialog h2{margin:0 0 8px;font-size:19px}
  </div>
  <div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">Dépenses par catégorie</h2><button type="button" class="linkbtn" id="budBtn">Plafonds</button></div>
   <div id="budEd" hidden></div>
+  <div class="seg bscale" role="group" aria-label="Échelle des jauges" hidden style="margin:4px 0 8px"><button type="button" data-v="row" aria-pressed="true">Par poste</button><button type="button" data-v="common" aria-pressed="false">À l'échelle</button></div>
   <p class="small" id="depHint" style="margin:-2px 0 6px">Touche un groupe pour voir le détail.</p><div class="bars" id="depCats"></div></div>
  <div class="card"><h2 style="margin-top:0">Dépenses fixes et variables</h2><div class="bars" id="fxBars"></div></div>
  <div class="card"><h2 style="margin-top:0">Dépenses par mode de paiement</h2><div class="bars" id="pmBars"></div></div>
@@ -481,7 +487,7 @@ dialog h2{margin:0 0 8px;font-size:19px}
 
 <script>
 {
-const APP_VERSION = 30;            // à incrémenter à chaque mise à jour, comme VERSION dans sw.js
+const APP_VERSION = 32;            // à incrémenter à chaque mise à jour, comme VERSION dans sw.js
 const RATE = 1000 / 8.38;           // parité fixe : 1000 XPF = 8,38 €
 const KEY = 'comptes.v1';
 const COLORS = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#0d7680','#990f3d','#8a6d3b','#5b6770'];
@@ -861,32 +867,43 @@ $('jList').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key ==
 
 /* ---------- Statistiques ---------- */
 seg('.seg.per', period, v => { period = v; renderStats(); });
-function budStatus(v, b, pace) {
-  const r = v / b;
-  if (r > 1) return ['st-dep', 'Dépassé', 'var(--dep)'];
-  if (r >= 0.85 || (pace !== null && r > pace + 0.15)) return ['st-warn', 'Attention', 'var(--epa)'];
+function budStatus(v, b, exp, fixOnly) {   // exp = montant attendu à date (null hors mois en cours)
+  if (v > b) return ['st-dep', 'Dépassé', 'var(--dep)'];
+  if (fixOnly) return ['st-ok', 'OK', null];                       // charges fixes : pas d'alerte de rythme
+  if (v / b >= 0.85 || (exp !== null && v > exp + 0.15 * b)) return ['st-warn', 'Attention', 'var(--epa)'];
   return ['st-ok', 'OK', null];
 }
+const setBScale = seg('.seg.bscale', 'row', v => { db.settings.budScale = v; save(); renderStats(); });
 function budgetBars(el, list) {   // dépenses du mois face aux plafonds, avec le rythme attendu à date
   const L = list.filter(x => x.t === 'dep'), B = db.budgets, G = {};
-  L.forEach(x => { const c = catById(x.cat), g = c.g || 'AUTRES'; (G[g] = G[g] || { v: 0, s: {} }).v += toXPF(x); G[g].s[x.cat] = (G[g].s[x.cat] || 0) + toXPF(x); });
-  Object.keys(B).forEach(g => { if (B[g].a > 0 && !G[g] && groupsOf('dep').includes(g)) G[g] = { v: 0, s: {} }; });
+  const isFix = x => (x.fx || catById(x.cat).fx) === 'fixe';
+  L.forEach(x => { const c = catById(x.cat), g = c.g || 'AUTRES', o = G[g] = G[g] || { v: 0, f: 0, s: {} }, v = toXPF(x); o.v += v; if (isFix(x)) o.f += v; o.s[x.cat] = (o.s[x.cat] || 0) + v; });
+  Object.keys(B).forEach(g => { if (B[g].a > 0 && !G[g] && groupsOf('dep').includes(g)) G[g] = { v: 0, f: 0, s: {} }; });
+  // un groupe est « fixe » si aucune de ses catégories n'est variable : le rythme n'a alors pas de sens
+  const fixOnly = g => !db.cats.some(c => c.t === 'dep' && !c.del && c.g === g && c.fx !== 'fixe');
   const td = today(), cur = month === mKey(td), dim = lastDayOf(+month.slice(0, 4), +month.slice(5, 7));
   const pace = cur ? +td.slice(8) / dim : null;
+  // attendu à date = charges fixes déjà passées + rythme appliqué au reste du plafond
+  const expOf = (g, o, b) => pace === null || fixOnly(g) ? null : Math.min(b, o.f + pace * Math.max(0, b - o.f));
   const rows = Object.entries(G).sort((a, b) => (B[b[0]] ? 1 : 0) - (B[a[0]] ? 1 : 0) || b[1].v - a[1].v);
   const maxV = Math.max(1, ...rows.map(r => r[1].v));
   const bud = rows.filter(([g]) => B[g] && B[g].a > 0), sv = bud.reduce((s, [, o]) => s + o.v, 0), sb = bud.reduce((s, [g]) => s + B[g].a, 0);
-  const track = (v, b, col) => `<div class="btrack"><div class="fill" style="width:${Math.min(100, v / b * 100).toFixed(1)}%;background:${col}"></div>${pace !== null ? `<div class="pace" style="left:${(pace * 100).toFixed(1)}%"></div>` : ''}</div>`;
+  const sexp = pace === null ? null : bud.reduce((s, [g, o]) => { const e = expOf(g, o, B[g].a); return s + (e === null ? Math.min(o.v, B[g].a) : e); }, 0);
+  const common = db.settings.budScale === 'common', gmax = Math.max(1, ...bud.map(([g, o]) => Math.max(o.v, B[g].a)));
+  const bs = document.querySelector('.seg.bscale'); bs.hidden = !bud.length; setBScale(common ? 'common' : 'row');
+  const track = (v, b, col, isTot, exp) => { const sc = common && !isTot ? gmax : Math.max(v, b), pb = b / sc * 100, pv = Math.min(v, b) / sc * 100, over = v > b;
+    return `<div class="btrack"${common && !isTot ? ' style="background:transparent"' : ''}>${common && !isTot ? `<div class="bgcap" style="width:${pb.toFixed(1)}%"></div>` : ''}<div class="fill" style="width:${pv.toFixed(1)}%;background:${col}"></div>${over ? `<div class="over" style="left:${pb.toFixed(1)}%;width:${(v / sc * 100 - pb).toFixed(1)}%"></div><div class="cap" style="left:${pb.toFixed(1)}%"></div>` : ''}${exp !== null && !over ? `<div class="pace" style="left:${(exp / sc * 100).toFixed(1)}%"></div>` : ''}</div>`; };
   const rest = (v, b) => v <= b ? 'reste ' + fmt(b - v) : 'dépassé de ' + fmt(v - b);
-  let h = sb ? `<div class="btot b" style="border-bottom:1px solid var(--line)"><span><b>Total plafonné</b></span><b class="num">${fmt(sv)} <span class="small">/ ${fmt(sb)}</span></b>${track(sv, sb, 'var(--ink)')}<div class="bsub"><span class="${budStatus(sv, sb, pace)[0]}">${budStatus(sv, sb, pace)[1]}</span><span>${rest(sv, sb)}</span></div></div>` : '';
+  const tst = budStatus(sv, sb, sexp, false);
+  let h = sb ? `<div class="btot b" style="border-bottom:1px solid var(--line)"><span><b>Total plafonné</b></span><b class="num">${fmt(sv)} <span class="small">/ ${fmt(sb)}</span></b>${track(sv, sb, 'var(--ink)', true, sexp)}<div class="bsub"><span class="${tst[0]}">${tst[1]}</span><span>${rest(sv, sb)}</span></div></div>` : '';
   h += rows.map(([g, o]) => {
     const b = B[g] && B[g].a > 0 ? B[g].a : 0, subs = Object.entries(o.s).sort((a, c) => c[1] - a[1]).map(([id, v]) => `<div class="b"><span>${esc(catById(id).name)}</span><b class="num">${fmt(v)}</b></div>`).join('');
     if (!b) return `<details class="grp"><summary><div class="b"><span>${esc(g)}</span><b class="num">${fmt(o.v)}</b><div class="track"><div class="fill" style="width:${(o.v / maxV * 100).toFixed(1)}%;background:var(--dep);opacity:.5"></div></div><small>sans plafond</small></div></summary><div class="sub">${subs}</div></details>`;
-    const [cls, lab, col] = budStatus(o.v, b, pace);
-    return `<details class="grp"><summary><div class="b"><span>${esc(g)}</span><b class="num">${fmt(o.v)} <span class="small">/ ${fmt(b)}</span></b>${track(o.v, b, col || groupColor(g))}<div class="bsub"><span class="${cls}">${lab}</span><span>${rest(o.v, b)}</span></div></div></summary><div class="sub">${subs || '<small>Aucune dépense</small>'}</div></details>`;
+    const fo = fixOnly(g), [cls, lab, col] = budStatus(o.v, b, expOf(g, o, b), fo);
+    return `<details class="grp"><summary><div class="b"><span>${esc(g)}</span><b class="num">${fmt(o.v)} <span class="small">/ ${fmt(b)}</span></b>${track(o.v, b, col || groupColor(g), false, expOf(g, o, b))}<div class="bsub"><span class="${cls}">${lab}${fo ? ' <span class="fxn">· charges fixes</span>' : ''}</span><span>${rest(o.v, b)}</span></div></div></summary><div class="sub">${subs || '<small>Aucune dépense</small>'}</div></details>`;
   }).join('');
   el.innerHTML = h || '<p class="empty">Rien sur cette période.</p>';
-  $('depHint').textContent = pace !== null ? `Pointillés : le rythme attendu au ${+td.slice(8)} du mois. Touche un groupe pour le détail.` : 'Touche un groupe pour voir le détail.';
+  $('depHint').textContent = (pace !== null ? `Pointillés : dépense attendue au ${+td.slice(8)} du mois, charges fixes comprises. ` : '') + 'Trait plein : plafond. Touche un groupe pour le détail.';
 }
 function renderBudEd() {
   const gs = groupsOf('dep'), m0 = mKey(today()), past = [1, 2, 3].map(i => shiftM(m0, -i));
@@ -898,7 +915,7 @@ $('budEd').addEventListener('change', e => { const g = e.target.dataset.bg; if (
 $('budEd').addEventListener('click', e => { if (e.target.id === 'budClose') { $('budEd').hidden = true; } });
 function catBars(el, list, type, prevList) {
   if (type === 'dep' && period === 'm' && Object.values(db.budgets).some(b => b && b.a > 0)) { budgetBars(el, list); return; }
-  if (type === 'dep') $('depHint').textContent = 'Touche un groupe pour voir le détail.';
+  if (type === 'dep') { $('depHint').textContent = 'Touche un groupe pour voir le détail.'; document.querySelector('.seg.bscale').hidden = true; }
   const L = list.filter(x => x.t === type), P = (prevList || []).filter(x => x.t === type);
   const tot = L.reduce((s, x) => s + toXPF(x), 0);
   if (!L.length) { el.innerHTML = '<p class="empty">Rien sur cette période.</p>'; return; }
