@@ -54,8 +54,14 @@ label{display:block;font-size:12px;color:var(--mute);margin:8px 0 3px}
 .st-ok{color:var(--rev);font-weight:600}.st-warn{color:var(--epa);font-weight:600}.st-dep{color:var(--dep);font-weight:600}
 .btot{padding:4px 0 10px;border-bottom:1px solid var(--line);margin-bottom:4px;display:grid;grid-template-columns:minmax(0,1fr) auto}
 .budrow{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;padding:4px 0;font-size:13px}.budrow input{min-height:36px;padding:2px 8px;text-align:right}.budrow small{display:block;color:var(--mute);font-size:11px}
-.seg.tmode button{font-size:13px;padding:0 4px}
+.seg.tmode button{font-size:12px;padding:0 2px;white-space:nowrap}
 .fcast h2{margin:0 0 4px}.fbig{font-size:clamp(22px,7vw,30px);font-weight:700;line-height:1.1}.fsub{font-size:13px;color:var(--mute);margin:2px 0 8px}
+.rsum{font-size:13px;color:var(--mute);margin:0 0 8px}.rsum b{color:var(--ink)}
+.rc{border:1px solid var(--line);border-left:4px solid var(--mute);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:var(--card,var(--bg))}
+.rc.al{border-left-color:var(--dep)}.rc.wa{border-left-color:var(--epa)}.rc.ok{border-left-color:var(--rev)}
+.rc h3{margin:0;font-size:14px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}.rc h3 .k{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.rc.al .k{color:var(--dep)}.rc.wa .k{color:var(--epa)}.rc.ok .k{color:var(--rev)}.rc p{margin:3px 0 0;font-size:13px}.rc p.m{color:var(--mute);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips button{border:1px solid var(--line);background:transparent;border-radius:14px;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--ink)}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .frow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line)}.frow:last-child{border-bottom:0}.frow .dt{color:var(--mute);min-width:44px}
 .rrow2{display:grid;grid-template-columns:minmax(0,1fr) 92px 52px 30px;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
 .rrow2 input{min-height:34px;padding:2px 6px;text-align:right}.rrow2 button{border:0;background:none;color:var(--dep);font-size:17px;cursor:pointer;min-height:34px}
@@ -325,11 +331,12 @@ dialog h2{margin:0 0 8px;font-size:19px}
  <h1>Trésorerie du mois</h1>
  <p class="small" style="margin:-4px 0 8px">Les dépenses de chaque période, comparées aux revenus qui les financent.</p>
  <div class="seg tmode" role="group" aria-label="Vue" style="margin-bottom:8px">
-  <button type="button" data-v="cycle">Cycle de paie</button><button type="button" data-v="shift">Mois décalé</button><button type="button" data-v="fcast">Prévision</button>
+  <button type="button" data-v="cycle">Cycle de paie</button><button type="button" data-v="shift">Mois décalé</button><button type="button" data-v="fcast">Prévision</button><button type="button" data-v="reco">Conseils</button>
  </div>
  <div class="row" id="tDayBox" style="margin-bottom:8px;flex-wrap:nowrap"><label for="tDay" style="margin:0;white-space:nowrap">Jour de paie</label>
   <select id="tDay" style="width:auto"></select><span class="small" id="tDayTxt"></span></div>
  <div class="card fcast" id="fcast" hidden></div>
+ <div id="reco" hidden></div>
  <div id="tPeriodsBox">
  <div class="seg tper" role="group" aria-label="Nombre de périodes" style="margin-bottom:10px">
   <button type="button" data-v="2">2 périodes</button><button type="button" data-v="3">3 périodes</button><button type="button" data-v="6">6 périodes</button><button type="button" data-v="12">12 périodes</button>
@@ -487,7 +494,7 @@ dialog h2{margin:0 0 8px;font-size:19px}
 
 <script>
 {
-const APP_VERSION = 32;            // à incrémenter à chaque mise à jour, comme VERSION dans sw.js
+const APP_VERSION = 33;            // à incrémenter à chaque mise à jour, comme VERSION dans sw.js
 const RATE = 1000 / 8.38;           // parité fixe : 1000 XPF = 8,38 €
 const KEY = 'comptes.v1';
 const COLORS = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#0d7680','#990f3d','#8a6d3b','#5b6770'];
@@ -1242,8 +1249,9 @@ function tPeriods() {
 }
 let tData = null;
 function renderTreso() {
-  const fc = treso.mode === 'fcast';
-  $('fcast').hidden = !fc; $('tPeriodsBox').hidden = fc; $('tDayBox').hidden = treso.mode === 'shift';
+  const fc = treso.mode === 'fcast', rc = treso.mode === 'reco';
+  $('fcast').hidden = !fc; $('reco').hidden = !rc; $('tPeriodsBox').hidden = fc || rc;
+  if (rc) { renderReco(); $('tDayTxt').textContent = 'analyse sur le cycle de paie en cours'; return; } $('tDayBox').hidden = treso.mode === 'shift';
   if (fc) { renderForecast(); $('tDayTxt').textContent = 'prochaine paie le ' + new Date(nextPayday() + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); return; }
   $('tDayTxt').textContent = `du ${treso.day} au ${treso.day - 1} du mois suivant`;
   const P = tPeriods(), done = P.filter(p => !p.open && !p.partial && (p.dep || p.rec || p.pon));
@@ -1292,6 +1300,88 @@ function tShow(e) {
 }
 $('tSvg').addEventListener('pointermove', tShow); $('tSvg').addEventListener('pointerdown', tShow);
 $('tSvg').addEventListener('pointerleave', () => $('tTip').style.display = 'none');
+
+
+/* ---------- Conseils : règles appliquées au cycle de paie en cours ---------- */
+const PAUSE_GROUPS = ['LOISIRS', 'EQUIPEMENT', 'EXCEPTIONNEL'];
+const pausable = () => db.settings.pausable || db.cats.filter(c => c.t === 'dep' && !c.del && c.fx !== 'fixe' && PAUSE_GROUPS.includes(c.g)).map(c => c.id);
+function recoData() {
+  const td = today(), F = forecast(), P = F.P, D = treso.day;
+  const cyc = i => ({ s: dayIn(shiftM(mKey(P), -1 - i), D), e: shiftDay(dayIn(shiftM(mKey(P), -i), D), -1) });
+  const C = cyc(0), first = live().reduce((m, x) => !m || x.d < m ? x.d : m, '');
+  const total = Math.round((new Date(C.e + 'T12:00') - new Date(C.s + 'T12:00')) / 864e5) + 1;
+  const elapsed = Math.round((new Date(td + 'T12:00') - new Date(C.s + 'T12:00')) / 864e5) + 1, left = Math.max(0, total - elapsed);
+  const isFix = x => (x.fx || catById(x.cat).fx) === 'fixe';
+  const sumBy = (s, e) => { const o = { cat: {}, grp: {}, catV: {}, grpV: {}, grpF: {} };
+    live().forEach(x => { if (x.t !== 'dep' || x.d < s || x.d > e) return; const v = toXPF(x), c = catById(x.cat), g = c.g || 'AUTRES';
+      o.cat[x.cat] = (o.cat[x.cat] || 0) + v; o.grp[g] = (o.grp[g] || 0) + v;
+      if (isFix(x)) o.grpF[g] = (o.grpF[g] || 0) + v; else { o.catV[x.cat] = (o.catV[x.cat] || 0) + v; o.grpV[g] = (o.grpV[g] || 0) + v; } });
+    return o; };
+  const cur = sumBy(C.s, C.e > td ? td : C.e);
+  const past = [1, 2, 3].map(cyc).filter(c => first && c.s >= first).map(c => sumBy(c.s, c.e));   // cycles complets seulement
+  const avgN = (n, k, id) => past.length >= n ? past.slice(0, n).reduce((t, o) => t + (o[k][id] || 0), 0) / n : null;
+  // charges récurrentes encore attendues dans ce cycle, par groupe
+  const upG = {}; F.up.forEach(u => { if (u.r.t === 'dep') { const g = catById(u.r.cat).g || 'AUTRES'; upG[g] = (upG[g] || 0) + u.r.a; } });
+  const k = elapsed >= 3 ? 1 : null;   // pas de projection avant le 3e jour du cycle
+  const avgAll = (key, id) => past.length ? past.reduce((t, o) => t + (o[key][id] || 0), 0) / past.length : null;
+  // projection du variable : déjà dépensé + rythme habituel sur les jours restants
+  // (un gros achat ponctuel compte une fois, il n'est pas extrapolé ; sans historique, rythme du cycle en cours)
+  const projV = (v, hist) => k === null ? v : v + left * (hist === null ? v / elapsed : hist / total);
+  const projG = g => (cur.grpF[g] || 0) + (upG[g] || 0) + projV(cur.grpV[g] || 0, avgAll('grpV', g));
+  return { td, F, C, total, elapsed, left, cur, past, avgN, avgAll, upG, k, projV, projG };
+}
+function recoList(R) {
+  const out = [], { cur, F, left, avgN, upG, k } = R, B = db.budgets, end = dLong(R.C.e);
+  const pct = (a, b) => Math.round((a / b - 1) * 100);
+  // 1. plafonds appliqués au cycle
+  const PZ = new Set(pausable()), pzIn = g => db.cats.filter(c => PZ.has(c.id) && c.g === g && !c.del).sort((a, b) => (cur.catV[b.id] || 0) - (cur.catV[a.id] || 0)).map(c => esc(c.name));
+  const pzTxt = g => { const l = pzIn(g); return l.length ? `</p><p>À mettre en pause : ${l.join(', ')}.` : ''; };
+  Object.keys(B).filter(g => B[g] && B[g].a > 0).forEach(g => {
+    const cap = B[g].a, sp = cur.grp[g] || 0, up = upG[g] || 0, pr = R.projG(g);
+    if (sp > cap) out.push({ lv: 'al', k: 'Dépassé', t: g, w: sp - cap + 1e9, p: `Plafond dépassé de ${fmtH(sp - cap)}. Plus aucune dépense variable dans ce groupe jusqu'au ${end}.` + pzTxt(g) });
+    else if (k !== null && pr > cap * 1.03) { const room = cap - sp - up, perDay = left ? room / left : 0;
+      out.push({ lv: 'wa', k: 'À limiter', t: g, w: pr - cap + 1e8, p: room > 0 ? `Déjà ${fmtH(sp)}. En continuant comme d'habitude : ${fmtH(pr)} en fin de cycle, pour un plafond de ${fmtH(cap)}. Pour tenir, ne dépasse pas ${fmtH(perDay)} par jour d'ici le ${end}.` + pzTxt(g) : `Avec les charges encore à venir (${fmtH(up)}), le plafond de ${fmtH(cap)} est déjà atteint. Évite toute nouvelle dépense dans ce groupe.` + pzTxt(g) }); }
+    else if (k !== null && R.elapsed / R.total >= 0.5 && pr < cap * 0.8) out.push({ lv: 'ok', k: 'Marge', t: g, w: cap - pr, p: `Environ ${fmtH(cap - pr)} de marge sous le plafond à la fin du cycle.` });
+  });
+  // 2. hausses par catégorie face aux moyennes 2 et 3 cycles (variable : projeté ; fixe : déjà payé)
+  db.cats.filter(c => c.t === 'dep' && !c.del).forEach(c => {
+    const fix = c.fx === 'fixe', now = fix ? (cur.cat[c.id] || 0) : R.projV(cur.catV[c.id] || 0, R.avgAll('catV', c.id));
+    const a2 = avgN(2, 'cat', c.id), a3 = avgN(3, 'cat', c.id); if (a2 === null || !now || (k === null && !fix)) return;
+    const ref = Math.max(a2, a3 === null ? 0 : a3), sg = v => (v > 0 ? '+' : '') + v + ' %';
+    if (now >= ref * (fix ? 1.15 : 1.3) && now - ref >= 5000)
+      out.push({ lv: 'wa', k: 'À suivre', t: c.name, w: now - ref, p: `${fix ? 'Déjà' : 'Projeté'} ${fmtH(now)} sur le cycle. Moyenne 2 cycles : ${fmtH(a2)} (${sg(pct(now, a2))})` + (a3 !== null ? `. Moyenne 3 cycles : ${fmtH(a3)} (${sg(pct(now, a3))}).` : '. Pas encore 3 cycles d\'historique.') });
+  });
+  // 3. trésorerie jusqu'à la paie, avec les dépenses variables habituelles
+  const varDay = R.past.length ? R.past.reduce((t, o) => t + Object.values(o.catV).reduce((a, b) => a + b, 0), 0) / R.past.length / R.total : 0;
+  const need = varDay * left, endBal = F.proj - need;
+  if (recLive().length && left > 0) {
+    const pz = pausable().map(id => ({ id, d: (avgN(Math.min(3, R.past.length), 'catV', id) || 0) / R.total * left })).filter(o => o.d >= 1000).sort((a, b) => b.d - a.d);
+    if (endBal < 0) {
+      let gap = -endBal, pick = []; for (const o of pz) { if (gap <= 0) break; pick.push(o); gap -= o.d; }
+      out.push({ lv: 'al', k: 'Trésorerie', t: 'Risque de découvert avant la paie', w: 2e9, p: `Au rythme habituel, le compte finirait à −${fmtH(-endBal)} le ${end} (charges récurrentes et dépenses courantes comprises).` +
+        (pick.length ? `</p><p>À mettre en pause : ${pick.map(o => `${esc(catById(o.id).name)} (≈ ${fmtH(o.d)})`).join(', ')}. Gain possible : ${fmtH(pick.reduce((t, o) => t + o.d, 0))}${gap > 0 ? ', insuffisant seul' : ''}.` : '') });
+    } else if (endBal < need * 0.25 && pz.length) out.push({ lv: 'wa', k: 'Trésorerie', t: 'Fin de cycle serrée', w: 5e8, p: `Il resterait environ ${fmtH(endBal)} le ${end}. Si possible, reporte ${esc(catById(pz[0].id).name)} au prochain cycle (≈ ${fmtH(pz[0].d)}).` });
+  }
+  // 4. récurrentes passées plus cher que prévu
+  F.done.forEach(({ r, x }) => { const v = toXPF(x); if (r.t === 'dep' && v > r.a * 1.05 && v - r.a >= 500) out.push({ lv: 'wa', k: 'Hausse', t: r.name, w: v - r.a, p: `Prélevé ${fmtH(v)} au lieu de ${fmtH(r.a)} prévus (+${fmtH(v - r.a)}). Vérifie s'il s'agit d'une hausse durable et mets à jour la récurrente.` }); });
+  const ord = { al: 0, wa: 1, ok: 2 };
+  return out.sort((a, b) => ord[a.lv] - ord[b.lv] || b.w - a.w);
+}
+function renderReco() {
+  const R = recoData(), L = recoList(R), n = lv => L.filter(o => o.lv === lv).length;
+  const lim = R.past.length < 3 ? `<p class="small">Seulement ${R.past.length} cycle${R.past.length > 1 ? 's' : ''} complet${R.past.length > 1 ? 's' : ''} en historique : les comparaisons aux moyennes sont limitées.</p>` : '';
+  const P = pausable();
+  $('reco').innerHTML = `<p class="rsum">Cycle du ${esc(dLong(R.C.s))} au ${esc(dLong(R.C.e))} · jour ${R.elapsed}/${R.total}<br><b>${n('al')}</b> alerte${n('al') > 1 ? 's' : ''} · <b>${n('wa')}</b> point${n('wa') > 1 ? 's' : ''} à suivre · <b>${n('ok')}</b> bonne${n('ok') > 1 ? 's' : ''} nouvelle${n('ok') > 1 ? 's' : ''}</p>${lim}` +
+    (L.length ? L.map(o => `<div class="rc ${o.lv}"><h3><span>${esc(o.t)}</span><span class="k">${esc(o.k)}</span></h3><p>${o.p}</p></div>`).join('') : '<p class="empty">Rien à signaler sur ce cycle.</p>') +
+    (R.k === null ? '<p class="small">Projections disponibles à partir du 3e jour du cycle.</p>' : '') +
+    `<details class="card" style="margin-top:4px"><summary class="small" style="cursor:pointer">Catégories que tu acceptes de mettre en pause (${P.length})</summary>
+      <div class="chips" id="pzChips">${db.cats.filter(c => c.t === 'dep' && !c.del && c.fx !== 'fixe').map(c => `<button type="button" data-pz="${esc(c.id)}" aria-pressed="${P.includes(c.id)}">${esc(c.name)}</button>`).join('')}</div>
+      <p class="small" style="margin:8px 0 0">Seules ces catégories peuvent être proposées à la pause. Les charges fixes ne le sont jamais.</p></details>
+    <p class="small">Règles : plafonds appliqués au cycle ; hausse signalée au-delà de +30 % (variable, projeté) ou +15 % (fixe) face aux moyennes sur 2 et 3 cycles, et au moins ${fmtH(5000)} d'écart.</p>`;
+}
+$('reco').addEventListener('click', e => { const b = e.target.closest('[data-pz]'); if (!b) return;
+  const P = new Set(pausable()); P.has(b.dataset.pz) ? P.delete(b.dataset.pz) : P.add(b.dataset.pz);
+  db.settings.pausable = [...P]; save(); renderReco(); $('reco').querySelector('details').open = true; });
 
 /* ---------- Solde : graphique ---------- */
 let bPer = 6, bData = null;
