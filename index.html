@@ -365,7 +365,7 @@ dialog h2{margin:0 0 8px;font-size:19px}
   <div class="fig" style="height:220px"><svg id="tSvg" role="img" aria-label="Ressources et dépenses par période"></svg><div class="tip" id="tTip"></div></div>
  </div>
  <div id="tList"></div>
- <p class="small">Revenus récurrents : Salaire Clément, Salaire Claire, Allocations familiales. Toutes les autres rentrées sont comptées comme ponctuelles.</p>
+ <p class="small">Revenus récurrents : Salaire Clément, Salaire Claire, Allocs CAFAT. Toutes les autres rentrées sont comptées comme ponctuelles.</p>
  </div>
 </section>
 <section id="v-solde" hidden>
@@ -519,11 +519,11 @@ dialog h2{margin:0 0 8px;font-size:19px}
 
 <script>
 {
-const APP_VERSION = 41;            // à incrémenter à chaque mise à jour, comme VERSION dans sw.js
+const APP_VERSION = 42;            // à incrémenter à chaque mise à jour, comme VERSION dans sw.js
 const RATE = 1000 / 8.38;           // parité fixe : 1000 XPF = 8,38 €
 const KEY = 'comptes.v1';
 const COLORS = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#0d7680','#990f3d','#8a6d3b','#5b6770'];
-const CATALOG = [{"id": "c-loyer-logement", "name": "Loyer logement", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 2, "fx": "fixe"}, {"id": "c-charges-logement", "name": "Charges logement", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 2, "fx": "fixe"}, {"id": "c-assurance-habitation", "name": "Assurance habitation", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 2, "fx": "fixe"}, {"id": "c-electricite", "name": "Electricité", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 2, "fx": "fixe"}, {"id": "c-telecom", "name": "Telecom", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 2, "fx": "fixe"}, {"id": "c-telephone", "name": "Téléphone", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 2, "fx": "fixe"}, {"id": "c-courses-et-alimentation", "name": "Courses et alimentation", "t": "dep", "g": "FAMILLE / VIE QUOTIDIENNE", "color": "#00b894", "u": 2, "fx": "variable"}, {"id": "c-assurance-gav-pj", "name": "Assurance (GAV/PJ)", "t": "dep", "g": "FAMILLE / VIE QUOTIDIENNE", "color": "#00b894", "u": 2, "fx": "fixe"}, {"id": "c-medecin-pharmacie", "name": "Médecin & pharmacie", "t": "dep", "g": "FAMILLE / VIE QUOTIDIENNE", "color": "#00b894", "u": 2, "fx": "variable"}, {"id": "c-frais-bancaires-bnc", "name": "Frais bancaires BNC", "t": "dep", "g": "FAMILLE / VIE QUOTIDIENNE", "color": "#00b894", "u": 2, "fx": "fixe"}, {"id": "c-retrait-cash", "name": "Retrait cash", "t": "dep", "g": "FAMILLE / VIE QUOTIDIENNE", "color": "#00b894", "u": 2, "fx": "variable"}, {"id": "c-essence-clio", "name": "Essence Clio", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 2, "fx": "variable"}, {"id": "c-assurance-clio", "name": "Assurance Clio", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 2, "fx": "fixe"}, {"id": "c-entretien-clio", "name": "Entretien Clio", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 2, "fx": "variable"}, {"id": "c-essence-sx4", "name": "Essence SX4", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 2, "fx": "variable"}, {"id": "c-assurance-sx4", "name": "Assurance SX4", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 2, "fx": "fixe"}, {"id": "c-entretien-sx4", "name": "Entretien SX4", "t": "dep", "g": "VOITURES", "color": "#f47230", "u": 2, "fx": "variable"}, {"id": "c-ecole-cantine-perisco-autres", "name": "Ecole (cantine, perisco, autres…)", "t": "dep", "g": "SCOLARITE / ENFANTS", "color": "#ee7fac", "u": 2, "fx": "fixe"}, {"id": "c-frais-de-creche", "name": "Frais de crèche", "t": "dep", "g": "SCOLARITE / ENFANTS", "color": "#ee7fac", "u": 2, "fx": "fixe"}, {"id": "c-activite-enfant", "name": "Activité Enfant", "t": "dep", "g": "ACTIVITES EXTRASCOLAIRES", "color": "#6a4ce2", "u": 2, "fx": "fixe"}, {"id": "c-activite-claire", "name": "Activité Claire", "t": "dep", "g": "ACTIVITES EXTRASCOLAIRES", "color": "#6a4ce2", "u": 2, "fx": "fixe"}, {"id": "c-activite-clement", "name": "Activité Clément", "t": "dep", "g": "ACTIVITES EXTRASCOLAIRES", "color": "#6a4ce2", "u": 2, "fx": "fixe"}, {"id": "c-sorties-loisirs", "name": "Sorties, loisirs", "t": "dep", "g": "LOISIRS", "color": "#f2a600", "u": 2, "fx": "variable"}, {"id": "c-dej-claire", "name": "Déj Claire", "t": "dep", "g": "LOISIRS", "color": "#f2a600", "u": 2, "fx": "variable"}, {"id": "c-dej-clement", "name": "Déj Clément", "t": "dep", "g": "LOISIRS", "color": "#f2a600", "u": 2, "fx": "variable"}, {"id": "c-equipement", "name": "Equipement", "t": "dep", "g": "EQUIPEMENT", "color": "#5b6770", "u": 2, "fx": "variable"}, {"id": "c-depenses-one-shot", "name": "Dépenses one-shot", "t": "dep", "g": "EXCEPTIONNEL", "color": "#ec4647", "u": 2, "fx": "variable"}, {"id": "c-salaire-clement", "name": "Salaire Clément", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 2}, {"id": "c-salaire-claire", "name": "Salaire Claire", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 2}, {"id": "c-allocations-familiales", "name": "Allocations familiales", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 2}, {"id": "c-revenus-exceptionnels", "name": "Revenus exceptionnels", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 2}, {"id": "c-sante", "name": "Santé", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 2}, {"id": "c-autre", "name": "Autre", "t": "rev", "g": "REVENUS", "color": "#0d7680", "u": 2}];
+const CATALOG = [{"id": "c-loyer-logement", "name": "Loyer", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 2, "fx": "fixe"}, {"id": "c-electricite", "name": "Électricité", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 2, "fx": "fixe"}, {"id": "c-telecom", "name": "Telecom", "t": "dep", "g": "LOGEMENT", "color": "#257de0", "u": 2, "fx": "fixe"}, {"id": "c-assurance-auto", "name": "Auto", "t": "dep", "g": "ASSURANCE", "color": "#8a6d3b", "u": 2, "fx": "fixe"}, {"id": "c-assurance-habitation", "name": "Habitation", "t": "dep", "g": "ASSURANCE", "color": "#8a6d3b", "u": 2, "fx": "fixe"}, {"id": "c-assurance-gav-pj", "name": "GAV/PJ", "t": "dep", "g": "ASSURANCE", "color": "#8a6d3b", "u": 2, "fx": "fixe"}, {"id": "c-courses-et-alimentation", "name": "Alimentation / courses", "t": "dep", "g": "VIE QUOTIDIENNE", "color": "#00b894", "u": 2, "fx": "variable"}, {"id": "c-medecin-pharmacie", "name": "Santé", "t": "dep", "g": "VIE QUOTIDIENNE", "color": "#00b894", "u": 2, "fx": "variable"}, {"id": "c-retrait-cash", "name": "Retrait cash", "t": "dep", "g": "VIE QUOTIDIENNE", "color": "#00b894", "u": 2, "fx": "variable"}, {"id": "c-frais-bancaires-bnc", "name": "Frais bancaires BNC", "t": "dep", "g": "VIE QUOTIDIENNE", "color": "#00b894", "u": 2, "fx": "fixe"}, {"id": "c-essence-clio", "name": "Essence Clio", "t": "dep", "g": "VÉHICULES", "color": "#f47230", "u": 2, "fx": "variable"}, {"id": "c-entretien-clio", "name": "Entretien Clio", "t": "dep", "g": "VÉHICULES", "color": "#f47230", "u": 2, "fx": "variable"}, {"id": "c-essence-sx4", "name": "Essence SX4", "t": "dep", "g": "VÉHICULES", "color": "#f47230", "u": 2, "fx": "variable"}, {"id": "c-entretien-sx4", "name": "Entretien SX4", "t": "dep", "g": "VÉHICULES", "color": "#f47230", "u": 2, "fx": "variable"}, {"id": "c-scolarite", "name": "Scolarité", "t": "dep", "g": "ENFANTS", "color": "#ee7fac", "u": 2, "fx": "fixe"}, {"id": "c-ecole-cantine-perisco-autres", "name": "Cantine / périsco", "t": "dep", "g": "ENFANTS", "color": "#ee7fac", "u": 2, "fx": "fixe"}, {"id": "c-activite-enfant", "name": "Extrascolaire", "t": "dep", "g": "ENFANTS", "color": "#ee7fac", "u": 2, "fx": "fixe"}, {"id": "c-frais-de-creche", "name": "Crèche", "t": "dep", "g": "BÉBÉ", "color": "#6a4ce2", "u": 2, "fx": "fixe"}, {"id": "c-bebe-courses", "name": "Courses", "t": "dep", "g": "BÉBÉ", "color": "#6a4ce2", "u": 2, "fx": "variable"}, {"id": "c-sorties-loisirs", "name": "Loisirs, sorties", "t": "dep", "g": "LOISIRS", "color": "#f2a600", "u": 2, "fx": "variable"}, {"id": "c-activites-adultes", "name": "Activités adultes", "t": "dep", "g": "LOISIRS", "color": "#f2a600", "u": 2, "fx": "fixe"}, {"id": "c-dej-claire", "name": "Déjeuner Claire", "t": "dep", "g": "LOISIRS", "color": "#f2a600", "u": 2, "fx": "variable"}, {"id": "c-dej-clement", "name": "Déjeuner Clément", "t": "dep", "g": "LOISIRS", "color": "#f2a600", "u": 2, "fx": "variable"}, {"id": "c-equipement", "name": "Équipement", "t": "dep", "g": "ÉQUIPEMENT", "color": "#5b6770", "u": 2, "fx": "variable"}, {"id": "c-depenses-one-shot", "name": "Dépenses except.", "t": "dep", "g": "EXCEPTIONNEL", "color": "#ec4647", "u": 2, "fx": "variable"}, {"id": "c-salaire-clement", "name": "Salaire Clément", "t": "rev", "g": "SALAIRES", "color": "#0d7680", "u": 2}, {"id": "c-salaire-claire", "name": "Salaire Claire", "t": "rev", "g": "SALAIRES", "color": "#0d7680", "u": 2}, {"id": "c-allocations-familiales", "name": "Allocs CAFAT", "t": "rev", "g": "ALLOCATIONS FAMILIALES", "color": "#0d7680", "u": 2}, {"id": "c-sante", "name": "Remboursement santé", "t": "rev", "g": "SANTÉ", "color": "#0d7680", "u": 2}, {"id": "c-revenus-exceptionnels", "name": "Revenus except.", "t": "rev", "g": "EXCEPTIONNEL", "color": "#0d7680", "u": 2}, {"id": "c-cadeaux", "name": "Cadeaux", "t": "rev", "g": "AUTRES", "color": "#0d7680", "u": 2}, {"id": "c-autre", "name": "Autre(s)", "t": "rev", "g": "AUTRES", "color": "#0d7680", "u": 2}];
 const REMOVED = ["c-essence-vehicule-a-preciser", "c-activite-constance", "c-activite-gauthier", "c-assurance-pret-getigne", "c-assurance-gmf-getigne", "c-echeance-credit-leon-jost", "c-complement-credit", "c-assurance-pret-leon-jost", "c-epargne-enfants", "c-loyer-getigne", "c-loyer-leon-jost"];
 const OLD_DEFAULTS = ['dep-0','dep-1','dep-2','dep-3','dep-4','dep-5','dep-6','dep-7','dep-8','dep-9','dep-10','dep-11','rev-0','rev-1','rev-2','rev-3'];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -553,7 +553,7 @@ function fresh() {
   const t = 0; // ids et dates fixes : identiques sur tous les appareils, pour que la fusion ne crée pas de doublons
   return { version: 1,
     cats: CATALOG.map(c => ({ ...c })),
-    tx: [], rec: [], budgets: {}, settings: { disp: 'XPF', lastBackup: 0, catv: 5, open: { a: 0, d: '', u: 0 } } };
+    tx: [], rec: [], budgets: {}, settings: { disp: 'XPF', lastBackup: 0, catv: 6, open: { a: 0, d: '', u: 0 } } };
 }
 let db, balCache = null;
 try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
@@ -562,7 +562,7 @@ if (!Array.isArray(db.rec)) db.rec = [];
 if (!db.budgets || typeof db.budgets !== 'object') db.budgets = {};
 db.settings = Object.assign({ disp: 'XPF', lastBackup: 0, open: { a: 0, d: '', u: 0 } }, db.settings);
 // Migration vers les catégories de la Synthèse : ajoute le catalogue, masque les anciennes catégories par défaut
-if (db.settings.catv !== 2) {
+if (!(db.settings.catv >= 2)) {
   CATALOG.forEach(c => { if (!db.cats.some(x => x.id === c.id)) db.cats.push({ ...c }); });
   db.cats.forEach(c => { if (OLD_DEFAULTS.includes(c.id) && !c.del) { c.del = true; c.u = Date.now(); } });
   db.cats.forEach(c => { if (!c.g) c.g = c.t === 'dep' ? 'AUTRES' : 'REVENUS'; });
@@ -579,6 +579,32 @@ if (db.settings.catv < 5) {   // catégories du relevé bancaire : mise à jour 
   db.cats.forEach(c => { if ((c.u || 0) <= 2 && !ids.includes(c.id) && !c.del) { c.del = true; c.u = Date.now(); } });
   db.settings.catv = 5;
 }
+// réorganisation des catégories (déc. 2026) : renommages, regroupements, nouveaux groupes
+const CAT_MERGE = { 'c-charges-logement': 'c-loyer-logement', 'c-telephone': 'c-telecom', 'c-assurance-clio': 'c-assurance-auto', 'c-assurance-sx4': 'c-assurance-auto', 'c-activite-claire': 'c-activites-adultes', 'c-activite-clement': 'c-activites-adultes' };
+function remapMerged(t0) {   // opérations, récurrentes et règles encore rattachées à une catégorie fusionnée (ex : sauvegarde d'un téléphone pas encore à jour)
+  const MERGE = CAT_MERGE;
+  db.cats.forEach(c => { if (MERGE[c.id] && !c.del) { c.del = true; c.u = t0; } });
+  db.tx.forEach(x => { if (MERGE[x.cat]) { x.cat = MERGE[x.cat]; x.u = t0; } });
+  (db.rec || []).forEach(r => { if (MERGE[r.cat]) { r.cat = MERGE[r.cat]; r.u = t0; } });
+  (db.settings.rules || []).forEach(r => { const [t, id] = String(r.v).split(':'); if (MERGE[id]) { r.v = t + ':' + MERGE[id]; r.u = t0; } });
+}
+function migrate6() {
+  const t0 = Date.now(), MERGE = CAT_MERGE;
+  const GMAP = { 'FAMILLE / VIE QUOTIDIENNE': 'VIE QUOTIDIENNE', 'VOITURES': 'VÉHICULES', 'SCOLARITE / ENFANTS': 'ENFANTS', 'ACTIVITES EXTRASCOLAIRES': 'ENFANTS', 'EQUIPEMENT': 'ÉQUIPEMENT' };
+  CATALOG.forEach(c => { const x = db.cats.find(x => x.id === c.id); if (!x) db.cats.push({ ...c, u: t0 }); else Object.assign(x, { name: c.name, g: c.g, color: c.color, fx: c.fx, del: false, u: t0 }); });
+  remapMerged(t0);
+  db.cats.forEach(c => {
+    if (!CATALOG.some(k => k.id === c.id)) { if (c.t === 'rev' && c.g === 'REVENUS') { c.g = 'AUTRES'; c.u = t0; } else if (GMAP[c.g]) { c.g = GMAP[c.g]; c.u = t0; } } });
+  if (Array.isArray(db.settings.pausable)) db.settings.pausable = [...new Set(db.settings.pausable.map(id => MERGE[id] || id))];
+  const BM = { 'FAMILLE / VIE QUOTIDIENNE': 'VIE QUOTIDIENNE', 'VOITURES': 'VÉHICULES', 'EQUIPEMENT': 'ÉQUIPEMENT' }, KEEP = ['LOGEMENT', 'LOISIRS', 'EXCEPTIONNEL'];
+  Object.keys(db.budgets).forEach(g => { const b = db.budgets[g]; if (!b || !(b.a > 0) || KEEP.includes(g)) return;
+    if (BM[g]) db.budgets[BM[g]] = { a: b.a, u: t0 }; db.budgets[g] = { a: 0, u: t0 }; });   // a = 0 : supprimé, propagé à l'autre téléphone
+  const ord = id => { const i = CATALOG.findIndex(k => k.id === id); return i < 0 ? 999 : i; };   // ordre de la nouvelle organisation
+  db.cats.sort((a, b) => ord(a.id) - ord(b.id));
+  if (db.settings.evo) db.settings.evo.g = null;
+  db.settings.catv = 6;
+}
+if (db.settings.catv < 6) migrate6();
 if (db.settings.catv < 4) {   // revenu « Santé » (remboursements médicaux)
   CATALOG.forEach(c => { if (!db.cats.some(x => x.id === c.id)) db.cats.push({ ...c }); });
   db.settings.catv = 4;
@@ -1232,7 +1258,7 @@ $('recSug').addEventListener('click', e => {
 });
 
 /* ---------- Trésorerie ---------- */
-const REC_NAMES = ['Salaire Clément', 'Salaire Claire', 'Allocations familiales'];
+const REC_IDS = ['c-salaire-clement', 'c-salaire-claire', 'c-allocations-familiales'];
 const treso = Object.assign({ mode: 'fcast', day: 25, n: 6, simpleK: [] }, db.settings.treso || {});
 if (treso.mode === 'shift') treso.mode = 'cycle';   // « Mois décalé » retiré : remplacé par le cycle de paie
 const tSave = () => { db.settings.treso = { ...treso }; save(); };
@@ -1241,7 +1267,7 @@ seg('.seg.tper', String(treso.n), v => { treso.n = +v; tSave(); renderTreso(); }
 $('tDay').innerHTML = Array.from({ length: 19 }, (_, i) => `<option value="${i + 10}">${i + 10}</option>`).join('');
 $('tDay').value = String(treso.day);
 $('tDay').addEventListener('change', e => { treso.day = +e.target.value; tSave(); if (cutCycle()) month = pKey(today()); cutTxt(); renderTreso(); });
-const isRec = x => REC_NAMES.includes(catById(x.cat).name);
+const isRec = x => REC_IDS.includes(x.cat);
 const pMode = () => treso.mode === 'shift' ? 'shift' : 'cycle';   // la vue Prévision garde le découpage en cycles
 const dLong = d => new Date(d + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '');
 const lastDay = k => shiftDay(shiftM(k, 1) + '-01', -1);
@@ -1406,7 +1432,7 @@ function renderBilan() {
 $('fcast').addEventListener('click', e => { if (e.target.id === 'bReco') { document.querySelector('.seg.tmode [data-v=reco]').click(); } });
 
 /* ---------- Conseils : règles appliquées au cycle de paie en cours ---------- */
-const PAUSE_GROUPS = ['LOISIRS', 'EQUIPEMENT', 'EXCEPTIONNEL'];
+const PAUSE_GROUPS = ['LOISIRS', 'ÉQUIPEMENT', 'EXCEPTIONNEL'];
 const pausable = () => db.settings.pausable || db.cats.filter(c => c.t === 'dep' && !c.del && c.fx !== 'fixe' && PAUSE_GROUPS.includes(c.g)).map(c => c.id);
 function recoData() {
   const td = today(), F = forecast(), P = F.P, D = treso.day;
@@ -1591,7 +1617,7 @@ $('catList').addEventListener('change', e => {
   c.u = now(); save();
 });
 // Supprimer une sous-catégorie : si des opérations, récurrentes ou règles l'utilisent, on les déplace d'abord vers une autre
-const catUses = id => ({ tx: live().filter(x => x.cat === id), rec: recLive().filter(r => r.cat === id), rules: (db.settings.rules || []).filter(r => !r.del && r.v === id) });
+const catUses = id => ({ tx: live().filter(x => x.cat === id), rec: recLive().filter(r => r.cat === id), rules: (db.settings.rules || []).filter(r => !r.del && String(r.v).split(':')[1] === id) });
 $('catList').addEventListener('click', e => {
   const b = e.target.closest('[data-del]');
   if (b) {
@@ -1609,10 +1635,10 @@ $('catList').addEventListener('click', e => {
   if (!e.target.closest('[data-mvgo]')) return;
   const to = box.querySelector('[data-mvto]').value; if (!to) { toast('Choisis la sous-catégorie de destination'); return; }
   const c = db.cats.find(x => x.id === box.dataset.src), U = catUses(c.id), t0 = now();
-  U.tx.forEach(x => { x.cat = to; x.u = t0; }); U.rec.forEach(r => { r.cat = to; r.u = t0; }); U.rules.forEach(r => { r.v = to; r.u = t0; });
+  U.tx.forEach(x => { x.cat = to; x.u = t0; }); U.rec.forEach(r => { r.cat = to; r.u = t0; }); U.rules.forEach(r => { r.v = r.v.split(':')[0] + ':' + to; r.u = t0; });
   c.del = true; c.u = t0; save(); renderCats();
   toast(`${U.tx.length} opération${U.tx.length > 1 ? 's' : ''} déplacée${U.tx.length > 1 ? 's' : ''} vers « ${catById(to).name} », « ${c.name} » supprimée`, () => {
-    const t1 = now(); U.tx.forEach(x => { x.cat = c.id; x.u = t1; }); U.rec.forEach(r => { r.cat = c.id; r.u = t1; }); U.rules.forEach(r => { r.v = c.id; r.u = t1; });
+    const t1 = now(); U.tx.forEach(x => { x.cat = c.id; x.u = t1; }); U.rec.forEach(r => { r.cat = c.id; r.u = t1; }); U.rules.forEach(r => { r.v = r.v.split(':')[0] + ':' + c.id; r.u = t1; });
     c.del = false; c.u = t1; save(); renderCats(); });
 });
 $('catAdd').addEventListener('submit', e => {
@@ -1689,7 +1715,7 @@ $('impJson').addEventListener('change', async e => {
     }
     const se = data.settings && data.settings.openE;
     if (se && isFinite(se.a) && (data.replace === true || (se.u || 0) > ((db.settings.openE || {}).u || 0))) db.settings.openE = { a: +se.a, d: se.d || '', u: se.u || now() };
-    if (data.replace === true) db.settings.catv = 5;
+    if (data.replace === true) { db.settings.catv = 5; migrate6(); } else remapMerged(now());
     save(); render();
     $('impMsg').textContent = `Import terminé : ${t.add} opération(s) ajoutée(s), ${t.upd} mise(s) à jour.`;
   } catch (err) { $('impMsg').textContent = 'Ce fichier n\'est pas une sauvegarde valide de l\'application.'; }
@@ -1871,17 +1897,17 @@ function merchantKey(desc) {   // « marchand » stable d'un libellé bancaire, 
   return words(d.replace(/^\/+/, '')).slice(0, 3).join(' ');
 }
 function heuristic(desc, credit) {   // règles de base quand l'historique ne connaît pas le libellé
-  const d = String(desc || '').toUpperCase(), byName = (n, t) => db.cats.find(c => !c.del && c.t === t && c.name === n);
+  const d = String(desc || '').toUpperCase(), byName = (id, t) => db.cats.find(c => !c.del && c.t === t && c.id === id);   // par identifiant : résiste aux renommages
   if (/^VIRT A /.test(d) && OWN.test(d)) return { t: 'epa', dir: 'vers' };
   if (/^VIR DE /.test(d) && OWN.test(d)) return { t: 'epa', dir: 'depuis' };
   if (!credit) {
-    if (/^RETRAIT/.test(d)) { const c = byName('Retrait cash', 'dep'); if (c) return { t: 'dep', cat: c.id }; }
-    if (/^(TOF|\/|AGIOS|COM |FRAIS)|COTISATION|COMMISS/.test(d)) { const c = byName('Frais bancaires BNC', 'dep'); if (c) return { t: 'dep', cat: c.id }; }
+    if (/^RETRAIT/.test(d)) { const c = byName('c-retrait-cash', 'dep'); if (c) return { t: 'dep', cat: c.id }; }
+    if (/^(TOF|\/|AGIOS|COM |FRAIS)|COTISATION|COMMISS/.test(d)) { const c = byName('c-frais-bancaires-bnc', 'dep'); if (c) return { t: 'dep', cat: c.id }; }
   } else {
-    if (/MUTUELLE|CAFAT DEC/.test(d)) { const c = byName('Santé', 'rev'); if (c) return { t: 'rev', cat: c.id }; }
-    if (/PROVINCE SUD TRAITEMENT/.test(d)) { const c = byName('Salaire Claire', 'rev'); if (c) return { t: 'rev', cat: c.id }; }
-    if (/C\.A\.F\.A\.T\. VIREMENT MOIS/.test(d)) { const c = byName('Salaire Clément', 'rev'); if (c) return { t: 'rev', cat: c.id }; }
-    if (/^ANNUL/.test(d)) { const c = byName('Autre', 'rev'); if (c) return { t: 'rev', cat: c.id }; }
+    if (/MUTUELLE|CAFAT DEC/.test(d)) { const c = byName('c-sante', 'rev'); if (c) return { t: 'rev', cat: c.id }; }
+    if (/PROVINCE SUD TRAITEMENT/.test(d)) { const c = byName('c-salaire-claire', 'rev'); if (c) return { t: 'rev', cat: c.id }; }
+    if (/C\.A\.F\.A\.T\. VIREMENT MOIS/.test(d)) { const c = byName('c-salaire-clement', 'rev'); if (c) return { t: 'rev', cat: c.id }; }
+    if (/^ANNUL/.test(d)) { const c = byName('c-autre', 'rev'); if (c) return { t: 'rev', cat: c.id }; }
   }
   return null;
 }
