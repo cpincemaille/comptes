@@ -140,7 +140,7 @@ nav.tabs button[aria-current=page]{background:var(--dep);color:#fff}
 
 nav.tabs svg{display:block}
 .monthnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.monthnav strong{font-size:17px;text-transform:capitalize}
+.monthnav strong{font-size:17px;text-align:center}.monthnav strong::first-letter{text-transform:uppercase}.monthnav strong small{display:block;font-size:11px;font-weight:400;color:var(--mute)}
 .monthnav .btn{width:42px;padding:0;font-size:18px}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 9px}
@@ -322,6 +322,7 @@ dialog h2{margin:0 0 8px;font-size:19px}
   <button type="button" data-v="mosaic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Mosaïque</span></button>
   <button type="button" data-v="stack"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><rect x="5" y="11" width="4" height="7"/><path d="M5 14h4"/><rect x="15" y="5" width="4" height="13"/><path d="M15 9h4M15 13h4"/></svg><span>Empilé</span></button>
  </div>
+ <p class="small" id="evoCut" style="margin:-2px 0 8px"></p>
  <div class="seg evoper" role="group" aria-label="Période" style="margin-bottom:10px">
   <button type="button" data-v="2">2 mois</button><button type="button" data-v="3">3 mois</button><button type="button" data-v="6">6 mois</button><button type="button" data-v="12">1 an</button>
  </div>
@@ -405,6 +406,13 @@ dialog h2{margin:0 0 8px;font-size:19px}
   <div class="two"><div><label for="openEA">Montant (₣)</label><input id="openEA" inputmode="decimal" placeholder="0"></div>
   <div><label for="openED">Au début du</label><input id="openED" type="date"></div></div>
   <button class="btn" id="openSave" style="margin-top:8px">Enregistrer les soldes de départ</button>
+ </div>
+ <div class="card">
+  <h2 style="margin-top:0">Découpage des périodes</h2>
+  <div class="seg cut" role="group" aria-label="Découpage des périodes">
+   <button type="button" data-v="cal">Mois calendaire</button><button type="button" data-v="cycle">Cycle de paie</button>
+  </div>
+  <p class="small" id="cutTxt"></p>
  </div>
  <div class="card">
   <h2 style="margin-top:0">Apparence</h2>
@@ -494,7 +502,7 @@ dialog h2{margin:0 0 8px;font-size:19px}
 
 <script>
 {
-const APP_VERSION = 33;            // à incrémenter à chaque mise à jour, comme VERSION dans sw.js
+const APP_VERSION = 34;            // à incrémenter à chaque mise à jour, comme VERSION dans sw.js
 const RATE = 1000 / 8.38;           // parité fixe : 1000 XPF = 8,38 €
 const KEY = 'comptes.v1';
 const COLORS = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#0d7680','#990f3d','#8a6d3b','#5b6770'];
@@ -509,6 +517,18 @@ const pad = n => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
 const mKey = d => d.slice(0, 7);
 const shiftM = (m, k) => { let [y, mo] = m.split('-').map(Number); mo += k; while (mo < 1) { mo += 12; y--; } while (mo > 12) { mo -= 12; y++; } return `${y}-${pad(mo)}`; };
+// Découpage des périodes : mois calendaire, ou cycle de paie nommé par le mois où il se termine
+// (cycle « décembre » = du 25 nov au 24 déc avec une paie le 25)
+const cutCycle = () => !!(db && db.settings.cut === 'cycle');
+const payDay = () => (db && db.settings.treso && db.settings.treso.day) || 25;
+const pKey = d => cutCycle() && +d.slice(8) >= payDay() ? shiftM(d.slice(0, 7), 1) : d.slice(0, 7);
+const ldm = k => new Date(+k.slice(0, 4), +k.slice(5), 0).getDate();
+function pBounds(k) { if (!cutCycle()) return { s: k + '-01', e: `${k}-${pad(ldm(k))}` };
+  const D = payDay(), pv = shiftM(k, -1), s0 = `${pv}-${pad(Math.min(D, ldm(pv)))}`, e1 = new Date(+k.slice(0, 4), +k.slice(5) - 1, Math.min(D, ldm(k)) - 1);
+  return { s: s0, e: `${e1.getFullYear()}-${pad(e1.getMonth() + 1)}-${pad(e1.getDate())}` }; }
+const pDays = b => Math.round((new Date(b.e + 'T12:00') - new Date(b.s + 'T12:00')) / 864e5) + 1;
+const PW = () => cutCycle() ? 'cycle' : 'mois';
+const dShort = d => new Date(d + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '');
 const mName = (m, short) => new Date(+m.slice(0,4), +m.slice(5)-1, 1).toLocaleDateString('fr-FR', short ? {month:'short'} : {month:'long', year:'numeric'});
 
 /* ---------- Données ---------- */
@@ -569,7 +589,7 @@ const fmtH = xpf => esc(fmt(xpf)).replace(/\s?(₣|€)$/, '<span class="u">$1</
 const parseAmt = s => { const v = parseFloat(String(s).replace(/\s/g, '').replace(',', '.')); return isFinite(v) ? v : NaN; };
 
 /* ---------- Navigation ---------- */
-let view = 'saisie', month = mKey(today()), period = 'm';
+let view = 'saisie', month = pKey(today()), period = 'm';
 function go(v) {
   view = v;
   document.querySelectorAll('main>section').forEach(s => s.hidden = s.id !== 'v-' + v);
@@ -803,7 +823,7 @@ function totals(list) {   // l'épargne n'est ni une dépense ni un revenu : com
   list.forEach(x => x.t === 'rev' ? rev += toXPF(x) : x.t === 'dep' ? dep += toXPF(x) : x.t === 'epa' ? epa += (x.dir === 'depuis' ? -1 : 1) * toXPF(x) : 0);
   return { rev, dep, sol: rev - dep, epa };
 }
-const ofMonth = m => live().filter(x => mKey(x.d) === m);
+const ofMonth = m => live().filter(x => pKey(x.d) === m);
 function kpis(el, t, extra) {
   const u = db.settings.disp === 'EUR' ? '€' : 'XPF';
   const n = xpf => fmtH(xpf);
@@ -814,8 +834,8 @@ function kpis(el, t, extra) {
 
 /* ---------- Journal ---------- */
 function renderJournal() {
-  const list = ofMonth(month), endD = month === mKey(today()) ? today() : month + '-31', eb = balanceAt(endD);
-  kpis($('jKpis'), totals(list), [(month === mKey(today()) ? 'Solde actuel' : 'Solde fin de mois'), (eb < 0 ? '−' : '') + fmtH(Math.abs(eb)), eb]);
+  const list = ofMonth(month), endD = month === pKey(today()) ? today() : pBounds(month).e, eb = balanceAt(endD);
+  kpis($('jKpis'), totals(list), [(month === pKey(today()) ? 'Solde actuel' : 'Solde fin de ' + PW()), (eb < 0 ? '−' : '') + fmtH(Math.abs(eb)), eb]);
   const q = $('search').value.trim().toLowerCase(), F = jFilters, nF = Object.values(F).filter(Boolean).length, act = !!q || nF > 0;
   document.querySelector('.seg.sscope').hidden = !act;
   $('fBadge').hidden = !nF; $('fBadge').textContent = nF; $('filterBtn').setAttribute('aria-pressed', nF > 0);
@@ -831,7 +851,7 @@ function renderJournal() {
     if (t.dep && t.rev) parts.push(`<span><span class="lbl">Net</span> <b class="num ${t.sol >= 0 ? 'pos' : 'neg'}">${t.sol >= 0 ? '+ ' : '− '}${fmt(Math.abs(t.sol))}</b></span>`);
     $('searchSum').innerHTML = parts.join(''); $('searchSum').hidden = false;
   } else $('searchSum').hidden = true;
-  if (!f.length) { $('jList').innerHTML = `<p class="empty">${act ? (searchAll ? 'Aucun résultat.' : 'Aucun résultat ce mois-ci.') : 'Aucune opération ce mois-ci.'}</p>`; return; }
+  if (!f.length) { $('jList').innerHTML = `<p class="empty">${act ? (searchAll ? 'Aucun résultat.' : 'Aucun résultat sur cette période.') : 'Aucune opération sur cette période.'}</p>`; return; }
   const by = {}; f.forEach(x => (by[x.d] = by[x.d] || []).push(x));
   $('jList').innerHTML = Object.keys(by).sort().reverse().map(d => {
     const t = totals(by[d]), lbl = new Date(d + 'T12:00').toLocaleDateString('fr-FR', act && searchAll ? {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'} : {weekday: 'long', day: 'numeric', month: 'long'});
@@ -888,8 +908,8 @@ function budgetBars(el, list) {   // dépenses du mois face aux plafonds, avec l
   Object.keys(B).forEach(g => { if (B[g].a > 0 && !G[g] && groupsOf('dep').includes(g)) G[g] = { v: 0, f: 0, s: {} }; });
   // un groupe est « fixe » si aucune de ses catégories n'est variable : le rythme n'a alors pas de sens
   const fixOnly = g => !db.cats.some(c => c.t === 'dep' && !c.del && c.g === g && c.fx !== 'fixe');
-  const td = today(), cur = month === mKey(td), dim = lastDayOf(+month.slice(0, 4), +month.slice(5, 7));
-  const pace = cur ? +td.slice(8) / dim : null;
+  const td = today(), cur = month === pKey(td), PB = pBounds(month), dim = pDays(PB), dayN = pDays({ s: PB.s, e: td });
+  const pace = cur ? dayN / dim : null;
   // attendu à date = charges fixes déjà passées + rythme appliqué au reste du plafond
   const expOf = (g, o, b) => pace === null || fixOnly(g) ? null : Math.min(b, o.f + pace * Math.max(0, b - o.f));
   const rows = Object.entries(G).sort((a, b) => (B[b[0]] ? 1 : 0) - (B[a[0]] ? 1 : 0) || b[1].v - a[1].v);
@@ -910,12 +930,12 @@ function budgetBars(el, list) {   // dépenses du mois face aux plafonds, avec l
     return `<details class="grp"><summary><div class="b"><span>${esc(g)}</span><b class="num">${fmt(o.v)} <span class="small">/ ${fmt(b)}</span></b>${track(o.v, b, col || groupColor(g), false, expOf(g, o, b))}<div class="bsub"><span class="${cls}">${lab}${fo ? ' <span class="fxn">· charges fixes</span>' : ''}</span><span>${rest(o.v, b)}</span></div></div></summary><div class="sub">${subs || '<small>Aucune dépense</small>'}</div></details>`;
   }).join('');
   el.innerHTML = h || '<p class="empty">Rien sur cette période.</p>';
-  $('depHint').textContent = (pace !== null ? `Pointillés : dépense attendue au ${+td.slice(8)} du mois, charges fixes comprises. ` : '') + 'Trait plein : plafond. Touche un groupe pour le détail.';
+  $('depHint').textContent = (pace !== null ? (cutCycle() ? `Pointillés : dépense attendue au jour ${dayN} du cycle, charges fixes comprises. ` : `Pointillés : dépense attendue au ${+td.slice(8)} du mois, charges fixes comprises. `) : '') + 'Trait plein : plafond. Touche un groupe pour le détail.';
 }
 function renderBudEd() {
-  const gs = groupsOf('dep'), m0 = mKey(today()), past = [1, 2, 3].map(i => shiftM(m0, -i));
+  const gs = groupsOf('dep'), m0 = pKey(today()), past = [1, 2, 3].map(i => shiftM(m0, -i));
   const avg = g => Math.round(past.reduce((s, m) => s + ofMonth(m).filter(x => x.t === 'dep' && catById(x.cat).g === g).reduce((t, x) => t + toXPF(x), 0), 0) / 3 / 1000) * 1000;
-  $('budEd').innerHTML = `<p class="small" style="margin:6px 0">Plafond mensuel par groupe (mois calendaire). Laisse vide pour ne pas plafonner.</p>` + gs.map(g => `<div class="budrow"><span>${esc(g)}<small>moyenne 3 mois : ${fmt(avg(g))}</small></span><input inputmode="numeric" data-bg="${esc(g)}" value="${db.budgets[g] && db.budgets[g].a ? db.budgets[g].a : ''}" placeholder="${avg(g) || ''}" aria-label="Plafond ${esc(g)}"></div>`).join('') + '<button type="button" class="btn" id="budClose" style="margin-top:6px">Terminé</button>';
+  $('budEd').innerHTML = `<p class="small" style="margin:6px 0">${cutCycle() ? `Plafond par groupe, par cycle de paie (du ${payDay()} au ${payDay() - 1}).` : 'Plafond mensuel par groupe (mois calendaire).'} Laisse vide pour ne pas plafonner.</p>` + gs.map(g => `<div class="budrow"><span>${esc(g)}<small>moyenne 3 ${cutCycle() ? 'cycles' : 'mois'} : ${fmt(avg(g))}</small></span><input inputmode="numeric" data-bg="${esc(g)}" value="${db.budgets[g] && db.budgets[g].a ? db.budgets[g].a : ''}" placeholder="${avg(g) || ''}" aria-label="Plafond ${esc(g)}"></div>`).join('') + '<button type="button" class="btn" id="budClose" style="margin-top:6px">Terminé</button>';
 }
 $('budBtn').addEventListener('click', () => { const open = $('budEd').hidden; $('budEd').hidden = !open; if (open) renderBudEd(); });
 $('budEd').addEventListener('change', e => { const g = e.target.dataset.bg; if (!g) return; const v = parseAmt(e.target.value || '0'); db.budgets[g] = { a: isNaN(v) || v <= 0 ? 0 : Math.round(v), u: now() }; save(); renderStats(); });
@@ -933,7 +953,7 @@ function catBars(el, list, type, prevList) {
   const col = type === 'dep' ? 'var(--dep)' : 'var(--rev)';
   el.innerHTML = rows.map(([g, o]) => {
     let delta = '';
-    if (prevList) { const p = PG[g] || 0; if (p) { const d = (o.v - p) / p * 100; delta = ` · ${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(0)} % vs mois préc.`; } else delta = ' · nouveau ce mois'; }
+    if (prevList) { const p = PG[g] || 0; if (p) { const d = (o.v - p) / p * 100; delta = ` · ${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(0)} % vs ${PW()} préc.`; } else delta = ' · nouveau'; }
     const subs = Object.entries(o.s).sort((a, b) => b[1] - a[1]).map(([id, v]) => `<div class="b"><span>${esc(catById(id).name)}</span><b class="num">${fmt(v)}</b>
       <div class="track"><div class="fill" style="width:${Math.max(0, v / o.v * 100).toFixed(1)}%;background:${col};opacity:.55"></div></div></div>`).join('');
     return `<details class="grp"><summary><div class="b"><span>${esc(g)}</span><b class="num">${fmt(o.v)}</b>
@@ -967,7 +987,7 @@ function renderStats() {
   const avgDep = withData.length ? withData.reduce((s, x) => s + x.dep, 0) / withData.length : 0;
   const rate = t.rev ? Math.round(t.sol / t.rev * 100) : null;
   kpis($('sKpis'), t, ['Épargne', rate === null ? '–' : rate + ' %']);
-  const listP = period === 'm' ? ofMonth(month) : live().filter(x => mKey(x.d) >= ms[0] && mKey(x.d) <= month);
+  const listP = period === 'm' ? ofMonth(month) : live().filter(x => pKey(x.d) >= ms[0] && pKey(x.d) <= month);
   const prevL = period === 'm' ? ofMonth(shiftM(month, -1)) : null;
   catBars($('depCats'), listP, 'dep', prevL);
   catBars($('revCats'), listP, 'rev', prevL);
@@ -1002,7 +1022,7 @@ const ro = new ResizeObserver(drawChart); ro.observe(svg);
 function showTip(e) {
   const r = e.target.closest('.hit'); if (!r || !chartData) { tip.style.display = 'none'; return; }
   const s = chartData.series[+r.dataset.i];
-  tip.innerHTML = `<b style="text-transform:capitalize">${esc(mName(s.m))}</b><br>Revenus : ${esc(fmt(s.rev))}<br>Dépenses : ${esc(fmt(s.dep))}<br>Solde : ${s.sol >= 0 ? '+' : '−'} ${esc(fmt(Math.abs(s.sol)))}`;
+  tip.innerHTML = `<b>${cutCycle() ? 'Cycle de ' + esc(mName(s.m)) : `<span style="text-transform:capitalize">${esc(mName(s.m))}</span>`}</b><br>Revenus : ${esc(fmt(s.rev))}<br>Dépenses : ${esc(fmt(s.dep))}<br>Solde : ${s.sol >= 0 ? '+' : '−'} ${esc(fmt(Math.abs(s.sol)))}`;
   tip.style.display = 'block';
   const box = $('fig').getBoundingClientRect(), x = +r.getAttribute('x') + +r.getAttribute('width') / 2;
   tip.style.left = Math.min(Math.max(0, x - tip.offsetWidth / 2), box.width - tip.offsetWidth) + 'px'; tip.style.top = '0px';
@@ -1017,11 +1037,11 @@ const evoSave = () => { db.settings.evo = { v: evo.v, p: evo.p, g: evo.g }; save
 const setEvoV = seg('.seg.evoview', evo.v, v => { evo.v = v; evoSave(); renderEvo(); });
 seg('.seg.evoper', String(evo.p), v => { evo.p = +v; evoSave(); renderEvo(); });
 const SUBCOL = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#6a4ce2','#ec4647','#5b6770','#0d7680','#8a6d3b'];
-function evoMonths() { const cur = mKey(today()), a = []; for (let i = evo.p - 1; i >= 0; i--) a.push(shiftM(cur, -i)); return a; }
+function evoMonths() { const cur = pKey(today()), a = []; for (let i = evo.p - 1; i >= 0; i--) a.push(shiftM(cur, -i)); return a; }
 function evoData(ms) {   // montants par groupe et par sous-catégorie, mois par mois (XPF)
   const G = {}, S = {}, idx = Object.fromEntries(ms.map((m, i) => [m, i]));
   live().forEach(x => {
-    if (x.t !== 'dep') return; const i = idx[mKey(x.d)]; if (i === undefined) return;
+    if (x.t !== 'dep') return; const i = idx[pKey(x.d)]; if (i === undefined) return;
     const c = catById(x.cat), g = c.g || 'AUTRES', v = toXPF(x);
     (G[g] = G[g] || ms.map(() => 0))[i] += v;
     ((S[g] = S[g] || {})[x.cat] = S[g][x.cat] || ms.map(() => 0))[i] += v;
@@ -1037,9 +1057,10 @@ function renderEvo() {
   const ms = evoMonths(), D = evoData(ms), n = ms.length, el = $('evoBody');
   const groups = Object.keys(D.G).sort((a, b) => sum(D.G[b]) - sum(D.G[a]));
   if (!groups.length) { el.innerHTML = '<p class="empty">Aucune dépense sur cette période.</p>'; return; }
-  const curLbl = mName(ms[n - 1]).split(' ')[0], prevLbl = mName(ms[n - 2]).split(' ')[0];
+  const cyc = cutCycle(), curLbl = (cyc ? 'du cycle de ' : 'de ') + mName(ms[n - 1]).split(' ')[0], prevLbl = (cyc ? 'celui de ' : '') + mName(ms[n - 2]).split(' ')[0];
+  $('evoCut').textContent = cyc ? `Cycles de paie du ${payDay()} au ${payDay() - 1}, nommés par leur mois de fin. Le cycle de ${mName(ms[n - 1]).split(' ')[0]} va du ${dShort(pBounds(ms[n - 1]).s)} au ${dShort(pBounds(ms[n - 1]).e)}.` : 'Mois calendaires, du 1er au dernier jour du mois.';
   if (evo.v === 'mosaic') {
-    el.innerHTML = `<p class="small" style="margin:0 0 8px">Dépenses de ${esc(curLbl)} par groupe, comparées à ${esc(prevLbl)}. Touche une carte pour le détail.</p><div class="tiles">` +
+    el.innerHTML = `<p class="small" style="margin:0 0 8px">Dépenses ${esc(curLbl)} par groupe, comparées à ${esc(prevLbl)}. Touche une carte pour le détail.</p><div class="tiles">` +
       groups.map(g => { const v = D.G[g]; return `<button type="button" class="tile" data-g="${esc(g)}"><div class="tn"><i style="background:${esc(groupColor(g))}"></i>${esc(g)}</div>
         <b class="num">${fmt(v[n - 1])}</b>${deltaHtml(v[n - 2], v[n - 1])}${mini(v, groupColor(g))}<div class="ml"><span>${esc(mShort(ms[0]))}</span><span>${esc(mShort(ms[n - 1]))}</span></div></button>`; }).join('') + '</div>';
     return;
@@ -1215,7 +1236,7 @@ seg('.seg.tmode', treso.mode, v => { treso.mode = v; tSave(); renderTreso(); });
 seg('.seg.tper', String(treso.n), v => { treso.n = +v; tSave(); renderTreso(); });
 $('tDay').innerHTML = Array.from({ length: 19 }, (_, i) => `<option value="${i + 10}">${i + 10}</option>`).join('');
 $('tDay').value = String(treso.day);
-$('tDay').addEventListener('change', e => { treso.day = +e.target.value; tSave(); renderTreso(); });
+$('tDay').addEventListener('change', e => { treso.day = +e.target.value; tSave(); if (cutCycle()) month = pKey(today()); cutTxt(); renderTreso(); });
 const isRec = x => REC_NAMES.includes(catById(x.cat).name);
 const pMode = () => treso.mode === 'shift' ? 'shift' : 'cycle';   // la vue Prévision garde le découpage en cycles
 const dLong = d => new Date(d + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '');
@@ -1465,6 +1486,9 @@ function applyTheme() {
   if (typeof renderEvo === 'function' && view === 'evo') renderEvo();
   if (typeof renderTreso === 'function' && view === 'treso') renderTreso();
 }
+const cutTxt = () => { $('cutTxt').textContent = cutCycle() ? `Journal, Répartition, Évolution et plafonds suivent le cycle du ${payDay()} au ${payDay() - 1}. Un cycle porte le nom du mois où il se termine. Le jour de paie se règle dans Trésorerie.` : 'Journal, Répartition, Évolution et plafonds suivent le mois calendaire. Trésorerie garde toujours ses propres vues.'; };
+seg('.seg.cut', db.settings.cut === 'cycle' ? 'cycle' : 'cal', v => { db.settings.cut = v; save(); month = pKey(today()); cutTxt(); render(); });
+cutTxt();
 seg('.seg.theme', db.settings.theme || 'auto', v => { db.settings.theme = v; save(); applyTheme(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 applyTheme();
@@ -1902,7 +1926,13 @@ function toast(msg, undo) {
 }
 
 function render() {
-  document.querySelectorAll('.mlabel').forEach(e => e.textContent = mName(month));
+  const pb = pBounds(month), lbl = cutCycle() ? `Cycle ${/^[aeiouyéèh]/i.test(mName(month)) ? "d'" : 'de '}${mName(month)}` : mName(month);
+  document.querySelectorAll('.mlabel').forEach(e => e.innerHTML = `${esc(lbl)}${cutCycle() ? `<small>${esc(dShort(pb.s))} → ${esc(dShort(pb.e))}</small>` : ''}`);
+  document.querySelectorAll('.seg.per [data-v=m], .seg.sscope [data-v=m]').forEach(b => b.textContent = cutCycle() ? 'Ce cycle' : 'Ce mois');
+  document.querySelector('.seg.per [data-v=y]').textContent = cutCycle() ? '12 derniers cycles' : '12 derniers mois';
+  document.querySelector('.seg.sscope [data-v=all]').textContent = cutCycle() ? 'Toutes les périodes' : 'Tous les mois';
+  document.querySelectorAll('.evoper button').forEach(b => { const n = +b.dataset.v; b.textContent = n === 12 ? (cutCycle() ? '12 cycles' : '1 an') : `${n} ${cutCycle() ? 'cycles' : 'mois'}`; });
+  document.querySelectorAll('.monthnav [data-m]').forEach(b => b.setAttribute('aria-label', (b.dataset.m === '1' ? 'Période suivante' : 'Période précédente')));
   if (view === 'saisie') renderSaisie();
   if (view === 'journal') renderJournal();
   if (view === 'stats') renderStats();
