@@ -55,7 +55,16 @@ label{display:block;font-size:12px;color:var(--mute);margin:8px 0 3px}
 .btot{padding:4px 0 10px;border-bottom:1px solid var(--line);margin-bottom:4px;display:grid;grid-template-columns:minmax(0,1fr) auto}
 .budrow{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;padding:4px 0;font-size:13px}.budrow input{min-height:36px;padding:2px 8px;text-align:right}.budrow small{display:block;color:var(--mute);font-size:11px}
 .seg.tmode button{font-size:12px;padding:0 2px;white-space:nowrap}
-.fcast h2{margin:0 0 4px}.fbig{font-size:clamp(22px,7vw,30px);font-weight:700;line-height:1.1}.fsub{font-size:13px;color:var(--mute);margin:2px 0 8px}
+.hello{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:6px 0 12px}.hello h1{margin:0}.hello span{color:var(--mute);font-size:12px}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:64px;border-radius:14px;border:0;background:var(--dep);color:#fff;font-size:17px;font-weight:700;margin-bottom:8px;cursor:pointer}
+.cta2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:600;margin-bottom:12px;cursor:pointer}
+#hAlert .rc{cursor:pointer}
+.fcast .card h2{margin:0 0 6px;font-size:15px}.fcast h2{margin:0 0 4px}
+.bhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.bhead b{font-size:17px}.bhead span{font-size:12px;color:var(--mute)}
+.ptrack{height:6px;border-radius:3px;background:var(--soft);margin:8px 0 4px;overflow:hidden}.ptrack i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.cmp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 8px;align-items:center;font-size:13px;margin-top:6px}.cmp .bar{height:8px;border-radius:4px;background:var(--mute);opacity:.35}.cmp .bar.now{background:var(--dep);opacity:1}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line);align-items:baseline}.brow:last-child{border-bottom:0}
+.linkrow{display:block;width:100%;text-align:center;margin-top:4px}.fbig{font-size:clamp(22px,7vw,30px);font-weight:700;line-height:1.1}.fsub{font-size:13px;color:var(--mute);margin:2px 0 8px}
 .rsum{font-size:13px;color:var(--mute);margin:0 0 8px}.rsum b{color:var(--ink)}
 .rc{border:1px solid var(--line);border-left:4px solid var(--mute);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:var(--card,var(--bg))}
 .rc.al{border-left-color:var(--dep)}.rc.wa{border-left-color:var(--epa)}.rc.ok{border-left-color:var(--rev)}
@@ -84,7 +93,7 @@ label{display:block;font-size:12px;color:var(--mute);margin:8px 0 3px}
 #impOnlyTodo[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .rrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;font-size:12px;padding:4px 0;border-bottom:1px solid var(--line)}
 .tcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
-.tcard h3{margin:0 0 6px;font-size:14px}.tcard h3>span{white-space:nowrap}.tcard h3 .tag{margin-left:6px;vertical-align:1px}.tcard h3 small{display:block;font-weight:400;color:var(--mute);font-size:10.5px;margin-top:2px}
+.tcard h3 .simp{float:right;width:34px;height:34px;margin:-4px -4px 0 8px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--ink);cursor:pointer;padding:0}.tcard h3 .simp[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tcard h3{margin:0 0 6px;font-size:14px}.tcard h3>span{white-space:nowrap}.tcard h3 .tag{margin-left:6px;vertical-align:1px}.tcard h3 small{display:block;font-weight:400;color:var(--mute);font-size:10.5px;margin-top:2px}
 .seg.tper button{font-size:13px;padding:0 4px}
 .tgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:13px}.tgrid span{color:var(--mute)}.tgrid b{text-align:right}
 .tgrid .sep{grid-column:1/-1;border-top:1px solid var(--line);margin:3px 0}
@@ -164,7 +173,7 @@ nav.tabs svg{display:block}
 .tx .orig{grid-column:2;text-align:right;color:var(--mute);font-size:12px}
 .empty{color:var(--mute);text-align:center;padding:18px 10px}
 .bars .b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:6px 0;border-bottom:1px solid var(--line)}
-.bars .b:last-child{border-bottom:0}
+.bars .b:last-child{border-bottom:0}.bars .b>b{text-align:right}
 .bars .track{grid-column:1/-1;height:6px;background:var(--soft);border-radius:4px;overflow:hidden}
 .bars .fill{height:100%;border-radius:4px}
 .bars small{color:var(--mute);font-size:11px}
@@ -176,6 +185,7 @@ nav.tabs svg{display:block}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));font-size:13px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;gap:14px;align-items:center;z-index:9;max-width:92vw}
 .toast button{flex:none;white-space:nowrap;background:none;border:0;color:var(--bg);font-weight:700;text-decoration:underline;cursor:pointer;min-height:36px}
 .catrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:8px}
+.catmove{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:-2px 0 10px;background:var(--soft)}
 .catrow i{width:14px;height:14px;border-radius:50%}
 .small{font-size:12px;color:var(--mute)}
 .recent .tx{cursor:default}
@@ -204,7 +214,7 @@ dialog h2{margin:0 0 8px;font-size:19px}
 </head>
 <body>
 <nav class="tabs" aria-label="Sections">
- <button data-view="saisie" aria-current="page" aria-label="Saisir" title="Saisir"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10"/></svg></span><small>Saisir</small></button>
+ <button data-view="saisie" aria-label="Saisir" title="Saisir"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10"/></svg></span><small>Saisir</small></button>
  <button data-view="journal" aria-label="Journal" title="Journal"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><small>Journal</small></button>
  <button data-view="stats" aria-label="Répartition" title="Répartition"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 2.5A9 9 0 0 1 21.5 9H15z"/></svg></span><small>Répartition</small></button>
  <button data-view="evo" aria-label="Évolution" title="Évolution"><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M6 17v-3M10 17v-6M14 17v-4M18 17V9"/><path d="M5 9l5-4 4 3 5-5"/><path d="M16 3h3v3"/></svg></span><small>Évolution</small></button>
@@ -215,7 +225,14 @@ dialog h2{margin:0 0 8px;font-size:19px}
 
 <main>
 <!-- SAISIE -->
-<section id="v-saisie">
+<section id="v-home">
+ <div class="hello"><h1 id="hHello">Bonjour</h1><span id="hDate"></span></div>
+ <button type="button" class="cta" id="hNew"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouvelle dépense</button>
+ <button type="button" class="cta2" id="hImp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Importer le relevé bancaire</button>
+ <div class="card" id="hKeys"></div>
+ <div id="hAlert"></div>
+</section>
+<section id="v-saisie" hidden>
  <div id="backupBanner" class="banner" hidden><span id="backupMsg"></span><button class="btn" data-go="reglages">Sauvegarder</button></div>
  <h1 id="formTitle">Nouvelle opération</h1>
  <form id="form" class="card" autocomplete="off">
@@ -332,19 +349,19 @@ dialog h2{margin:0 0 8px;font-size:19px}
  <h1>Trésorerie du mois</h1>
  <p class="small" style="margin:-4px 0 8px">Les dépenses de chaque période, comparées aux revenus qui les financent.</p>
  <div class="seg tmode" role="group" aria-label="Vue" style="margin-bottom:8px">
-  <button type="button" data-v="cycle">Cycle de paie</button><button type="button" data-v="shift">Mois décalé</button><button type="button" data-v="fcast">Prévision</button><button type="button" data-v="reco">Conseils</button>
+  <button type="button" data-v="fcast">Bilan</button><button type="button" data-v="cycle">Historique</button><button type="button" data-v="reco">Conseils</button>
  </div>
  <div class="row" id="tDayBox" style="margin-bottom:8px;flex-wrap:nowrap"><label for="tDay" style="margin:0;white-space:nowrap">Jour de paie</label>
   <select id="tDay" style="width:auto"></select><span class="small" id="tDayTxt"></span></div>
- <div class="card fcast" id="fcast" hidden></div>
+ <div class="fcast" id="fcast" hidden></div>
  <div id="reco" hidden></div>
  <div id="tPeriodsBox">
  <div class="seg tper" role="group" aria-label="Nombre de périodes" style="margin-bottom:10px">
-  <button type="button" data-v="2">2 périodes</button><button type="button" data-v="3">3 périodes</button><button type="button" data-v="6">6 périodes</button><button type="button" data-v="12">12 périodes</button>
+  <button type="button" data-v="2">2 cycles</button><button type="button" data-v="3">3 cycles</button><button type="button" data-v="6">6 cycles</button><button type="button" data-v="12">12 cycles</button>
  </div>
  <div class="kpis" id="tKpis"></div>
  <div class="card">
-  <div class="legend"><span><i style="background:var(--rev)"></i>Revenus récurrents</span><span><i style="background:var(--rev);opacity:.35"></i>Rentrées ponctuelles</span><span><i style="background:var(--dep)"></i>Dépenses</span></div>
+  <div class="legend" id="tLegend"></div>
   <div class="fig" style="height:220px"><svg id="tSvg" role="img" aria-label="Ressources et dépenses par période"></svg><div class="tip" id="tTip"></div></div>
  </div>
  <div id="tList"></div>
@@ -502,7 +519,7 @@ dialog h2{margin:0 0 8px;font-size:19px}
 
 <script>
 {
-const APP_VERSION = 34;            // à incrémenter à chaque mise à jour, comme VERSION dans sw.js
+const APP_VERSION = 41;            // à incrémenter à chaque mise à jour, comme VERSION dans sw.js
 const RATE = 1000 / 8.38;           // parité fixe : 1000 XPF = 8,38 €
 const KEY = 'comptes.v1';
 const COLORS = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#0d7680','#990f3d','#8a6d3b','#5b6770'];
@@ -589,7 +606,7 @@ const fmtH = xpf => esc(fmt(xpf)).replace(/\s?(₣|€)$/, '<span class="u">$1</
 const parseAmt = s => { const v = parseFloat(String(s).replace(/\s/g, '').replace(',', '.')); return isFinite(v) ? v : NaN; };
 
 /* ---------- Navigation ---------- */
-let view = 'saisie', month = pKey(today()), period = 'm';
+let view = 'home', month = pKey(today()), period = 'm';
 function go(v) {
   view = v;
   document.querySelectorAll('main>section').forEach(s => s.hidden = s.id !== 'v-' + v);
@@ -1164,20 +1181,6 @@ function forecast() {
   const days = Math.max(1, Math.round((new Date(P + 'T12:00') - new Date(td + 'T12:00')) / 864e5));
   return { P, end, now, up, done, proj: now + out, days };
 }
-function renderForecast() {
-  const el = $('fcast');
-  if (!recLive().length) { el.innerHTML = `<h2>Prévision jusqu'à la paie</h2><p class="small">Ajoute tes opérations récurrentes (loyer, crèche, assurances…) pour voir le solde prévu avant la prochaine paie et ce qu'il te reste par jour.</p><button class="btn" id="fcGo">Ajouter mes opérations récurrentes</button>`; return; }
-  const F = forecast(), lbl = d => new Date(d + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '');
-  const perDay = F.proj / F.days, neg = F.proj < 0;
-  el.innerHTML = `<h2>Prévision jusqu'à la paie du ${esc(lbl(F.P))}</h2>
-    <div class="fbig num ${neg ? 'neg' : ''}">${neg ? '−' : ''}${fmtH(Math.abs(perDay))}<span class="small" style="font-weight:400"> par jour</span></div>
-    <div class="fsub">Reste à vivre pendant ${F.days} jour${F.days > 1 ? 's' : ''}, une fois les charges récurrentes payées.</div>
-    <div class="tgrid"><span>Solde aujourd'hui</span><b class="num">${fmtH(F.now)}</b>
-    <span>Récurrentes encore à passer (${F.up.length})</span><b class="num neg">− ${fmtH(F.up.reduce((s, u) => s + (u.r.t === 'dep' ? u.r.a : -u.r.a), 0))}</b>
-    <div class="sep"></div><span>Solde prévu le ${esc(lbl(F.end))}</span><b class="num ${neg ? 'neg' : 'pos'}">${neg ? '−' : ''}${fmtH(Math.abs(F.proj))}</b></div>
-    ${F.up.length ? `<details style="margin-top:8px"><summary class="small" style="cursor:pointer">Voir les ${F.up.length} à venir · ${F.done.length} déjà passée${F.done.length > 1 ? 's' : ''}</summary>
-      ${F.up.map(u => `<div class="frow"><span class="dt">${esc(lbl(u.dt))}</span><span>${esc(u.r.name)}${u.late ? ' <span class="tag">pas encore vue</span>' : ''}</span><b class="num ${u.r.t === 'dep' ? 'neg' : 'pos'}">${u.r.t === 'dep' ? '−' : '+'} ${fmtH(u.r.a)}</b></div>`).join('')}</details>` : `<p class="small" style="margin:8px 0 0">Toutes tes récurrentes de ce cycle sont passées (${F.done.length}).</p>`}`;
-}
 $('fcast').addEventListener('click', e => { if (e.target.id === 'fcGo') { go('reglages'); setTimeout(() => $('recCard').scrollIntoView({ block: 'start' }), 50); } });
 function recCatFill() { const t = $('rType').value; $('rCat').innerHTML = catOptions(t, ''); }
 $('rType').addEventListener('change', recCatFill);
@@ -1230,7 +1233,8 @@ $('recSug').addEventListener('click', e => {
 
 /* ---------- Trésorerie ---------- */
 const REC_NAMES = ['Salaire Clément', 'Salaire Claire', 'Allocations familiales'];
-const treso = Object.assign({ mode: 'cycle', day: 25, n: 6 }, db.settings.treso || {});
+const treso = Object.assign({ mode: 'fcast', day: 25, n: 6, simpleK: [] }, db.settings.treso || {});
+if (treso.mode === 'shift') treso.mode = 'cycle';   // « Mois décalé » retiré : remplacé par le cycle de paie
 const tSave = () => { db.settings.treso = { ...treso }; save(); };
 seg('.seg.tmode', treso.mode, v => { treso.mode = v; tSave(); renderTreso(); });
 seg('.seg.tper', String(treso.n), v => { treso.n = +v; tSave(); renderTreso(); });
@@ -1269,27 +1273,34 @@ function tPeriods() {
   return P;
 }
 let tData = null;
+$('tList').addEventListener('click', e => { const b = e.target.closest('[data-simp]'); if (!b) return; const K = new Set(treso.simpleK || []), k = b.dataset.simp; K.has(k) ? K.delete(k) : K.add(k); treso.simpleK = [...K]; tSave(); renderTreso(); });
 function renderTreso() {
   const fc = treso.mode === 'fcast', rc = treso.mode === 'reco';
   $('fcast').hidden = !fc; $('reco').hidden = !rc; $('tPeriodsBox').hidden = fc || rc;
-  if (rc) { renderReco(); $('tDayTxt').textContent = 'analyse sur le cycle de paie en cours'; return; } $('tDayBox').hidden = treso.mode === 'shift';
-  if (fc) { renderForecast(); $('tDayTxt').textContent = 'prochaine paie le ' + new Date(nextPayday() + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); return; }
+  if (rc) { renderReco(); $('tDayTxt').textContent = 'analyse sur le cycle de paie en cours'; return; }
+  if (fc) { renderBilan(); $('tDayTxt').textContent = 'prochaine paie le ' + new Date(nextPayday() + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); return; }
   $('tDayTxt').textContent = `du ${treso.day} au ${treso.day - 1} du mois suivant`;
   const P = tPeriods(), done = P.filter(p => !p.open && !p.partial && (p.dep || p.rec || p.pon));
   tData = P;
   const avg = f => done.length ? done.reduce((s, p) => s + f(p), 0) / done.length : 0;
   const n = v => (v < 0 ? '−' : '+') + fmtH(Math.abs(v)), u = db.settings.disp === 'EUR' ? '€' : 'XPF';
-  const g = avg(p => p.gapRec);
+  const S = false, isS = p => (treso.simpleK || []).includes(p.k), g = avg(p => p.gapRec);   // simplification carte par carte
   $('tKpis').title = `Moyennes sur ${done.length} période(s) complète(s)`;
   $('tKpis').innerHTML = `<div class="kpi"><span>Dépenses moy.</span><b class="num neg">${fmtH(avg(p => p.dep))}</b></div>
-    <div class="kpi"><span>Récurrents moy.</span><b class="num pos">${fmtH(avg(p => p.rec))}</b></div>
+    <div class="kpi"><span>${S ? 'Revenus moy.' : 'Récurrents moy.'}</span><b class="num pos">${fmtH(avg(p => S ? p.rec + p.pon : p.rec))}</b></div>
     <div class="kpi"><span>Écart moyen</span><b class="num ${g >= 0 ? 'pos' : 'neg'}">${done.length ? n(g) : '–'}</b></div>`;
+  $('tLegend').innerHTML = S ? '<span><i style="background:var(--rev)"></i>Revenus</span><span><i style="background:var(--dep)"></i>Dépenses</span>'
+    : '<span><i style="background:var(--rev)"></i>Revenus récurrents</span><span><i style="background:var(--rev);opacity:.35"></i>Rentrées ponctuelles</span><span><i style="background:var(--dep)"></i>Dépenses</span>';
   const row = (l, v, cls) => `<span>${l}</span><b class="num ${cls || ''}">${v}</b>`;
-  $('tList').innerHTML = P.slice().reverse().filter(p => p.dep || p.rec || p.pon).map(p => `<div class="tcard"><h3><span>${esc(p.label.charAt(0).toUpperCase() + p.label.slice(1))} ${p.open ? '<span class="tag">en cours</span>' : p.partial ? '<span class="tag">données partielles</span>' : ''}</span><small>${esc(p.sub)}</small></h3>
-    <div class="tgrid">${row('Revenus récurrents', '+ ' + fmt(p.rec), 'pos')}${row('Rentrées ponctuelles', '+ ' + fmt(p.pon))}${row('Dépenses', '− ' + fmt(p.dep), 'neg')}
+  const body = p => { const rv = p.rec + p.pon, gp = rv ? Math.round(p.gapAll / rv * 100) : null;
+    return isS(p) ? `${row('Revenus', '+ ' + fmt(rv), 'pos')}${row('Dépenses', '− ' + fmt(p.dep), 'neg')}${p.epa ? row(p.epa > 0 ? 'Mis en épargne' : 'Repris sur l\'épargne', fmt(Math.abs(p.epa)), 'epa') : ''}
+      <div class="sep"></div>${row('Écart', n(p.gapAll), p.gapAll >= 0 ? 'pos' : 'neg')}${gp !== null ? row(p.gapAll >= 0 ? 'Part des revenus non dépensée' : 'Dépassement des revenus', Math.abs(gp) + ' %', p.gapAll >= 0 ? 'pos' : 'neg') : ''}`
+    : `${row('Revenus récurrents', '+ ' + fmt(p.rec), 'pos')}${row('Rentrées ponctuelles', '+ ' + fmt(p.pon))}${row('Dépenses', '− ' + fmt(p.dep), 'neg')}
     <div class="sep"></div>${row('Écart avec les récurrents', n(p.gapRec), p.gapRec >= 0 ? 'pos' : 'neg')}${row('Écart avec toutes les rentrées', n(p.gapAll), p.gapAll >= 0 ? 'pos' : 'neg')}
     ${p.rec ? row('Dépenses / récurrents', Math.round(p.dep / p.rec * 100) + ' %', p.dep > p.rec ? 'neg' : 'pos') : ''}
-    ${p.epa ? row(p.epa > 0 ? 'Mis en épargne (net)' : 'Repris sur l\'épargne (net)', fmt(Math.abs(p.epa)), 'epa') : ''}
+    ${p.epa ? row(p.epa > 0 ? 'Mis en épargne (net)' : 'Repris sur l\'épargne (net)', fmt(Math.abs(p.epa)), 'epa') : ''}`; };
+  $('tList').innerHTML = P.slice().reverse().filter(p => p.dep || p.rec || p.pon).map(p => `<div class="tcard"><h3><button type="button" class="simp" data-simp="${esc(p.k)}" aria-pressed="${isS(p)}" title="${isS(p) ? 'Afficher le détail' : 'Simplifier'}" aria-label="${isS(p) ? 'Afficher le détail' : 'Simplifier'}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${isS(p) ? 'M5 9h14M5 15h14' : 'M5 5h14M5 9.5h10M5 14h14M5 18.5h10'}"/></svg></button><span>${esc(p.label.charAt(0).toUpperCase() + p.label.slice(1))} ${p.open ? '<span class="tag">en cours</span>' : p.partial ? '<span class="tag">données partielles</span>' : ''}</span><small>${esc(p.sub)}</small></h3>
+    <div class="tgrid">${body(p)}
     <div class="sep"></div>${row(`Solde au début (${esc(dLong(p.ds))})`, fmt(p.b0))}${row(p.open ? 'Solde aujourd\'hui' : `Solde à la fin (${esc(dLong(p.de))})`, fmt(p.b1))}</div></div>`).join('')
     || '<p class="empty">Aucune donnée sur ces périodes.</p>';
   drawTreso();
@@ -1322,6 +1333,77 @@ function tShow(e) {
 $('tSvg').addEventListener('pointermove', tShow); $('tSvg').addEventListener('pointerdown', tShow);
 $('tSvg').addEventListener('pointerleave', () => $('tTip').style.display = 'none');
 
+
+
+/* ---------- Accueil : affiché au démarrage (après le code PIN s'il y en a un) ---------- */
+function renderHome() {
+  const d = new Date(), hr = d.getHours();
+  $('hHello').textContent = hr >= 5 && hr < 18 ? 'Bonjour' : 'Bonsoir';
+  $('hDate').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const F = forecast(), B = balances(), R = recoData();
+  $('hKeys').innerHTML = `<div class="tgrid">${recLive().length ? `<span>Reste à vivre</span><b class="num ${F.proj < 0 ? 'neg' : ''}">${F.proj < 0 ? '−' : ''}${fmtH(Math.abs(F.proj / F.days))} / jour</b>` : ''}
+    <span>Compte courant</span><b class="num ${B.now < 0 ? 'neg' : ''}">${B.now < 0 ? '−' : ''}${fmtH(Math.abs(B.now))}</b>
+    <span>Paie</span><b>${F.days <= 1 ? 'demain' : `dans ${F.days} jours`}</b></div>`;
+  const top = recoList(R).find(o => o.lv !== 'ok');
+  $('hAlert').innerHTML = top ? `<div class="rc ${top.lv}" role="button" tabindex="0" id="hTop"><h3><span>${esc(top.t)}</span><span class="k">${esc(top.k)}</span></h3><p>${top.p}</p></div>` : '<p class="small" style="text-align:center">Rien à signaler sur ce cycle.</p>';
+}
+$('hNew').addEventListener('click', () => { go('saisie'); if (!editing) document.querySelector('.seg.type [data-v=dep]').click(); setTimeout(() => $('amt').focus(), 50); });
+$('hImp').addEventListener('click', () => $('bankFile').click());
+$('hAlert').addEventListener('click', e => { if (!e.target.closest('#hTop')) return; treso.mode = 'reco'; tSave(); document.querySelector('.seg.tmode [data-v=reco]').setAttribute('aria-pressed', 'true'); go('treso'); document.querySelector('.seg.tmode [data-v=reco]').click(); });
+
+/* ---------- Bilan du cycle de paie en cours ---------- */
+function renderBilan() {
+  const el = $('fcast'), R = recoData(), F = R.F, C = R.C, td = R.td, lbl = d => dLong(d);
+  const cyc = 'Cycle ' + (/^[aeiouyéèh]/i.test(mName(mKey(F.P))) ? "d'" : 'de ') + mName(mKey(F.P)).split(' ')[0];
+  const sg = v => (v < 0 ? '− ' : '+ ') + fmtH(Math.abs(v)), pct = (a, b) => { const d = Math.round((a / b - 1) * 100); return (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + ' %'; };
+  // 1. temps
+  let h = `<div class="card"><div class="bhead"><b>${esc(cyc)}</b><span>${esc(lbl(C.s))} → ${esc(lbl(C.e))}</span></div>
+    <div class="ptrack"><i style="width:${(R.elapsed / R.total * 100).toFixed(1)}%"></i></div>
+    <p class="small" style="margin:0">Jour ${R.elapsed} sur ${R.total} · paie du ${esc(lbl(F.P))} dans ${F.days} jour${F.days > 1 ? 's' : ''}, aujourd'hui compris</p></div>`;
+  // 2. reste à vivre
+  if (recLive().length) {
+    const perDay = F.proj / F.days, neg = F.proj < 0;
+    h += `<div class="card"><h2>Ce qu'il te reste</h2><div class="fbig num ${neg ? 'neg' : ''}">${neg ? '−' : ''}${fmtH(Math.abs(perDay))}<span class="small" style="font-weight:400"> par jour</span></div>
+      <div class="fsub">pendant ${F.days} jour${F.days > 1 ? 's' : ''}, une fois les charges récurrentes payées.</div>
+      <div class="tgrid"><span>Solde aujourd'hui</span><b class="num">${fmtH(F.now)}</b>
+      <span>Récurrentes encore à passer (${F.up.length})</span><b class="num neg">− ${fmtH(F.up.reduce((s, u) => s + (u.r.t === 'dep' ? u.r.a : -u.r.a), 0))}</b>
+      <div class="sep"></div><span>Solde prévu le ${esc(lbl(F.end))}</span><b class="num ${neg ? 'neg' : 'pos'}">${neg ? '−' : ''}${fmtH(Math.abs(F.proj))}</b></div>
+      ${F.up.length ? `<details style="margin-top:8px"><summary class="small" style="cursor:pointer">Voir les ${F.up.length} à venir</summary>${F.up.map(u => `<div class="frow"><span class="dt">${esc(lbl(u.dt))}</span><span>${esc(u.r.name)}${u.late ? ' <span class="tag">pas encore vue</span>' : ''}</span><b class="num ${u.r.t === 'dep' ? 'neg' : 'pos'}">${u.r.t === 'dep' ? '−' : '+'} ${fmtH(u.r.a)}</b></div>`).join('')}</details>` : ''}</div>`;
+  } else h += `<div class="card"><h2>Ce qu'il te reste</h2><p class="small">Ajoute tes opérations récurrentes (loyer, crèche, assurances…) pour voir le solde prévu avant la paie et ce qu'il te reste par jour.</p><button class="btn" id="fcGo">Ajouter mes opérations récurrentes</button></div>`;
+  // 3. revenus et dépenses du cycle
+  let rr = 0, rp = 0, dep = 0, epa = 0;
+  live().forEach(x => { if (x.d < C.s || x.d > td) return; const v = toXPF(x);
+    if (x.t === 'rev') isRec(x) ? rr += v : rp += v; else if (x.t === 'dep') dep += v; else if (x.t === 'epa') epa += (x.dir === 'depuis' ? -1 : 1) * v; });
+  h += `<div class="card"><h2>Ce cycle jusqu'ici</h2><div class="tgrid"><span>Revenus</span><b class="num pos">+ ${fmtH(rr + rp)}</b><span>Dépenses</span><b class="num neg">− ${fmtH(dep)}</b></div></div>`;
+  // 4. comparaison au même jour des cycles précédents
+  const first = live().reduce((m, x) => !m || x.d < m ? x.d : m, ''), D = treso.day;
+  const prev = [1, 2, 3].map(i => { const s = dayIn(shiftM(mKey(F.P), -1 - i), D), e = shiftDay(s, R.elapsed - 1);
+    return first && s >= first ? { s, v: live().filter(x => x.t === 'dep' && x.d >= s && x.d <= e).reduce((t, x) => t + toXPF(x), 0) } : null; }).filter(Boolean);
+  if (prev.length) {
+    const a2 = prev.length >= 2 ? (prev[0].v + prev[1].v) / 2 : null, a3 = prev.length >= 3 ? (prev[0].v + prev[1].v + prev[2].v) / 3 : null;
+    const rows = [['Ce cycle', dep, true], ['Cycle précédent', prev[0].v], ...(a2 !== null ? [['Moyenne 2 cycles', a2]] : []), ...(a3 !== null ? [['Moyenne 3 cycles', a3]] : [])], mx = Math.max(1, ...rows.map(r => r[1]));
+    const ref = a3 !== null ? a3 : a2 !== null ? a2 : prev[0].v, dv = dep - ref;
+    h += `<div class="card"><h2>Par rapport à d'habitude</h2><p class="small" style="margin:0">Dépenses cumulées au jour ${R.elapsed} du cycle.</p>
+      <div class="cmp">${rows.map(([l, v, now]) => `<span>${l}</span><div class="bar${now ? ' now' : ''}" style="width:${(v / mx * 100).toFixed(1)}%"></div><b class="num">${fmtH(v)}</b>`).join('')}</div>
+      <p style="margin:8px 0 0;font-size:13px">${Math.abs(dv) < ref * 0.05 ? 'Tu es dans tes habitudes.' : dv > 0 ? `Tu as dépensé <b class="neg">${fmtH(dv)} de plus</b> que d'habitude à ce stade (${pct(dep, ref)}).` : `Tu as dépensé <b class="pos">${fmtH(-dv)} de moins</b> que d'habitude à ce stade (${pct(dep, ref)}).`}${a3 === null ? ' <span class="small">Moins de 3 cycles d\'historique.</span>' : ''}</p></div>`;
+  }
+  // 5. plafonds appliqués au cycle
+  const B = db.budgets, caps = Object.keys(B).filter(g => B[g] && B[g].a > 0 && groupsOf('dep').includes(g));
+  if (caps.length) {
+    // même logique que les Conseils : dépassé si déjà au-dessus, « À limiter » si la fin de cycle prévue dépasse
+    const rows = caps.map(g => { const b = B[g].a, v = R.cur.grp[g] || 0, pr = R.k === null ? v : R.projG(g);
+      const [cls, lab, o] = v > b ? ['st-dep', 'Dépassé', 0] : pr > b * 1.03 ? ['st-warn', 'À limiter', 1] : ['st-ok', 'OK', 2];
+      const room = b - v - (R.upG[g] || 0); return { g, b, v, pr, cls, lab, o, day: o === 1 && R.left ? (room > 0 ? `max ${fmt(room / R.left)} par jour` : 'plus de marge') : '' }; }).sort((a, b) => a.o - b.o || b.pr / b.b - a.pr / a.b);
+    h += `<div class="card"><h2>Plafonds</h2>${rows.map(r => `<div class="brow"><span>${esc(r.g)}<small style="display:block;color:var(--mute)">fin prévue ${fmt(r.pr)}${r.day ? ` · <b class="st-warn" style="font-weight:600">${r.day}</b>` : ''}</small></span><span class="num small">${fmt(r.v)} / ${fmt(r.b)}</span><span class="${r.cls}">${r.lab}</span></div>`).join('')}
+      <p class="small" style="margin:6px 0 0">Déjà dépensé / plafond appliqué au cycle. « Fin prévue » : déjà dépensé, plus les récurrentes à venir, plus ton rythme habituel.</p></div>`;
+  }
+  // 6. conseils prioritaires
+  const L = recoList(R).filter(o => o.lv !== 'ok' && !(caps.length && ['Dépassé', 'À limiter'].includes(o.k)));   // les plafonds sont déjà au-dessus
+  h += `<div class="card"><h2>À faire</h2>${L.length ? L.slice(0, 3).map(o => `<div class="rc ${o.lv}"><h3><span>${esc(o.t)}</span><span class="k">${esc(o.k)}</span></h3><p>${o.p}</p></div>`).join('') : `<p class="small" style="margin:0">${caps.length ? 'Rien d\'autre à signaler que les plafonds ci-dessus.' : 'Rien à signaler sur ce cycle.'}</p>`}
+    <button type="button" class="linkbtn linkrow" id="bReco">Voir tous les conseils</button></div>`;
+  el.innerHTML = h;
+}
+$('fcast').addEventListener('click', e => { if (e.target.id === 'bReco') { document.querySelector('.seg.tmode [data-v=reco]').click(); } });
 
 /* ---------- Conseils : règles appliquées au cycle de paie en cours ---------- */
 const PAUSE_GROUPS = ['LOISIRS', 'EQUIPEMENT', 'EXCEPTIONNEL'];
@@ -1508,7 +1590,31 @@ $('catList').addEventListener('change', e => {
   if (t.dataset.fx) c.fx = t.value; else { const n = t.value.trim(); if (!n) return; c.name = n; }
   c.u = now(); save();
 });
-$('catList').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; const c = db.cats.find(c => c.id === b.dataset.del); c.del = true; c.u = now(); save(); renderCats(); toast(`« ${c.name} » supprimée`, () => { c.del = false; c.u = now(); save(); renderCats(); }); });
+// Supprimer une sous-catégorie : si des opérations, récurrentes ou règles l'utilisent, on les déplace d'abord vers une autre
+const catUses = id => ({ tx: live().filter(x => x.cat === id), rec: recLive().filter(r => r.cat === id), rules: (db.settings.rules || []).filter(r => !r.del && r.v === id) });
+$('catList').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]');
+  if (b) {
+    const c = db.cats.find(c => c.id === b.dataset.del), U = catUses(c.id), n = U.tx.length + U.rec.length + U.rules.length;
+    if (!n) { c.del = true; c.u = now(); save(); renderCats(); toast(`« ${c.name} » supprimée`, () => { c.del = false; c.u = now(); save(); renderCats(); }); return; }
+    document.querySelectorAll('.catmove').forEach(x => x.remove());
+    const parts = [U.tx.length && `${U.tx.length} opération${U.tx.length > 1 ? 's' : ''}`, U.rec.length && `${U.rec.length} récurrente${U.rec.length > 1 ? 's' : ''}`, U.rules.length && `${U.rules.length} règle${U.rules.length > 1 ? 's' : ''} d'import`].filter(Boolean).join(', ');
+    b.closest('.catrow').insertAdjacentHTML('afterend', `<div class="catmove" data-src="${esc(c.id)}"><p class="small" style="margin:0 0 6px">« ${esc(c.name)} » est utilisée par ${parts}. Vers quelle sous-catégorie les déplacer ?</p>
+      <select data-mvto aria-label="Nouvelle sous-catégorie">${catOptions(c.t, '').replace(`<option value="${esc(c.id)}">${esc(c.name)}</option>`, '')}</select>
+      <div class="row" style="margin-top:6px"><button type="button" class="btn danger" data-mvgo>Déplacer et supprimer</button><button type="button" class="btn" data-mvno>Annuler</button></div></div>`);
+    return;
+  }
+  const box = e.target.closest('.catmove'); if (!box) return;
+  if (e.target.closest('[data-mvno]')) { box.remove(); return; }
+  if (!e.target.closest('[data-mvgo]')) return;
+  const to = box.querySelector('[data-mvto]').value; if (!to) { toast('Choisis la sous-catégorie de destination'); return; }
+  const c = db.cats.find(x => x.id === box.dataset.src), U = catUses(c.id), t0 = now();
+  U.tx.forEach(x => { x.cat = to; x.u = t0; }); U.rec.forEach(r => { r.cat = to; r.u = t0; }); U.rules.forEach(r => { r.v = to; r.u = t0; });
+  c.del = true; c.u = t0; save(); renderCats();
+  toast(`${U.tx.length} opération${U.tx.length > 1 ? 's' : ''} déplacée${U.tx.length > 1 ? 's' : ''} vers « ${catById(to).name} », « ${c.name} » supprimée`, () => {
+    const t1 = now(); U.tx.forEach(x => { x.cat = c.id; x.u = t1; }); U.rec.forEach(r => { r.cat = c.id; r.u = t1; }); U.rules.forEach(r => { r.v = c.id; r.u = t1; });
+    c.del = false; c.u = t1; save(); renderCats(); });
+});
 $('catAdd').addEventListener('submit', e => {
   e.preventDefault(); const n = $('catName').value.trim(); if (!n) { toast('Donne un nom à la sous-catégorie'); return; }
   let g = $('catGroup').value; if (g === '__new') { g = $('catNewGroup').value.trim().toUpperCase(); if (!g) { toast('Donne un nom au groupe'); return; } }
@@ -1933,6 +2039,7 @@ function render() {
   document.querySelector('.seg.sscope [data-v=all]').textContent = cutCycle() ? 'Toutes les périodes' : 'Tous les mois';
   document.querySelectorAll('.evoper button').forEach(b => { const n = +b.dataset.v; b.textContent = n === 12 ? (cutCycle() ? '12 cycles' : '1 an') : `${n} ${cutCycle() ? 'cycles' : 'mois'}`; });
   document.querySelectorAll('.monthnav [data-m]').forEach(b => b.setAttribute('aria-label', (b.dataset.m === '1' ? 'Période suivante' : 'Période précédente')));
+  if (view === 'home') renderHome();
   if (view === 'saisie') renderSaisie();
   if (view === 'journal') renderJournal();
   if (view === 'stats') renderStats();
