@@ -210,6 +210,36 @@ dialog h2{margin:0 0 8px;font-size:19px}
 
  body{padding-top:64px;padding-bottom:24px}.toast{bottom:24px}}
 @media(prefers-reduced-motion:no-preference){.fill{transition:width .4s ease}}
+
+/* ---------- Bilan imprimable (PDF via impression) ---------- */
+#report{font:11px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1a1817;background:#fff;color-scheme:light}
+#report .rp-page{width:186mm;margin:0 auto;padding:0}
+#report .rp-page+.rp-page{break-before:page;page-break-before:always}
+#report h1{font-size:20px;margin:0}#report h2{font-size:12.5px;margin:11px 0 5px;color:#1a1817}
+#report .rp-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1a1817;padding-bottom:6px;margin-bottom:10px}
+#report .rp-head p{margin:2px 0 0;color:#6b625e}#report .rp-head .r{text-align:right;color:#6b625e;font-size:10px}
+#report .rp-tag{display:inline-block;background:#fff1dc;color:#7a4e00;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:600;margin-left:6px;vertical-align:middle}
+#report .rp-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#report .rp-k.rev{background:#e2f1f2;border-color:#b7dcdf}#report .rp-k.rev b{color:#0d7680}
+#report .rp-k.dep{background:#f6e3ea;border-color:#e8bccb}#report .rp-k.dep b{color:#990f3d}
+#report .rp-k.pos{background:#e2f1f2;border-color:#b7dcdf}#report .rp-k.pos b{color:#0d7680}#report .rp-k.neg{background:#f6e3ea;border-color:#e8bccb}#report .rp-k.neg b{color:#990f3d}
+#report .rp-k.bal{background:#f2eeec;border-color:#ddd3ce}#report .rp-k.sav{background:#f8eedc;border-color:#ead3a8}#report .rp-k.sav b{color:#8a5800}
+#report .tf{display:grid;grid-template-columns:1fr 1fr;gap:14px}#report .tf h3{font-size:11px;margin:0 0 4px}#report .tf h3.t{color:#0d7680}#report .tf h3.f{color:#990f3d}
+#report .tf td .bar{display:inline-block;height:7px;border-radius:2px;vertical-align:0}#report .tf td.nm{white-space:normal;line-height:1.15;width:40%}#report .tf td,#report .tf th{font-size:10px}
+#report .ptab td,#report .ptab th{text-align:right}
+#report .rp-k{border:1px solid #e6d9d3;border-radius:6px;padding:6px 8px}#report .rp-k>span{display:block;color:#6b625e;font-size:10px}
+#report .rp-k b{display:block;font-size:14px;margin:1px 0 3px;font-variant-numeric:tabular-nums}#report .rp-k i{display:block;font-style:normal;font-size:9.5px;color:#6b625e}
+#report .up-bad,#report .dn-bad{color:#990f3d}#report .up-good,#report .dn-good{color:#0d7680}
+#report svg{display:block;width:100%;height:auto}#report svg text{font-family:inherit}
+#report .rp-leg{display:flex;gap:12px;flex-wrap:wrap;color:#6b625e;font-size:9.5px;margin:2px 0 4px}#report .rp-leg i{display:inline-block;width:10px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+#report table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#report th{font-size:9.5px;color:#6b625e;font-weight:600;text-align:right;padding:3px 4px;border-bottom:1px solid #1a1817}
+#report th:first-child,#report td:first-child{text-align:left}#report td{padding:1.6px 4px;text-align:right;border-bottom:1px solid #f0e6e1;white-space:nowrap}
+#report tr.g td{font-weight:700;background:#faf5f2;border-top:1px solid #e6d9d3}#report tr.c td:first-child{padding-left:14px}#report tr.t td{font-weight:700;border-top:2px solid #1a1817;border-bottom:0}
+#report td.na{color:#b9aea9}#report table.syn td:first-child{width:38%}#report tr.st td{font-weight:700;border-top:1px solid #1a1817;background:#faf5f2}#report tr.ep td{color:#8a5800;border-top:1px dashed #e6d9d3}#report table.syn tr.t td{border-bottom:2px solid #1a1817}#report .rp-note{color:#6b625e;font-size:9px;margin-top:8px}
+#report .rp-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media print{@page{size:A4 portrait;margin:11mm 12mm}
+ html,body{background:#fff!important;margin:0!important;padding:0!important;min-height:0!important;height:auto!important}#report .rp-page:last-child{break-after:avoid;page-break-after:avoid}body>*:not(#report){display:none!important}#report{display:block!important}
+ #report *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -290,6 +320,7 @@ dialog h2{margin:0 0 8px;font-size:19px}
  <div class="kpis" id="jKpis"></div>
  <div class="row" style="flex-wrap:nowrap;gap:6px"><input id="search" type="search" placeholder="Rechercher" style="flex:1">
   <button class="btn" id="filterBtn" aria-pressed="false" aria-expanded="false" title="Filtres" aria-label="Filtres" style="flex:none;width:44px;padding:0;display:flex;align-items:center;justify-content:center;position:relative"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg><span id="fBadge" class="fbadge" hidden></span></button>
+  <button class="btn" id="repBtn" title="Bilan à exporter (Excel, PDF)" aria-label="Bilan à exporter" style="flex:none;width:44px;padding:0;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 17v-3M12 17v-6M15 17v-2"/></svg></button>
   <button class="btn" id="compactBtn" aria-pressed="false" title="Vue condensée" aria-label="Vue condensée" style="flex:none;width:44px;padding:0;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="cmpIco" d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button></div>
  <div id="fPanel" class="card" hidden style="margin:8px 0 0;padding:10px">
   <div class="fgrid">
@@ -506,6 +537,12 @@ dialog h2{margin:0 0 8px;font-size:19px}
   <button class="btn danger" id="forgotWipe">Effacer les données de cet appareil</button>
  </div>
 </div>
+<dialog id="repDlg"><form method="dialog" id="repForm"><h2 style="margin-top:0">Bilan à exporter</h2>
+ <div class="seg repmode" role="group" aria-label="Découpage"><button type="button" data-v="cal">Mois calendaire</button><button type="button" data-v="cycle">Cycle de paie</button></div>
+ <label for="repPer" style="margin-top:10px">Période</label><select id="repPer"></select>
+ <p class="small" id="repInfo" style="margin:6px 0 10px"></p>
+ <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="repXls">Excel (.xlsx)</button><button type="button" class="btn" id="repPdf">PDF</button><button class="btn" value="cancel" style="margin-left:auto">Fermer</button></div>
+ <p class="small" style="margin:10px 0 0">PDF : la fenêtre d'impression s'ouvre, choisis « Enregistrer au format PDF ».</p></form></dialog>
 <dialog id="cfDlg"><form method="dialog" id="cfForm"><h2 id="cfTitle"></h2><p class="small" id="cfText" style="font-size:14px"></p>
  <div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="cfNo">Annuler</button><button class="btn danger" id="cfYes"></button></div></form></dialog>
 <dialog id="pwDlg"><form method="dialog" id="pwForm">
@@ -519,7 +556,7 @@ dialog h2{margin:0 0 8px;font-size:19px}
 
 <script>
 {
-const APP_VERSION = 42;            // à incrémenter à chaque mise à jour, comme VERSION dans sw.js
+const APP_VERSION = 43;            // à incrémenter à chaque mise à jour, comme VERSION dans sw.js
 const RATE = 1000 / 8.38;           // parité fixe : 1000 XPF = 8,38 €
 const KEY = 'comptes.v1';
 const COLORS = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#0d7680','#990f3d','#8a6d3b','#5b6770'];
@@ -538,9 +575,9 @@ const shiftM = (m, k) => { let [y, mo] = m.split('-').map(Number); mo += k; whil
 // (cycle « décembre » = du 25 nov au 24 déc avec une paie le 25)
 const cutCycle = () => !!(db && db.settings.cut === 'cycle');
 const payDay = () => (db && db.settings.treso && db.settings.treso.day) || 25;
-const pKey = d => cutCycle() && +d.slice(8) >= payDay() ? shiftM(d.slice(0, 7), 1) : d.slice(0, 7);
+const pKey = (d, cyc = cutCycle()) => cyc && +d.slice(8) >= payDay() ? shiftM(d.slice(0, 7), 1) : d.slice(0, 7);
 const ldm = k => new Date(+k.slice(0, 4), +k.slice(5), 0).getDate();
-function pBounds(k) { if (!cutCycle()) return { s: k + '-01', e: `${k}-${pad(ldm(k))}` };
+function pBounds(k, cyc = cutCycle()) { if (!cyc) return { s: k + '-01', e: `${k}-${pad(ldm(k))}` };
   const D = payDay(), pv = shiftM(k, -1), s0 = `${pv}-${pad(Math.min(D, ldm(pv)))}`, e1 = new Date(+k.slice(0, 4), +k.slice(5) - 1, Math.min(D, ldm(k)) - 1);
   return { s: s0, e: `${e1.getFullYear()}-${pad(e1.getMonth() + 1)}-${pad(e1.getDate())}` }; }
 const pDays = b => Math.round((new Date(b.e + 'T12:00') - new Date(b.s + 'T12:00')) / 864e5) + 1;
@@ -1361,6 +1398,391 @@ $('tSvg').addEventListener('pointerleave', () => $('tTip').style.display = 'none
 
 
 
+
+/* ---------- Bilan de période : calcul, page imprimable (PDF), export Excel ---------- */
+const RC = { rev: '#0d7680', dep: '#990f3d', epa: '#a86b00', ink: '#1a1817', mute: '#6b625e', grid: '#efe2dc', cmp: '#b9aea9' };
+const firstDate = () => live().reduce((m, x) => !m || x.d < m ? x.d : m, '');
+const perName = (k, cyc) => { const m = mName(k); return cyc ? `Cycle ${/^[aeiouyéèh]/i.test(m) ? "d'" : 'de '}${m}` : m.charAt(0).toUpperCase() + m.slice(1); };
+const perShort = (k, cyc) => mName(k, true).replace('.', '') + ' ' + k.slice(2, 4);
+function rpSum(k, cyc) {
+  const b = pBounds(k, cyc), first = firstDate(), td = today();
+  const o = { k, s: b.s, e: b.e, open: td >= b.s && td <= b.e, future: b.s > td, partial: !first || b.s < first, rr: 0, rp: 0, df: 0, dv: 0, epa: 0, cat: {}, grp: {}, rcat: {}, n: 0 };
+  live().forEach(x => { if (x.d < b.s || x.d > b.e) return; o.n++; const v = toXPF(x);
+    if (x.t === 'dep') { const c = catById(x.cat), g = c.g || 'AUTRES'; (x.fx || c.fx) === 'fixe' ? o.df += v : o.dv += v; o.cat[x.cat] = (o.cat[x.cat] || 0) + v; o.grp[g] = (o.grp[g] || 0) + v; }
+    else if (x.t === 'rev') { REC_IDS.includes(x.cat) ? o.rr += v : o.rp += v; o.rcat[x.cat] = (o.rcat[x.cat] || 0) + v; }
+    else if (x.t === 'epa') o.epa += (x.dir === 'depuis' ? -1 : 1) * v; });
+  o.rev = o.rr + o.rp; o.dep = o.df + o.dv; o.gap = o.rev - o.dep;
+  const end = o.open ? td : b.e, bef = shiftDay(b.s, -1);
+  o.b0 = balanceAt(bef); o.b1 = balanceAt(end); o.e0 = balanceEAt(bef); o.e1 = balanceEAt(end);
+  o.avail = !o.partial && !o.future;   // période présente en entier dans l'historique
+  return o;
+}
+function reportData(cyc, k) {
+  const cur = rpSum(k, cyc), prev = rpSum(shiftM(k, -1), cyc), n1 = rpSum(shiftM(k, -12), cyc);
+  const p3 = [1, 2, 3].map(i => rpSum(shiftM(k, -i), cyc)).filter(o => o.avail);
+  const fd = firstDate(), trend = [5, 4, 3, 2, 1, 0].map(i => rpSum(shiftM(k, -i), cyc)).filter(o => !o.future && fd && o.e >= fd);   // pas de période avant le début de l'historique
+  const avg = f => p3.length ? p3.reduce((t, o) => t + f(o), 0) / p3.length : null;
+  const ok = o => o.avail ? o : null, P = ok(prev), N = ok(n1);
+  const val = (o, f) => o ? f(o) : null;
+  // lignes de dépenses : groupe puis sous-catégories, dans l'ordre de la liste des catégories
+  const B = db.budgets, rows = [];
+  const ids = new Set([cur, prev, n1, ...p3].flatMap(o => Object.keys(o.cat)));
+  groupsOf('dep').concat([...new Set(db.cats.filter(c => ids.has(c.id)).map(c => c.g))].filter(g => !groupsOf('dep').includes(g))).forEach(g => {
+    const cats = db.cats.filter(c => c.t === 'dep' && c.g === g && (ids.has(c.id) || !c.del));
+    const gr = { g, lvl: 0, v: cur.grp[g] || 0, p: val(P, o => o.grp[g] || 0), a: avg(o => o.grp[g] || 0), n: val(N, o => o.grp[g] || 0), cap: B[g] && B[g].a > 0 ? B[g].a : null };
+    const ch = cats.map(c => ({ name: c.name, g0: g, lvl: 1, v: cur.cat[c.id] || 0, p: val(P, o => o.cat[c.id] || 0), a: avg(o => o.cat[c.id] || 0), n: val(N, o => o.cat[c.id] || 0) }))
+      .filter(r => r.v || r.p || r.a || r.n);
+    if (gr.v || gr.p || gr.a || gr.n || gr.cap) rows.push(gr, ...ch);
+  });
+  const rrows = db.cats.filter(c => c.t === 'rev' && (!c.del || [cur, prev, n1, ...p3].some(o => o.rcat[c.id])))
+    .map(c => ({ name: c.name, g: c.g, v: cur.rcat[c.id] || 0, p: val(P, o => o.rcat[c.id] || 0), a: avg(o => o.rcat[c.id] || 0), n: val(N, o => o.rcat[c.id] || 0) }))
+    .filter(r => r.v || r.p || r.a || r.n);
+  return { cyc, k, cur, prev: P, n1: N, p3, trend, avg, rows, rrows, name: perName(k, cyc), made: today() };
+}
+const pctD = (a, b) => b ? (a / b - 1) * 100 : null;
+const pctS = v => v === null || !isFinite(v) ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v)) + ' %';
+const nf = v => v === null || v === undefined ? '–' : (v < 0 ? '−' : '') + Math.round(Math.abs(v)).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ');
+const kf = v => Math.abs(v) >= 1e6 ? (v / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' M' : Math.round(v / 1000) + ' k';
+function svgTrend(R) {   // colonnes revenus / dépenses sur les 6 dernières périodes
+  const T = R.trend, W = 680, H = 210, L = 44, Bt = 34, top = 18, n = T.length, cw = (W - L - 8) / Math.max(n, 1), bw = Math.min(26, cw * .32);
+  const mx = Math.max(1, ...T.map(o => Math.max(o.rev, o.dep))), y = v => top + (H - top - Bt) * (1 - v / mx), step = niceStep(mx / 4);
+  let h = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenus et dépenses sur ${n} périodes">`;
+  for (let v = 0; v <= mx * 1.001; v += step) h += `<line x1="${L}" x2="${W - 4}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${RC.grid}"/><text x="${L - 6}" y="${(y(v) + 3).toFixed(1)}" font-size="9" fill="${RC.mute}" text-anchor="end">${kf(v)}</text>`;
+  T.forEach((o, i) => { const cx = L + cw * i + cw / 2, cur = o.k === R.k, op = cur ? 1 : .55;
+    const bar = (x, v, c) => `<rect x="${x.toFixed(1)}" y="${y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, y(0) - y(v)).toFixed(1)}" rx="2" fill="${c}" opacity="${op}"/>`;
+    h += bar(cx - bw - 1, o.rev, RC.rev) + bar(cx + 1, o.dep, RC.dep);
+    if (cur) h += `<text x="${(cx - bw / 2 - 1).toFixed(1)}" y="${(y(o.rev) - 4).toFixed(1)}" font-size="9" text-anchor="middle" fill="${RC.rev}" font-weight="700">${kf(o.rev)}</text><text x="${(cx + bw / 2 + 1).toFixed(1)}" y="${(y(o.dep) - 4).toFixed(1)}" font-size="9" text-anchor="middle" fill="${RC.dep}" font-weight="700">${kf(o.dep)}</text>`;
+    h += `<text x="${cx.toFixed(1)}" y="${H - Bt + 14}" font-size="9.5" text-anchor="middle" fill="${cur ? RC.ink : RC.mute}" font-weight="${cur ? 700 : 400}">${esc(perShort(o.k, R.cyc))}${o.partial ? '*' : ''}${o.open ? ' (en cours)' : ''}</text>
+      <text x="${cx.toFixed(1)}" y="${H - Bt + 27}" font-size="9" text-anchor="middle" fill="${o.gap >= 0 ? RC.rev : RC.dep}">${o.gap >= 0 ? '+' : '−'}${kf(Math.abs(o.gap))}</text>`; });
+  return h + `<line x1="${L}" x2="${W - 4}" y1="${y(0)}" y2="${y(0)}" stroke="${RC.ink}"/></svg>`;
+}
+function niceStep(v) { const p = Math.pow(10, Math.floor(Math.log10(Math.max(v, 1)))), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+function svgGroups(R) {   // dépenses par groupe : période, période précédente, moyenne 3 périodes, plafond
+  const G = R.rows.filter(r => r.lvl === 0 && (r.v || r.p || r.a)), W = 680, rh = 26, L = 150, Rm = 70, H = G.length * rh + 6;
+  const mx = Math.max(1, ...G.map(r => Math.max(r.v, r.p || 0, r.a || 0, r.cap || 0))), x = v => L + (W - L - Rm) * v / mx;
+  let h = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dépenses par groupe">`;
+  G.forEach((r, i) => { const y0 = 4 + i * rh, over = r.cap && r.v > r.cap;
+    h += `<text x="0" y="${y0 + 11}" font-size="10" fill="${RC.ink}">${esc(r.g.charAt(0) + r.g.slice(1).toLowerCase())}</text>`;
+    h += `<rect x="${L}" y="${y0 + 2}" width="${Math.max(1, x(r.v) - L).toFixed(1)}" height="10" rx="2" fill="${RC.dep}"/>`;
+    if (r.p !== null) h += `<rect x="${L}" y="${y0 + 15}" width="${Math.max(1, x(r.p) - L).toFixed(1)}" height="4" rx="1" fill="${RC.cmp}"/>`;
+    if (r.a !== null) h += `<line x1="${x(r.a).toFixed(1)}" x2="${x(r.a).toFixed(1)}" y1="${y0}" y2="${y0 + 21}" stroke="${RC.ink}" stroke-width="2"/>`;
+    if (r.cap) h += `<line x1="${x(r.cap).toFixed(1)}" x2="${x(r.cap).toFixed(1)}" y1="${y0 - 1}" y2="${y0 + 22}" stroke="${RC.epa}" stroke-width="2" stroke-dasharray="3 2"/>`;
+    h += `<text x="${W - 2}" y="${y0 + 11}" font-size="10" text-anchor="end" fill="${over ? RC.dep : RC.ink}" font-weight="700">${nf(r.v)}</text>`; });
+  return h + '</svg>';
+}
+
+function svgDaily(R) {   // solde jour par jour (comme l'onglet Solde) sur la fenêtre des périodes affichées, période du bilan surlignée
+  const T = R.trend, C = R.cur, W = 680, H = 200, L = 46, Rr = 8, top = 10, bot = 22; if (!T.length) return '';
+  const w0 = T[0].s < firstDate() ? firstDate() : T[0].s, w1 = C.open ? today() : C.e;
+  const pts = [{ d: w0, b: balanceAt(shiftDay(w0, -1)), e: balanceEAt(shiftDay(w0, -1)) }].concat(balances().days.filter(p => p.d >= w0 && p.d <= w1).map(p => ({ d: p.d, b: p.b, e: p.e })));
+  const t = d => +new Date(d + 'T12:00'), t0 = t(w0), t1 = Math.max(t(w1), t0 + 864e5), iw = W - L - Rr, ih = H - top - bot;
+  const vals = pts.flatMap(p => [p.b, p.e]), lo = Math.min(0, ...vals), hi = Math.max(1, ...vals) * 1.05;
+  const x = d => L + (t(d) - t0) / (t1 - t0) * iw, y = v => top + ih - (v - lo) / (hi - lo) * ih, step = niceStep((hi - lo) / 4);
+  let h = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Solde jour par jour"><rect x="${Math.max(L, x(C.s)).toFixed(1)}" y="${top}" width="${(Math.min(x(w1), W - Rr) - Math.max(L, x(C.s))).toFixed(1)}" height="${ih}" fill="#f6efe9"/>`;
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) h += `<line x1="${L}" x2="${W - Rr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${v === 0 ? RC.mute : RC.grid}"/><text x="${L - 6}" y="${(y(v) + 3).toFixed(1)}" font-size="9" fill="${RC.mute}" text-anchor="end">${kf(v)}</text>`;
+  const path = f => { let d = `M${x(pts[0].d).toFixed(1)},${y(f(pts[0])).toFixed(1)}`; for (let i = 1; i < pts.length; i++) d += ` H${x(pts[i].d).toFixed(1)} V${y(f(pts[i])).toFixed(1)}`; return d + ` H${x(w1).toFixed(1)}`; };
+  const db0 = path(p => p.b);
+  h += `<path d="${db0} V${y(Math.max(lo, 0)).toFixed(1)} H${x(pts[0].d).toFixed(1)} Z" fill="${RC.rev}" opacity=".12"/><path d="${db0}" fill="none" stroke="${RC.rev}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  if (pts.some(p => p.e)) h += `<path d="${path(p => p.e)}" fill="none" stroke="${RC.epa}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  T.forEach(o => { const xs = Math.max(L, x(o.s < w0 ? w0 : o.s)); h += `<line x1="${xs.toFixed(1)}" x2="${xs.toFixed(1)}" y1="${top + ih}" y2="${top + ih + 4}" stroke="${RC.mute}"/><text x="${(xs + 3).toFixed(1)}" y="${H - 6}" font-size="9" fill="${o.k === R.k ? RC.ink : RC.mute}" font-weight="${o.k === R.k ? 700 : 400}">${esc(perShort(o.k, R.cyc))}</text>`; });
+  const last = pts[pts.length - 1];
+  h += `<text x="${(W - Rr).toFixed(1)}" y="${(y(last.b) - 5).toFixed(1)}" font-size="9.5" text-anchor="end" fill="${RC.rev}" font-weight="700">${kf(last.b)}</text>`;
+  if (last.e) h += `<text x="${(W - Rr).toFixed(1)}" y="${(y(last.e) - 5).toFixed(1)}" font-size="9.5" text-anchor="end" fill="${RC.epa}" font-weight="700">${kf(last.e)}</text>`;
+  return h + '</svg>';
+}
+function topsFlops(R) {   // sous-catégories de dépenses : écart à la période précédente, trié en francs
+  const out = R.rows.filter(r => r.lvl === 1).map(r => { const ref = r.p; return ref === null ? null : { name: r.name, g: r.g0, v: r.v, ref, d: r.v - ref }; }).filter(o => o && Math.abs(o.d) >= 1);
+  return { tops: out.filter(o => o.d < 0).sort((a, b) => a.d - b.d).slice(0, 5), flops: out.filter(o => o.d > 0).sort((a, b) => b.d - a.d).slice(0, 5) };
+}
+function tfHTML(R) {
+  const { tops, flops } = topsFlops(R), mx = Math.max(1, ...tops.concat(flops).map(o => Math.abs(o.d)));
+  const tb = (L, col) => L.length ? `<table><thead><tr><th>Sous-catégorie</th><th>${esc(perShort(R.k, R.cyc))}</th><th>${R.prev ? esc(perShort(R.prev.k, R.cyc)) : 'Préc.'}</th><th>Écart</th><th></th></tr></thead><tbody>${L.map(o => `<tr><td class="nm" title="${esc(o.name)}">${esc(o.name)}</td><td>${nf(o.v)}</td><td>${nf(o.ref)}</td><td style="color:${col};font-weight:700">${o.d > 0 ? '+' : '−'}${nf(Math.abs(o.d))}</td><td style="width:62px;text-align:left"><span class="bar" style="width:${Math.max(2, Math.abs(o.d) / mx * 60).toFixed(0)}px;background:${col}"></span></td></tr>`).join('')}</tbody></table>` : '<p class="rp-note">Aucune.</p>';
+  return `<div class="tf"><div><h3 class="t">▼ Tops : dépenses en baisse</h3>${tb(tops, RC.rev)}</div><div><h3 class="f">▲ Flops : dépenses en hausse</h3>${tb(flops, RC.dep)}</div></div>`;
+}
+function reportHTML(R) {
+  const C = R.cur, P = R.prev, N = R.n1, b = pBounds(R.k, R.cyc), u = ' ₣';
+  const dl = d => new Date(d + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const dlt = (v, ref, good) => { if (ref === null || ref === undefined) return '<span>–</span>'; const d = pctD(v, ref); if (d === null) return '–'; const cls = Math.abs(d) < 0.5 ? '' : (d > 0) === good ? 'up-good' : 'up-bad'; return `<span class="${cls}">${pctS(d)}</span>`; };
+  const pS = P ? perShort(P.k, R.cyc) : '', nS = perShort(shiftM(R.k, -12), R.cyc);
+  const dAbs = (v, ref) => { const d = v - ref, cls = Math.abs(d) < 1 ? '' : d > 0 ? 'up-good' : 'up-bad'; return `<span class="${cls}">${d > 0 ? '+' : d < 0 ? '−' : ''}${nf(Math.abs(d))}${u}</span>`; };
+  const kpi = (lbl, v, f, good, abs, cls) => `<div class="rp-k ${cls}"><span>${lbl}</span><b>${nf(v)}${u}</b><i>${P ? (abs ? dAbs(v, f(P)) : dlt(v, f(P), good)) : '–'} vs ${esc(pS || 'préc.')}</i><i>${N ? (abs ? dAbs(v, f(N)) : dlt(v, f(N), good)) : 'N-1 : pas de données'}${N ? ' vs ' + esc(nS) : ''}</i></div>`;
+  const cell = v => v === null ? '<td class="na">–</td>' : `<td>${nf(v)}</td>`;
+  const dCell = (v, a, th = 5) => { if (a === null || !a) return '<td class="na">–</td>'; const d = pctD(v, a); return `<td class="${Math.abs(d) < th ? '' : d > 0 ? 'up-bad' : 'up-good'}">${pctS(d)}</td>`; };   // th : seuil de couleur en %
+  const tot = C.dep || 1;
+  const depRows = R.rows.map(r => r.lvl === 0
+    ? `<tr class="g"><td>${esc(r.g.charAt(0) + r.g.slice(1).toLowerCase())}</td><td>${nf(r.v)}</td><td>${Math.round(r.v / tot * 100)} %</td>${cell(r.p)}${dCell(r.v, r.p)}${cell(r.a)}${dCell(r.v, r.a)}${cell(r.n)}<td>${r.cap ? nf(r.cap) : '–'}</td><td class="${!r.cap ? '' : r.v > r.cap ? 'up-bad' : 'up-good'}">${r.cap ? (r.v > r.cap ? '+' : '−') + nf(Math.abs(r.v - r.cap)) : '–'}</td></tr>`
+    : `<tr class="c"><td>${esc(r.name)}</td><td>${nf(r.v)}</td><td>${Math.round(r.v / tot * 100)} %</td>${cell(r.p)}${dCell(r.v, r.p)}${cell(r.a)}${dCell(r.v, r.a)}${cell(r.n)}<td></td><td></td></tr>`).join('');
+  const revRows = R.rrows.map(r => `<tr><td>${esc(r.name)}</td><td>${nf(r.v)}</td>${cell(r.p)}${cell(r.a)}${cell(r.n)}</tr>`).join('');
+  const vP = (v, p, good) => { if (!P || !p) return '<td class="na">–</td>'; const d = pctD(v, p); return `<td class="${Math.abs(d) < 0.5 ? '' : (d > 0) === good ? 'up-good' : 'up-bad'}">${pctS(d)}</td>`; };
+  const sl = (l, f, good, cls) => `<tr${cls ? ` class="${cls}"` : ''}><td>${l}</td><td${cls === 't' ? ` class="${f(C) >= 0 ? 'up-good' : 'up-bad'}"` : ''}>${nf(f(C))}</td><td>${P ? nf(f(P)) : '–'}</td>${cls === 't' && P ? `<td class="${f(C) >= f(P) ? 'up-good' : 'up-bad'}">${f(C) - f(P) > 0 ? '+' : ''}${nf(f(C) - f(P))}</td>` : vP(f(C), P ? f(P) : 0, good)}<td>${N ? nf(f(N)) : '–'}</td></tr>`;
+  const syn = sl('Revenus récurrents', o => o.rr, true) + sl('Rentrées ponctuelles', o => o.rp, true) + sl('Total revenus', o => o.rev, true, 'st')
+    + sl('Dépenses fixes', o => o.df, false) + sl('Dépenses variables', o => o.dv, false) + sl('Total dépenses', o => o.dep, false, 'st')
+    + sl('Écart (revenus − dépenses)', o => o.gap, true, 't') + sl('Mis en épargne (net)', o => o.epa, true, 'ep');
+  const per = R.cyc ? 'cycle' : 'mois', hasN = !!N;
+  const head = (pg) => `<div class="rp-head"><div><h1>Bilan · ${esc(R.name)}${C.open ? '<span class="rp-tag">période en cours</span>' : ''}${C.partial ? '<span class="rp-tag">données partielles</span>' : ''}</h1>
+    <p>${R.cyc ? 'Cycle de paie' : 'Mois calendaire'} · du ${dl(b.s)} au ${dl(b.e)}${C.open ? ` · données au ${dl(R.made)}` : ''}</p></div><div class="r">Mes comptes<br>édité le ${dl(R.made)}<br>page ${pg}/3</div></div>`;
+  return `<div class="rp-page">${head(1)}
+  <div class="rp-kpis">${kpi('Revenus', C.rev, o => o.rev, true, false, 'rev')}${kpi('Dépenses', C.dep, o => o.dep, false, false, 'dep')}${kpi('Écart', C.gap, o => o.gap, true, true, C.gap >= 0 ? 'pos' : 'neg')}${kpi('Compte courant', C.b1, o => o.b1, true, true, 'bal')}${kpi('Épargne', C.e1, o => o.e1, true, true, 'sav')}</div>
+  <h2>Revenus et dépenses, ${R.trend.length} derniers ${R.cyc ? 'cycles' : 'mois'}</h2>
+  <div class="rp-leg"><span><i style="background:${RC.rev}"></i>Revenus</span><span><i style="background:${RC.dep}"></i>Dépenses</span><span>Sous chaque période : l'écart</span>${R.trend.some(o => o.partial) ? '<span>* données partielles</span>' : ''}</div>
+  ${svgTrend(R)}
+  <h2>Solde jour par jour</h2>
+  <div class="rp-leg"><span><i style="background:${RC.rev}"></i>Compte courant</span><span><i style="background:${RC.epa}"></i>Épargne</span><span><i style="background:#f6efe9;border:1px solid #e6d9d3"></i>${esc(R.name)}</span></div>
+  ${svgDaily(R)}
+  <table class="ptab" style="margin-top:6px"><thead><tr><th style="text-align:left"></th>${R.trend.map(o => `<th>${esc(perShort(o.k, R.cyc))}${o.partial ? '*' : ''}</th>`).join('')}</tr></thead><tbody>
+   <tr><td style="text-align:left">Compte courant fin</td>${R.trend.map(o => `<td>${nf(o.b1)}</td>`).join('')}</tr>
+   <tr><td style="text-align:left">Épargne fin</td>${R.trend.map(o => `<td style="color:${RC.epa}">${nf(o.e1)}</td>`).join('')}</tr>
+   <tr><td style="text-align:left">Mis en épargne (net)</td>${R.trend.map(o => `<td>${o.epa ? (o.epa > 0 ? '+' : '−') + nf(Math.abs(o.epa)) : '0'}</td>`).join('')}</tr></tbody></table>
+  ${hasN ? '' : `<p class="rp-note">Comparaison avec l'année N-1 : pas encore de données (historique depuis le ${dl(firstDate())}).</p>`}
+  </div>
+  <div class="rp-page">${head(2)}
+  <h2>Tops et flops du ${per}</h2>
+  <p class="rp-note" style="margin:0 0 6px">Sous-catégories de dépenses comparées ${R.cyc ? 'au cycle précédent' : 'au mois précédent'}${R.prev ? ` (${esc(perName(R.prev.k, R.cyc))})` : ''}, triées par écart en francs.${R.prev ? '' : ' Période précédente absente de l\'historique : pas de comparaison possible.'}${C.open ? ' Période en cours : comparaison sur des données incomplètes.' : ''}</p>
+  ${tfHTML(R)}
+  <h2>Dépenses par groupe</h2>
+  <div class="rp-leg"><span><i style="background:${RC.dep}"></i>${esc(R.name)}</span><span><i style="background:${RC.cmp};height:4px"></i>${per} précédent</span><span><i style="background:${RC.ink};width:2px"></i>moyenne des 3 ${R.cyc ? 'cycles' : 'mois'} précédents</span><span><i style="background:${RC.epa};width:2px"></i>plafond</span></div>
+  ${svgGroups(R)}
+  <h2>Synthèse</h2><table class="syn"><thead><tr><th></th><th>${esc(perShort(R.k, R.cyc))}</th><th>${P ? esc(perShort(P.k, R.cyc)) : 'Préc.'}</th><th>vs préc.</th><th>N-1</th></tr></thead><tbody>${syn}</tbody></table>
+  <h2>Soldes</h2><table class="syn"><thead><tr><th></th><th>Début</th><th>${C.open ? "Aujourd'hui" : 'Fin'}</th><th>Variation</th></tr></thead><tbody>
+   <tr><td>Compte courant</td><td>${nf(C.b0)}</td><td>${nf(C.b1)}</td><td class="${C.b1 >= C.b0 ? 'up-good' : 'up-bad'}">${C.b1 - C.b0 > 0 ? '+' : ''}${nf(C.b1 - C.b0)}</td></tr><tr><td>Épargne</td><td>${nf(C.e0)}</td><td>${nf(C.e1)}</td><td class="${C.e1 >= C.e0 ? 'up-good' : 'up-bad'}">${C.e1 - C.e0 > 0 ? '+' : ''}${nf(C.e1 - C.e0)}</td></tr>
+   <tr class="st"><td>Total</td><td>${nf(C.b0 + C.e0)}</td><td>${nf(C.b1 + C.e1)}</td><td class="${C.b1 + C.e1 >= C.b0 + C.e0 ? 'up-good' : 'up-bad'}">${C.b1 + C.e1 - C.b0 - C.e0 > 0 ? '+' : ''}${nf(C.b1 + C.e1 - C.b0 - C.e0)}</td></tr></tbody></table>
+  </div>
+  <div class="rp-page">${head(3)}
+  <h2>Dépenses par catégorie</h2>
+  <table><thead><tr><th>Catégorie</th><th>${esc(perShort(R.k, R.cyc))}</th><th>Part</th><th>Préc.</th><th>vs préc.</th><th>Moy. 3</th><th>vs moy.</th><th>N-1</th><th>Plafond</th><th>vs plafond</th></tr></thead>
+  <tbody>${depRows}<tr class="t"><td>Total dépenses</td><td>${nf(C.dep)}</td><td>100 %</td><td>${P ? nf(P.dep) : '–'}</td>${dCell(C.dep, P ? P.dep : null, 0.5)}<td>${R.p3.length ? nf(R.avg(o => o.dep)) : '–'}</td>${dCell(C.dep, R.p3.length ? R.avg(o => o.dep) : null, 0.5)}<td>${N ? nf(N.dep) : '–'}</td><td></td><td></td></tr></tbody></table>
+  <div><h2>Revenus par catégorie</h2><table><thead><tr><th>Catégorie</th><th>${esc(perShort(R.k, R.cyc))}</th><th>Préc.</th><th>Moy. 3</th><th>N-1</th></tr></thead><tbody>${revRows}<tr class="t"><td>Total revenus</td><td>${nf(C.rev)}</td><td>${P ? nf(P.rev) : '–'}</td><td>${R.p3.length ? nf(R.avg(o => o.rev)) : '–'}</td><td>${N ? nf(N.rev) : '–'}</td></tr></tbody></table></div>
+  <p class="rp-note">Montants en ₣ (euros convertis à la parité fixe). Opérations classées à la date d'achat, soldes à la date bancaire. « Moy. 3 » : moyenne des 3 ${R.cyc ? 'cycles' : 'mois'} précédents complets${R.p3.length < 3 ? ` (seulement ${R.p3.length} disponible${R.p3.length > 1 ? 's' : ''})` : ''}. Plafonds appliqués tels quels à la période.</p>
+  </div>`;
+}
+
+/* ---------- Export Excel (.xlsx) : fichier écrit ici, sans bibliothèque ni connexion ---------- */
+const XL = (() => {
+  const enc = new TextEncoder(), CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function zip(files) {   // archive sans compression (méthode « stored »), suffisante pour un .xlsx
+    const parts = [], cen = []; let off = 0;
+    const u16 = v => [v & 255, (v >>> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+    files.forEach(([name, text]) => { const nb = enc.encode(name), db = enc.encode(text), c = crc32(db);
+      const h = new Uint8Array([0x50, 0x4b, 3, 4, ...u16(20), ...u16(0x800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(c), ...u32(db.length), ...u32(db.length), ...u16(nb.length), ...u16(0)]);
+      parts.push(h, nb, db);
+      cen.push(new Uint8Array([0x50, 0x4b, 1, 2, ...u16(20), ...u16(20), ...u16(0x800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(c), ...u32(db.length), ...u32(db.length), ...u16(nb.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), nb);
+      off += h.length + nb.length + db.length; });
+    const cs = cen.reduce((t, b) => t + b.length, 0);
+    return new Blob([...parts, ...cen, new Uint8Array([0x50, 0x4b, 5, 6, 0, 0, 0, 0, ...u16(files.length), ...u16(files.length), ...u32(cs), ...u32(off), 0, 0])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  const x = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+  const col = n => { let s = ''; n++; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const ref = (c, r) => col(c) + (r + 1), aref = (c, r) => '$' + col(c) + '$' + (r + 1);
+  const serial = d => (Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) - Date.UTC(1899, 11, 30)) / 864e5;
+  // styles : index des formats de cellule
+  const ST = { def: 0, title: 1, mute: 2, head: 3, num: 4, numB: 5, grpL: 6, grpN: 7, pBad: 8, pGood: 9, capD: 10, aGood: 11, date: 12, bold: 13, totN: 14, totL: 15, gpBad: 16, gcap: 17, pct: 18, gpct: 19, totPBad: 20, totPGood: 21, totAGood: 22, sub: 23, txt: 24, headR: 25 };
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="6"><numFmt numFmtId="164" formatCode="#,##0"/><numFmt numFmtId="165" formatCode="+0%;-0%;0%"/><numFmt numFmtId="166" formatCode="+0%;-0%;0%"/><numFmt numFmtId="167" formatCode="+#,##0;-#,##0;0"/><numFmt numFmtId="168" formatCode="+#,##0;-#,##0;0"/><numFmt numFmtId="169" formatCode="dd/mm/yyyy"/></numFmts>
+<fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><name val="Calibri"/></font><font><i/><sz val="9"/><color rgb="FF6B625E"/><name val="Calibri"/></font><font><b/><sz val="12"/><name val="Calibri"/></font></fonts>
+<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2EEEC"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFAF5F2"/></patternFill></fill></fills>
+<borders count="3"><border/><border><bottom style="thin"><color rgb="FF1A1817"/></bottom></border><border><top style="thin"><color rgb="FF1A1817"/></top></border></borders>
+<cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="26">
+<xf/><xf fontId="2" applyFont="1"/><xf fontId="3" applyFont="1"/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" applyNumberFormat="1" applyFont="1"/><xf fontId="1" fillId="3" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="1" fillId="3" applyNumberFormat="1" applyFont="1" applyFill="1"/>
+<xf numFmtId="166" applyNumberFormat="1"/><xf numFmtId="165" applyNumberFormat="1"/><xf numFmtId="167" applyNumberFormat="1"/><xf numFmtId="168" applyNumberFormat="1"/><xf numFmtId="169" applyNumberFormat="1"/><xf fontId="1" applyFont="1"/>
+<xf numFmtId="164" fontId="1" borderId="2" applyNumberFormat="1" applyFont="1" applyBorder="1"/><xf fontId="1" borderId="2" applyFont="1" applyBorder="1"/>
+<xf numFmtId="166" fontId="1" fillId="3" applyNumberFormat="1" applyFont="1" applyFill="1"/><xf numFmtId="167" fontId="1" fillId="3" applyNumberFormat="1" applyFont="1" applyFill="1"/><xf numFmtId="9" applyNumberFormat="1"/><xf numFmtId="9" fontId="1" fillId="3" applyNumberFormat="1" applyFont="1" applyFill="1"/>
+<xf numFmtId="166" fontId="1" borderId="2" applyNumberFormat="1" applyFont="1" applyBorder="1"/><xf numFmtId="165" fontId="1" borderId="2" applyNumberFormat="1" applyFont="1" applyBorder="1"/><xf numFmtId="168" fontId="1" borderId="2" applyNumberFormat="1" applyFont="1" applyBorder="1"/>
+<xf fontId="4" applyFont="1"/><xf numFmtId="49" applyNumberFormat="1"/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles><dxfs count="2"><dxf><font><color rgb="FF990F3D"/></font></dxf><dxf><font><color rgb="FF0D7680"/></font></dxf></dxfs></styleSheet>`;
+  // feuille : rows = tableau de lignes, cellule = null | { v, f, s }
+  const BAD = new Set([8, 10, 16, 17, 20]), GOOD = new Set([9, 11, 21, 22]);   // formats de variation : rouge/vert par mise en forme conditionnelle
+  function sheetXML(sh) {
+    const cfB = [], cfG = [];
+    sh.rows.forEach((r, ri) => r && r.forEach((c, ci) => { if (!c || !c.s) return; if (BAD.has(c.s)) cfB.push(ref(ci, ri)); else if (GOOD.has(c.s)) cfG.push(ref(ci, ri)); }));
+    const cf = (L, pos, neg, pr) => L.length ? `<conditionalFormatting sqref="${L.join(' ')}"><cfRule type="cellIs" dxfId="${pos}" priority="${pr}" operator="greaterThan"><formula>0</formula></cfRule><cfRule type="cellIs" dxfId="${neg}" priority="${pr + 1}" operator="lessThan"><formula>0</formula></cfRule></conditionalFormatting>` : '';
+    const cfx = cf(cfB, 0, 1, 1) + cf(cfG, 1, 0, 3);
+    const rows = sh.rows.map((r, ri) => !r || !r.length ? '' : `<row r="${ri + 1}">${r.map((c, ci) => { if (c === null || c === undefined) return '';
+      const a = ref(ci, ri), st = c.s ? ` s="${c.s}"` : '';
+      if (c.f) return `<c r="${a}"${st}${typeof c.v === 'string' ? ' t="str"' : ''}><f>${x(c.f)}</f>${c.v !== undefined && c.v !== null && c.v !== '' ? `<v>${x(c.v)}</v>` : ''}</c>`;
+      if (typeof c.v === 'number' && isFinite(c.v)) return `<c r="${a}"${st}><v>${c.v}</v></c>`;
+      if (c.v === null || c.v === undefined || c.v === '') return c.s ? `<c r="${a}"${st}/>` : '';
+      return `<c r="${a}"${st} t="inlineStr"><is><t xml:space="preserve">${x(c.v)}</t></is></c>`; }).join('')}</row>`).join('');
+    const cols = sh.cols ? `<cols>${sh.cols.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>` : '';
+    const pane = sh.freeze ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${sh.freeze}" topLeftCell="A${sh.freeze + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` : '<sheetViews><sheetView workbookViewId="0"/></sheetViews>';
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${pane}<sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${rows}</sheetData>${sh.filter ? `<autoFilter ref="${sh.filter}"/>` : ''}${sh.merge && sh.merge.length ? `<mergeCells count="${sh.merge.length}">${sh.merge.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : ''}${cfx}<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/>${sh.charts && sh.charts.length ? '<drawing r:id="rId1"/>' : ''}</worksheet>`;
+  }
+  // graphique natif : type col | bar | line ; séries avec plages et valeurs en cache
+  function chartXML(ch) {
+    const A = 'xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+    const strC = v => `<c:strCache><c:ptCount val="${v.length}"/>${v.map((t, i) => `<c:pt idx="${i}"><c:v>${x(t)}</c:v></c:pt>`).join('')}</c:strCache>`;
+    const numC = v => `<c:numCache><c:formatCode>#,##0</c:formatCode><c:ptCount val="${v.length}"/>${v.map((t, i) => `<c:pt idx="${i}"><c:v>${Math.round(t || 0)}</c:v></c:pt>`).join('')}</c:numCache>`;
+    const fill = c => ch.type === 'line' ? `<c:spPr><a:ln w="25400" cap="rnd"><a:solidFill><a:srgbClr val="${c}"/></a:solidFill><a:round/></a:ln></c:spPr><c:marker><c:symbol val="none"/></c:marker>` : `<c:spPr><a:solidFill><a:srgbClr val="${c}"/></a:solidFill></c:spPr><c:invertIfNegative val="0"/>`;
+    const ser = ch.series.map((s, i) => `<c:ser><c:idx val="${i}"/><c:order val="${i}"/><c:tx><c:strRef><c:f>${x(s.nameRef)}</c:f>${strC([s.name])}</c:strRef></c:tx>${fill(s.color)}${ch.catDates ? `<c:cat><c:numRef><c:f>${x(ch.catRef)}</c:f><c:numCache><c:formatCode>dd/mm/yy</c:formatCode><c:ptCount val="${ch.cats.length}"/>${ch.cats.map((t, i) => `<c:pt idx="${i}"><c:v>${t}</c:v></c:pt>`).join('')}</c:numCache></c:numRef></c:cat>` : `<c:cat><c:strRef><c:f>${x(ch.catRef)}</c:f>${strC(ch.cats)}</c:strRef></c:cat>`}<c:val><c:numRef><c:f>${x(s.ref)}</c:f>${numC(s.vals)}</c:numRef></c:val>${ch.type === 'line' ? '<c:smooth val="0"/>' : ''}</c:ser>`).join('');
+    const txt = (sz, b) => `<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="${sz}"${b ? ' b="1"' : ''}/></a:pPr><a:endParaRPr lang="fr-FR"/></a:p></c:txPr>`;
+    const plot = ch.type === 'line' ? `<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>${ser}<c:marker val="1"/><c:axId val="1"/><c:axId val="2"/></c:lineChart>`
+      : `<c:barChart><c:barDir val="${ch.type === 'bar' ? 'bar' : 'col'}"/><c:grouping val="clustered"/><c:varyColors val="0"/>${ser}<c:gapWidth val="${ch.type === 'bar' ? 60 : 80}"/><c:axId val="1"/><c:axId val="2"/></c:barChart>`;
+    const catPos = ch.type === 'bar' ? 'l' : 'b', valPos = ch.type === 'bar' ? 'b' : 'l';
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace ${A}><c:roundedCorners val="0"/><c:chart><c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1200" b="1"/></a:pPr><a:r><a:rPr lang="fr-FR" sz="1200" b="1"/><a:t>${x(ch.title)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>${plot}
+<c:catAx><c:axId val="1"/><c:scaling><c:orientation val="${ch.type === 'bar' ? 'maxMin' : 'minMax'}"/></c:scaling><c:delete val="0"/><c:axPos val="${catPos}"/><c:numFmt formatCode="${ch.catDates ? 'dd/mm' : 'General'}" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="low"/>${txt(900)}<c:crossAx val="2"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/>${ch.tickSkip ? `<c:tickLblSkip val="${ch.tickSkip}"/>` : ''}<c:noMultiLvlLbl val="0"/></c:catAx>
+<c:valAx><c:axId val="2"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="${valPos}"/><c:majorGridlines><c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="E6D9D3"/></a:solidFill></a:ln></c:spPr></c:majorGridlines><c:numFmt formatCode="#,##0" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>${txt(900)}<c:crossAx val="1"/><c:crosses val="${ch.type === 'bar' ? 'max' : 'autoZero'}"/><c:crossBetween val="between"/></c:valAx></c:plotArea>
+<c:legend><c:legendPos val="b"/><c:overlay val="0"/>${txt(900)}</c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>`;
+  }
+  function drawingXML(charts, first) {
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${charts.map((c, i) =>
+      `<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>${c.at[0]}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${c.at[1]}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>${c.at[0] + c.size[0]}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${c.at[1] + c.size[1]}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${first + i + 1}" name="Graphique ${first + i + 1}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart r:id="rId${i + 1}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>`).join('')}</xdr:wsDr>`;
+  }
+  function build(sheets) {
+    const F = [], ct = [], R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    let chartN = 0, drawN = 0;
+    sheets.forEach((sh, i) => {
+      F.push([`xl/worksheets/sheet${i + 1}.xml`, sheetXML(sh)]); ct.push(`<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+      if (sh.charts && sh.charts.length) {
+        drawN++; const first = chartN;
+        F.push([`xl/worksheets/_rels/sheet${i + 1}.xml.rels`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/drawing" Target="../drawings/drawing${drawN}.xml"/></Relationships>`]);
+        F.push([`xl/drawings/drawing${drawN}.xml`, drawingXML(sh.charts, first)]); ct.push(`<Override PartName="/xl/drawings/drawing${drawN}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`);
+        F.push([`xl/drawings/_rels/drawing${drawN}.xml.rels`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sh.charts.map((c, j) => `<Relationship Id="rId${j + 1}" Type="${R}/chart" Target="../charts/chart${first + j + 1}.xml"/>`).join('')}</Relationships>`]);
+        sh.charts.forEach(c => { chartN++; F.push([`xl/charts/chart${chartN}.xml`, chartXML(c)]); ct.push(`<Override PartName="/xl/charts/chart${chartN}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`); });
+      }
+    });
+    return zip([
+      ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${ct.join('')}</Types>`],
+      ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+      ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${R}"><bookViews><workbookView/></bookViews><sheets>${sheets.map((sh, i) => `<sheet name="${x(sh.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
+      ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((sh, i) => `<Relationship Id="rId${i + 1}" Type="${R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+      ['xl/styles.xml', styles], ...F]);
+  }
+  return { build, ST, ref, aref, col, serial };
+})();
+
+
+function reportXLSX(R) {
+  const { ST, ref, aref, serial } = XL, C = R.cur, P = R.prev, N = R.n1, b = pBounds(R.k, R.cyc), per = R.cyc ? 'cycle' : 'mois';
+  const v = (val, s) => ({ v: val, s }), f = (fm, val, s) => ({ f: fm, v: val, s });
+  const hd = (L, nLeft = 1) => L.map((t, i) => v(t, i < nLeft ? ST.head : ST.headR));   // en-têtes : chiffres alignés à droite
+  const cS = perShort(R.k, R.cyc), pS = P ? perShort(P.k, R.cyc) : 'Préc.', nS = perShort(shiftM(R.k, -12), R.cyc);
+  const dl = d => new Date(d + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const q = n => `'${n}'`, rnd = x => x === null || x === undefined ? null : Math.round(x);
+  const ratio = (a, b0) => b0 ? a / b0 - 1 : '';
+  const COL = { rev: '0D7680', dep: '990F3D', epa: 'A86B00', prev: 'B9AEA9', avg: '6B625E', ink: '1A1817' };
+  // ---- Évolution (6 périodes)
+  const T = R.trend, EV = 'Évolution', ev = { name: EV, cols: [16, 13, 13, 13, 17, 13, 17], rows: [], charts: [] };
+  ev.rows[0] = [v(`Évolution sur ${T.length} ${R.cyc ? 'cycles' : 'mois'}`, ST.title)];
+  ev.rows[1] = [v(T.some(o => o.partial) ? '* données partielles (début de l\'historique)' : '', ST.mute)];
+  ev.rows[2] = hd(['Période', 'Revenus', 'Dépenses', 'Écart', 'Compte courant fin', 'Épargne fin', 'Mis en épargne (net)']);
+  T.forEach((o, i) => { const r = 3 + i, bold = o.k === R.k;
+    ev.rows[r] = [v(perShort(o.k, R.cyc) + (o.partial ? '*' : ''), bold ? ST.bold : 0), v(rnd(o.rev), bold ? ST.numB : ST.num), v(rnd(o.dep), bold ? ST.numB : ST.num), f(`${ref(1, r)}-${ref(2, r)}`, rnd(o.gap), ST.aGood), v(rnd(o.b1), ST.num), v(rnd(o.e1), ST.num), v(rnd(o.epa), ST.num)]; });
+  const e0 = 3, e1 = 3 + T.length - 1, evRef = c => `${q(EV)}!${aref(c, e0)}:${aref(c, e1)}`, evName = c => `${q(EV)}!${aref(c, 2)}`, cats = T.map(o => perShort(o.k, R.cyc));
+  const chRD = (at) => ({ type: 'col', title: 'Revenus et dépenses', at, size: [8, 16], catRef: evRef(0), cats, series: [{ name: 'Revenus', nameRef: evName(1), ref: evRef(1), vals: T.map(o => o.rev), color: COL.rev }, { name: 'Dépenses', nameRef: evName(2), ref: evRef(2), vals: T.map(o => o.dep), color: COL.dep }] });
+  if (T.length) ev.charts.push(chRD([8, 1]), { type: 'line', title: 'Soldes en fin de période', at: [8, 18], size: [8, 15], catRef: evRef(0), cats, series: [{ name: 'Compte courant fin', nameRef: evName(4), ref: evRef(4), vals: T.map(o => o.b1), color: COL.rev }, { name: 'Épargne fin', nameRef: evName(5), ref: evRef(5), vals: T.map(o => o.e1), color: COL.epa }] });
+  // ---- Solde jour par jour
+  const SJ = 'Solde jour par jour', w0 = T.length && T[0].s < firstDate() ? firstDate() : (T.length ? T[0].s : b.s), w1 = C.open ? today() : C.e;
+  const pts = [{ d: w0, b: balanceAt(shiftDay(w0, -1)), e: balanceEAt(shiftDay(w0, -1)) }].concat(balances().days.filter(o => o.d >= w0 && o.d <= w1).map(o => ({ d: o.d, b: o.b, e: o.e })));
+  if (pts[pts.length - 1].d < w1) pts.push({ d: w1, b: pts[pts.length - 1].b, e: pts[pts.length - 1].e });
+  const sj = { name: SJ, cols: [13, 16, 13], rows: [[v('Solde jour par jour', ST.title)], [v(`Du ${dl(w0)} au ${dl(w1)}, à la date de passage en banque. Période du bilan : du ${dl(b.s)} au ${dl(b.e)}.`, ST.mute)], hd(['Date', 'Compte courant', 'Épargne'])], charts: [], freeze: 3 };
+  pts.forEach((o, i) => sj.rows[3 + i] = [v(serial(o.d), ST.date), v(rnd(o.b), ST.num), v(rnd(o.e), ST.num)]);
+  const s0 = 3, s1 = 3 + pts.length - 1, sjRef = c => `${q(SJ)}!${aref(c, s0)}:${aref(c, s1)}`;
+  const chDaily = at => ({ type: 'line', title: 'Solde jour par jour', at, size: [9, 17], catDates: true, catRef: sjRef(0), cats: pts.map(o => serial(o.d)), tickSkip: Math.max(1, Math.round(pts.length / 8)),
+    series: [{ name: 'Compte courant', nameRef: `${q(SJ)}!${aref(1, 2)}`, ref: sjRef(1), vals: pts.map(o => o.b), color: COL.rev }, { name: 'Épargne', nameRef: `${q(SJ)}!${aref(2, 2)}`, ref: sjRef(2), vals: pts.map(o => o.e), color: COL.epa }] });
+  sj.charts.push(chDaily([4, 2]));
+  // ---- Synthèse
+  const sy = { name: 'Synthèse', cols: [30, 14, 14, 11, 14, 11], rows: [], charts: [] };
+  sy.rows[0] = [v(`Bilan · ${R.name}`, ST.title)];
+  sy.rows[1] = [v(`${R.cyc ? 'Cycle de paie' : 'Mois calendaire'} · du ${dl(b.s)} au ${dl(b.e)}${C.open ? ` · période en cours, données au ${dl(R.made)}` : ''}${C.partial ? ' · données partielles' : ''}`, ST.mute)];
+  sy.rows[2] = [v(`Édité le ${dl(R.made)} · montants en ₣${N ? '' : ' · N-1 : pas encore de données'}`, ST.mute)];
+  sy.rows[4] = hd(['Synthèse', cS, pS, 'vs préc.', 'N-1 ' + nS, 'vs N-1']);
+  const line = (r, label, fn, good, kind) => {   // kind : '' | 'tot' | 'gap'
+    const lS = kind ? ST.totL : 0, nS2 = kind ? ST.totN : ST.num, pc = kind ? (good ? ST.totPGood : ST.totPBad) : (good ? ST.pGood : ST.pBad);
+    const cur = fn(C), pv = P ? fn(P) : null, nv = N ? fn(N) : null;
+    const dP = P ? (kind === 'gap' ? f(`${ref(1, r)}-${ref(2, r)}`, rnd(cur - pv), ST.totAGood) : f(`IF(${ref(2, r)}=0,"",${ref(1, r)}/${ref(2, r)}-1)`, ratio(cur, pv), pc)) : v(null);
+    const dN = N ? (kind === 'gap' ? f(`${ref(1, r)}-${ref(4, r)}`, rnd(cur - nv), ST.totAGood) : f(`IF(${ref(4, r)}=0,"",${ref(1, r)}/${ref(4, r)}-1)`, ratio(cur, nv), pc)) : v(null);
+    return { label, lS, nS2, cur, pv, nv, dP, dN };
+  };
+  const L = [[5, 'Revenus récurrents', o => o.rr, true], [6, 'Rentrées ponctuelles', o => o.rp, true], [7, 'Total revenus', o => o.rev, true, 'tot'], [8, 'Dépenses fixes', o => o.df, false], [9, 'Dépenses variables', o => o.dv, false], [10, 'Total dépenses', o => o.dep, false, 'tot'], [11, 'Écart (revenus − dépenses)', o => o.gap, true, 'gap'], [12, 'Mis en épargne (net)', o => o.epa, true]];
+  L.forEach(([r, label, fn, good, kind]) => { const o = line(r, label, fn, good, kind);
+    const cell = (c, val) => { if (val === null) return v(null);
+      if (kind === 'tot') return f(`${ref(c, r - 2)}+${ref(c, r - 1)}`, rnd(val), o.nS2);
+      if (kind === 'gap') return f(`${ref(c, 7)}-${ref(c, 10)}`, rnd(val), o.nS2);   // Total revenus − Total dépenses
+      return v(rnd(val), o.nS2); };
+    sy.rows[r] = [v(label, o.lS), cell(1, o.cur), cell(2, o.pv), o.dP, cell(4, o.nv), o.dN]; });
+  sy.rows[14] = hd(['Soldes', 'Début', C.open ? "Aujourd'hui" : 'Fin', 'Variation']);
+  [[15, 'Compte courant', C.b0, C.b1], [16, 'Épargne', C.e0, C.e1]].forEach(([r, l, a, z]) => sy.rows[r] = [v(l), v(rnd(a), ST.num), v(rnd(z), ST.num), f(`${ref(2, r)}-${ref(1, r)}`, rnd(z - a), ST.aGood)]);
+  sy.rows[17] = [v('Total', ST.totL), f(`${ref(1, 15)}+${ref(1, 16)}`, rnd(C.b0 + C.e0), ST.totN), f(`${ref(2, 15)}+${ref(2, 16)}`, rnd(C.b1 + C.e1), ST.totN), f(`${ref(2, 17)}-${ref(1, 17)}`, rnd(C.b1 + C.e1 - C.b0 - C.e0), ST.totAGood)];
+  sy.rows[19] = [v(`Opérations classées à la date d'achat, soldes à la date bancaire. Euros convertis à la parité fixe (1 000 ₣ = 8,38 €).`, ST.mute)];
+  if (T.length) sy.charts.push(chRD([7, 0])); sy.charts.push(chDaily([7, 17]));
+  // ---- Catégories
+  const ca = { name: 'Catégories', cols: [24, 26, 12, 8, 12, 9, 12, 9, 12, 12, 12, 2, 22, 12, 12, 12, 12], rows: [], charts: [], freeze: 3 };
+  ca.rows[0] = [v(`Dépenses par catégorie · ${R.name}`, ST.title)];
+  ca.rows[1] = [v(`« Moy. 3 » : moyenne des 3 ${R.cyc ? 'cycles' : 'mois'} précédents complets${R.p3.length < 3 ? ` (${R.p3.length} disponible${R.p3.length > 1 ? 's' : ''})` : ''}. Plafonds appliqués tels quels à la période.`, ST.mute)];
+  ca.rows[2] = hd(['Groupe', 'Sous-catégorie', cS, 'Part', pS, 'vs préc.', 'Moy. 3', 'vs moy.', 'N-1', 'Plafond', 'vs plafond'], 2);
+  const hasP = !!P, hasA = R.p3.length > 0, hasN = !!N, grpRows = [];
+  let r = 3, totRow;
+  const groups = []; R.rows.forEach(o => { if (o.lvl === 0) groups.push({ g: o, ch: [] }); else groups[groups.length - 1].ch.push(o); });
+  const firstData = 3;
+  // la ligne du total est placée après tous les groupes : on calcule sa position d'abord
+  totRow = 3 + groups.reduce((t, G) => t + 1 + G.ch.length, 0);
+  groups.forEach(G => { const gr = r, c0 = r + 1, c1 = r + G.ch.length, g = G.g, gname = g.g.charAt(0) + g.g.slice(1).toLowerCase();
+    const sum = (c, val) => G.ch.length ? f(`SUM(${ref(c, c0)}:${ref(c, c1)})`, rnd(val), ST.grpN) : v(rnd(val), ST.grpN);
+    ca.rows[gr] = [v(gname, ST.grpL), v('', ST.grpL), sum(2, g.v), f(`IF(${ref(2, totRow)}=0,"",${ref(2, gr)}/${ref(2, totRow)})`, C.dep ? g.v / C.dep : '', ST.gpct),
+      hasP ? sum(4, g.p) : v(null, ST.grpN), hasP ? f(`IF(${ref(4, gr)}=0,"",${ref(2, gr)}/${ref(4, gr)}-1)`, ratio(g.v, g.p), ST.gpBad) : v(null, ST.grpN),
+      hasA ? sum(6, g.a) : v(null, ST.grpN), hasA ? f(`IF(${ref(6, gr)}=0,"",${ref(2, gr)}/${ref(6, gr)}-1)`, ratio(g.v, g.a), ST.gpBad) : v(null, ST.grpN),
+      hasN ? sum(8, g.n) : v(null, ST.grpN), g.cap ? v(g.cap, ST.grpN) : v(null, ST.grpN), g.cap ? f(`${ref(2, gr)}-${ref(9, gr)}`, rnd(g.v - g.cap), ST.gcap) : v(null, ST.grpN)];
+    grpRows.push({ row: gr, g, gname }); r++;
+    G.ch.forEach(o => { ca.rows[r] = [v(gname, ST.mute), v(o.name), v(rnd(o.v), ST.num), f(`IF(${ref(2, totRow)}=0,"",${ref(2, r)}/${ref(2, totRow)})`, C.dep ? o.v / C.dep : '', ST.pct),
+      hasP ? v(rnd(o.p), ST.num) : v(null), hasP ? f(`IF(${ref(4, r)}=0,"",${ref(2, r)}/${ref(4, r)}-1)`, ratio(o.v, o.p), ST.pBad) : v(null),
+      hasA ? v(rnd(o.a), ST.num) : v(null), hasA ? f(`IF(${ref(6, r)}=0,"",${ref(2, r)}/${ref(6, r)}-1)`, ratio(o.v, o.a), ST.pBad) : v(null), hasN ? v(rnd(o.n), ST.num) : v(null)]; r++; }); });
+  const gsum = (c, val) => f(grpRows.map(o => ref(c, o.row)).join('+') || '0', rnd(val), ST.totN);
+  ca.rows[totRow] = [v('Total dépenses', ST.totL), v('', ST.totL), gsum(2, C.dep), f(`IF(${ref(2, totRow)}=0,"",1)`, 1, ST.totN), hasP ? gsum(4, P.dep) : v(null), hasP ? f(`IF(${ref(4, totRow)}=0,"",${ref(2, totRow)}/${ref(4, totRow)}-1)`, ratio(C.dep, P.dep), ST.totPBad) : v(null),
+    hasA ? gsum(6, R.avg(o => o.dep)) : v(null), hasA ? f(`IF(${ref(6, totRow)}=0,"",${ref(2, totRow)}/${ref(6, totRow)}-1)`, ratio(C.dep, R.avg(o => o.dep)), ST.totPBad) : v(null), hasN ? gsum(8, N.dep) : v(null)];
+  ca.rows[totRow][3].s = ST.totPBad; ca.rows[totRow][3] = f(`IF(${ref(2, totRow)}=0,"",1)`, 1, ST.pct);
+  // revenus
+  let rr0 = totRow + 3; ca.rows[rr0 - 1] = [v('Revenus par catégorie', ST.sub)];
+  ca.rows[rr0] = hd(['Groupe', 'Catégorie', cS, '', pS, 'vs préc.', 'Moy. 3', '', 'N-1'], 2);
+  R.rrows.forEach((o, i) => { const rr = rr0 + 1 + i; ca.rows[rr] = [v(o.g.charAt(0) + o.g.slice(1).toLowerCase(), ST.mute), v(o.name), v(rnd(o.v), ST.num), v(null), hasP ? v(rnd(o.p), ST.num) : v(null), hasP ? f(`IF(${ref(4, rr)}=0,"",${ref(2, rr)}/${ref(4, rr)}-1)`, ratio(o.v, o.p), ST.pGood) : v(null), hasA ? v(rnd(o.a), ST.num) : v(null), v(null), hasN ? v(rnd(o.n), ST.num) : v(null)]; });
+  const rt = rr0 + 1 + R.rrows.length, rs = c => R.rrows.length ? `SUM(${ref(c, rr0 + 1)}:${ref(c, rt - 1)})` : '0';
+  ca.rows[rt] = [v('Total revenus', ST.totL), v('', ST.totL), f(rs(2), rnd(C.rev), ST.totN), v(null), hasP ? f(rs(4), rnd(P.rev), ST.totN) : v(null), hasP ? f(`IF(${ref(4, rt)}=0,"",${ref(2, rt)}/${ref(4, rt)}-1)`, ratio(C.rev, P.rev), ST.totPGood) : v(null), hasA ? f(rs(6), rnd(R.avg(o => o.rev)), ST.totN) : v(null), v(null), hasN ? f(rs(8), rnd(N.rev), ST.totN) : v(null)];
+  // tableau des groupes pour le graphique (colonnes M à Q)
+  ca.rows[2].push(v(null), ...hd(['Groupe', cS, pS, 'Moy. 3', 'Plafond']));
+  grpRows.forEach((o, i) => { const rr = 3 + i; ca.rows[rr] = ca.rows[rr] || []; while (ca.rows[rr].length < 12) ca.rows[rr].push(null);
+    ca.rows[rr][12] = v(o.gname); ca.rows[rr][13] = f(ref(2, o.row), rnd(o.g.v), ST.num); ca.rows[rr][14] = hasP ? f(ref(4, o.row), rnd(o.g.p), ST.num) : v(null); ca.rows[rr][15] = hasA ? f(ref(6, o.row), rnd(o.g.a), ST.num) : v(null); ca.rows[rr][16] = o.g.cap ? v(o.g.cap, ST.num) : v(null); });
+  const g0 = 3, g1 = 3 + grpRows.length - 1, caRef = c => `${q('Catégories')}!${aref(c, g0)}:${aref(c, g1)}`, caName = c => `${q('Catégories')}!${aref(c, 2)}`;
+  if (grpRows.length) ca.charts.push({ type: 'bar', title: 'Dépenses par groupe', at: [12, g1 + 2], size: [5, Math.max(14, Math.round(grpRows.length * 2.2))], catRef: caRef(12), cats: grpRows.map(o => o.gname),
+    series: [{ name: cS, nameRef: caName(13), ref: caRef(13), vals: grpRows.map(o => o.g.v), color: COL.dep }].concat(hasP ? [{ name: pS, nameRef: caName(14), ref: caRef(14), vals: grpRows.map(o => o.g.p), color: COL.prev }] : [], hasA ? [{ name: 'Moy. 3', nameRef: caName(15), ref: caRef(15), vals: grpRows.map(o => o.g.a), color: COL.avg }] : []) });
+  // ---- Tops et flops
+  const TF = topsFlops(R), tf = { name: 'Tops et flops', cols: [26, 24, 12, 12, 12, 10], rows: [] };
+  tf.rows[0] = [v(`Tops et flops · ${R.name}`, ST.title)];
+  tf.rows[1] = [v(P ? `Sous-catégories de dépenses comparées à ${perName(P.k, R.cyc)}, triées par écart en francs.` : 'Période précédente absente de l\'historique : pas de comparaison.', ST.mute)];
+  let t = 3; [['▼ Tops : dépenses en baisse', TF.tops], ['▲ Flops : dépenses en hausse', TF.flops]].forEach(([title, L2]) => {
+    tf.rows[t++] = [v(title, ST.sub)]; tf.rows[t++] = hd(['Sous-catégorie', 'Groupe', cS, pS, 'Écart', 'Écart %'], 2);
+    if (!L2.length) tf.rows[t++] = [v('Aucune', ST.mute)];
+    L2.forEach(o => { tf.rows[t] = [v(o.name), v(o.g ? o.g.charAt(0) + o.g.slice(1).toLowerCase() : '', ST.mute), v(rnd(o.v), ST.num), v(rnd(o.ref), ST.num), f(`${ref(2, t)}-${ref(3, t)}`, rnd(o.d), ST.capD), f(`IF(${ref(3, t)}=0,"",${ref(2, t)}/${ref(3, t)}-1)`, ratio(o.v, o.ref), ST.pBad)]; t++; });
+    t++; });
+  // ---- Opérations
+  const TY = { dep: 'Dépense', rev: 'Revenu' }, ops = live().filter(o => o.d >= b.s && o.d <= b.e).sort((a, z) => a.d < z.d ? -1 : a.d > z.d ? 1 : 0);
+  const op = { name: 'Opérations', cols: [12, 12, 18, 22, 24, 14, 8, 14, 13, 11, 44], rows: [['Date d\'achat', 'Date banque', 'Type', 'Groupe', 'Sous-catégorie', 'Montant (₣)', 'Devise', 'Montant d\'origine', 'Paiement', 'Fixe / variable', 'Libellé / note'].map(h => v(h, ST.head))], freeze: 1 };
+  ops.forEach((o, i) => { const c = o.cat ? catById(o.cat) : null, sign = o.t === 'rev' || (o.t === 'epa' && o.dir === 'depuis') ? 1 : -1;
+    op.rows[i + 1] = [v(serial(o.d), ST.date), v(o.db ? serial(o.db) : null, ST.date), v(o.t === 'epa' ? (o.dir === 'depuis' ? 'Épargne (retrait)' : 'Épargne (versement)') : TY[o.t]),
+      v(c ? c.g.charAt(0) + c.g.slice(1).toLowerCase() : ''), v(c ? c.name : ''), v(sign * Math.round(toXPF(o)), ST.num), v(o.c), v(o.a, ST.num), v(PM[o.pm] || ''), v(o.t === 'dep' ? ((o.fx || (c && c.fx)) === 'fixe' ? 'Fixe' : 'Variable') : ''), v(o.n || '', ST.txt)]; });
+  op.filter = `A1:K${Math.max(2, ops.length + 1)}`;
+  return XL.build([sy, ca, tf, ev, sj, op]);
+}
+$('repXls').addEventListener('click', () => {
+  const R = reportData(repCyc, $('repPer').value);
+  try { const blob = reportXLSX(R); download(`Bilan ${R.name.replace(/[\\/:*?"<>|]/g, '')}.xlsx`, blob, blob.type); $('repDlg').close(); }
+  catch (e) { console.error(e); toast('Export Excel impossible : ' + e.message); }
+});
+
+// panneau d'export
+let repCyc = false;
+function repPeriods(cyc) { const f = firstDate() || today(), last = pKey(today(), cyc), out = []; for (let k = last; k >= pKey(f, cyc); k = shiftM(k, -1)) out.push(k); return out; }
+function repFill(sel) { const P = repPeriods(repCyc); $('repPer').innerHTML = P.map(k => `<option value="${k}">${esc(perName(k, repCyc))}</option>`).join(''); $('repPer').value = P.includes(sel) ? sel : P[0]; repInfoTxt(); }
+function repInfoTxt() { const b = pBounds($('repPer').value, repCyc), dl = d => new Date(d + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', ''); $('repInfo').textContent = `Du ${dl(b.s)} au ${dl(b.e)}.`; }
+const setRepMode = seg('.seg.repmode', 'cal', v => { repCyc = v === 'cycle'; repFill($('repPer').value); });
+$('repBtn').addEventListener('click', () => { repCyc = cutCycle(); setRepMode(repCyc ? 'cycle' : 'cal'); repFill(month); $('repDlg').showModal(); });
+$('repPer').addEventListener('change', repInfoTxt);
+$('repPdf').addEventListener('click', () => {
+  const R = reportData(repCyc, $('repPer').value), el = $('report'), t0 = document.title;
+  el.innerHTML = reportHTML(R); el.hidden = false; $('repDlg').close();
+  document.title = `Bilan ${R.name}`;
+  const done = () => { el.hidden = true; el.innerHTML = ''; document.title = t0; window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done); setTimeout(() => window.print(), 50);
+});
+
 /* ---------- Accueil : affiché au démarrage (après le code PIN s'il y en a un) ---------- */
 function renderHome() {
   const d = new Date(), hr = d.getHours();
@@ -1652,7 +2074,7 @@ $('catAdd').addEventListener('submit', e => {
 });
 
 function download(name, text, type) {
-  const blob = new Blob([text], { type });
+  const blob = text instanceof Blob ? text : new Blob([text], { type });
   const file = new File([blob], name, { type });
   if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer:coarse)').matches) {
     navigator.share({ files: [file], title: name }).catch(() => {}); return;
@@ -2080,5 +2502,6 @@ if (db.settings.pin) lockNow(); else document.documentElement.classList.remove('
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 }
 </script>
+<div id="report" hidden></div>
 </body>
 </html>
