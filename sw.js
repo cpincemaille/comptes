@@ -1,6 +1,6 @@
 // Service worker de « Mes comptes » : réseau d'abord, copie locale si pas de connexion.
 // Changer VERSION à chaque mise à jour publiée (même numéro que APP_VERSION dans index.html).
-const VERSION = 'comptes-v43';
+const VERSION = 'comptes-v46';
 const FILES = ['./', './index.html', './manifest.json', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-512-v2.png', './apple-touch-icon-v2.png'];
 
 self.addEventListener('install', e => {

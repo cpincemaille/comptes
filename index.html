@@ -156,14 +156,18 @@ nav.tabs svg{display:block}
 .kpi span{display:block;font-size:11px;color:var(--mute)}
 .kpi b{font-size:clamp(14px,4vw,19px)}
 .pos{color:var(--rev)}.neg{color:var(--dep)}
-.day{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;margin:12px 4px 4px}.day span:first-child::first-letter{text-transform:uppercase}
+.day{display:flex;justify-content:space-between}.day span:first-child::first-letter{text-transform:uppercase}
 .day{cursor:pointer;user-select:none;padding:4px 0}
 .day span:first-child::before{content:"▾";display:inline-block;width:14px;color:var(--mute)}
 .day[aria-expanded=false] span:first-child::before{content:"▸"}
-.day[aria-expanded=false]{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;color:var(--ink)}
+.day,.day[aria-expanded=false]{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:10px 0 0;color:var(--ink);font-size:12.5px;font-weight:600}
+.day span:last-child{font-weight:700}.day span:first-child::before{color:var(--ink)}
+.day[aria-expanded=true]{border-radius:10px 10px 0 0}
+#jList .list{border-top:0;border-radius:0 0 10px 10px}
+#jList.d3 .day{margin-top:6px}
 .tx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;background:var(--card)}
-.tx:first-of-type{border-radius:12px 12px 0 0}.tx:last-child{border-bottom:0;border-radius:0 0 12px 12px}
-#jList.compact .tx small,#jList.compact .tx .orig{display:none}
+.tx:last-child{border-bottom:0}#jList .list .tx:last-child{border-radius:0 0 10px 10px}
+#jList.compact .tx small,#jList.compact .tx .orig{display:none}#jList.compact .tx{grid-template-columns:minmax(0,1fr) auto}
 #jList.compact .tx{padding:6px 10px}
 #compactBtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ssum{background:var(--soft);border-radius:10px;padding:8px 12px;margin:8px 0 2px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:13px}
@@ -240,6 +244,38 @@ dialog h2{margin:0 0 8px;font-size:19px}
 @media print{@page{size:A4 portrait;margin:11mm 12mm}
  html,body{background:#fff!important;margin:0!important;padding:0!important;min-height:0!important;height:auto!important}#report .rp-page:last-child{break-after:avoid;page-break-after:avoid}body>*:not(#report){display:none!important}#report{display:block!important}
  #report *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* ---------- Saisie en étapes ---------- */
+#backupBanner.wz-hide{display:none!important}
+.wz-top{display:flex;align-items:center;gap:10px;margin:2px 0 8px}.wz-top .t{flex:1}.wz-top h1{margin:0;font-size:20px}.wz-top .t span{font-size:12px;color:var(--mute)}
+.wz-bk{width:38px;height:38px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.wz-bk[hidden]{display:none}
+.wz-prog{display:flex;gap:5px;margin:0 0 12px}.wz-prog i{flex:1;height:5px;border-radius:3px;background:var(--line)}.wz-prog i.on{background:var(--dep)}.wz-prog i.done{background:var(--ink)}
+#form.wz .wst{display:none}#form.wz[data-step="1"] .wst[data-s="1"],#form.wz[data-step="2"] .wst[data-s="2"],#form.wz[data-step="3"] .wst[data-s="3"]{display:block}
+#form:not(.wz) .wz-only,#form:not(.wz) .akeys{display:none!important}#form.wz .wz-full{display:none}
+#form:not(.wz){background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+#form.wz .amount{display:block;text-align:center;margin:14px 0 4px}
+#form.wz #amt{display:block;width:100%;border:0;background:transparent;text-align:center;font-size:44px;font-weight:700;color:var(--dep);min-height:60px;padding:0;caret-color:var(--dep)}
+#form.wz[data-type=rev] #amt{color:var(--rev)}#form.wz[data-type=epa] #amt{color:var(--epa)}
+#form.wz #amt:focus{outline:none;box-shadow:none}
+#form.wz .seg.cur{width:120px;margin:6px auto 0}#form.wz #conv{text-align:center;min-height:16px}
+.akeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.akeys button{height:54px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:22px;font-weight:600;color:var(--ink);cursor:pointer;touch-action:manipulation}
+.akeys button.g{background:var(--soft)}.akeys button:active{background:var(--line)}.akeys button{-webkit-tap-highlight-color:transparent;user-select:none}.akeys button:focus{outline:none;background:var(--card)}.akeys button.g:focus{background:var(--soft)}.akeys button:focus-visible{outline:2px solid var(--ink)}
+.recap{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:14px}.recap b.num{font-size:17px;white-space:nowrap}
+.recap .cat{display:flex;align-items:center;gap:7px;min-width:0}.recap i{width:10px;height:10px;border-radius:50%;flex:none}
+.h3{font-size:11.5px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin:12px 0 6px}
+.rchips{display:flex;flex-wrap:wrap;gap:6px}.rchips button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:8px 12px;font-size:13.5px;color:var(--ink);cursor:pointer}.rchips i{width:9px;height:9px;border-radius:50%}
+#form.wz .groups{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;overflow:visible;padding:0}
+#form.wz .gp{flex-direction:column;justify-content:center;min-height:60px;border-radius:12px;padding:8px 4px;white-space:normal;text-align:center;line-height:1.15;background:var(--card)}
+#form.wz .gp i{width:13px;height:13px}
+#form.wz .gp[aria-pressed=true]{background:var(--soft);color:var(--ink);border:2px solid var(--ink)}
+#form.wz .chips{display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);margin-top:8px}
+#form.wz .chip{display:flex;width:100%;min-height:46px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;font-size:15px;padding:0 12px;justify-content:space-between}
+#form.wz .chip:last-child{border-bottom:0}#form.wz .chip i{display:none}#form.wz .chip::after{content:"›";color:var(--mute);font-size:18px}
+#form.wz .chip[aria-pressed=true]{background:var(--soft);font-weight:600}
+#form.wz #dateBox{margin-top:6px}#form.wz #dateBox[hidden]{display:none}
+#form.wz #epaBox .seg.dir button{min-height:56px;font-size:15px}
+#form.wz .wst[data-s="3"] label{margin-top:12px}
 </style>
 </head>
 <body>
@@ -264,51 +300,63 @@ dialog h2{margin:0 0 8px;font-size:19px}
 </section>
 <section id="v-saisie" hidden>
  <div id="backupBanner" class="banner" hidden><span id="backupMsg"></span><button class="btn" data-go="reglages">Sauvegarder</button></div>
- <h1 id="formTitle">Nouvelle opération</h1>
- <form id="form" class="card" autocomplete="off">
+ <div class="wz-top" id="wzHead"><button type="button" class="wz-bk" id="wzBack" aria-label="Étape précédente">‹</button><div class="t"><h1 id="formTitle">Montant</h1><span id="wzStepTxt">Étape 1 sur 3</span></div></div>
+ <div class="wz-prog" id="wzProg" aria-hidden="true"><i></i><i></i><i></i></div>
+ <form id="form" class="wz" data-step="1" autocomplete="off">
+ <div class="wst" data-s="1">
   <div class="seg type" role="group" aria-label="Type">
    <button type="button" data-v="dep" aria-pressed="true">Dépense</button>
    <button type="button" data-v="rev" aria-pressed="false">Revenu</button>
    <button type="button" data-v="epa" aria-pressed="false">Épargne</button>
   </div>
-  <label for="amt">Montant</label>
+  <label for="amt" class="wz-full">Montant</label>
   <div class="amount">
-   <input id="amt" inputmode="decimal" placeholder="0" required>
+   <input id="amt" inputmode="decimal" placeholder="0" aria-label="Montant">
    <div class="seg cur" role="group" aria-label="Devise">
     <button type="button" data-v="XPF" aria-pressed="true" aria-label="Francs pacifique">₣</button>
     <button type="button" data-v="EUR" aria-pressed="false">€</button>
    </div>
   </div>
   <div class="small num" id="conv"></div>
-  <div id="pmBox"><label>Type de dépense</label>
-  <div class="seg fx" role="group" aria-label="Type de dépense" style="margin-bottom:2px">
-   <button type="button" data-v="fixe">Fixe</button><button type="button" data-v="variable">Variable</button>
-  </div>
-  <label>Mode de paiement</label>
-  <div class="seg pm" role="group" aria-label="Mode de paiement">
-   <button type="button" data-v="carte">Carte</button><button type="button" data-v="especes">Espèces</button><button type="button" data-v="cheque">Chèque</button><button type="button" data-v="virement">Virement</button><button type="button" data-v="prelevement">Prélèvement</button>
-  </div></div>
+  <div class="akeys" id="amtKeys" aria-label="Pavé numérique"><button type="button" data-kp="1">1</button><button type="button" data-kp="2">2</button><button type="button" data-kp="3">3</button><button type="button" data-kp="4">4</button><button type="button" data-kp="5">5</button><button type="button" data-kp="6">6</button><button type="button" data-kp="7">7</button><button type="button" data-kp="8">8</button><button type="button" data-kp="9">9</button><button type="button" data-kp="," class="g" aria-label="Virgule">,</button><button type="button" data-kp="0">0</button><button type="button" data-kp="del" class="g" aria-label="Effacer">⌫</button></div>
+  <button type="button" class="btn main wz-only" id="wzNext1">Suivant · catégorie</button>
+ </div>
+ <div class="wst" data-s="2">
+  <div class="recap wz-only" id="wzRecap1"></div>
   <div id="epaBox" hidden><label>Sens du virement</label>
   <div class="seg dir" role="group" aria-label="Sens du virement">
    <button type="button" data-v="vers">Vers l'épargne</button><button type="button" data-v="depuis">Depuis l'épargne</button>
   </div>
   <p class="small" style="margin:6px 0 0">Ni dépense ni revenu : seuls les soldes du compte courant et de l'épargne changent.</p></div>
-  <div id="catBox"><label>Catégorie</label>
-  <div class="groups" id="groups"></div>
-  <div class="chips" id="chips"></div></div>
+  <div id="catBox"><label class="wz-full">Catégorie</label>
+   <div id="wzRecentBox" class="wz-only"><div class="h3">Récentes</div><div class="rchips" id="wzRecent"></div><div class="h3">Toutes les catégories</div></div>
+   <div class="groups" id="groups"></div>
+   <div class="chips" id="chips"></div></div>
+ </div>
+ <div class="wst" data-s="3">
+  <div class="recap wz-only" id="wzRecap2"></div>
+  <label>Date</label>
+  <div class="seg wzdate wz-only" role="group" aria-label="Date"><button type="button" data-v="0">Aujourd'hui</button><button type="button" data-v="-1">Hier</button><button type="button" data-v="other">Autre date…</button></div>
+  <div id="dateBox"><input id="date" type="date" required aria-label="Date"><small class="small" id="bankDateTxt"></small></div>
+  <div id="pmBox"><label>Type</label>
+  <div class="seg fx" role="group" aria-label="Type de dépense" style="margin-bottom:2px">
+   <button type="button" data-v="fixe">Fixe</button><button type="button" data-v="variable">Variable</button>
+  </div>
+  <label>Paiement</label>
+  <div class="seg pm" role="group" aria-label="Mode de paiement">
+   <button type="button" data-v="carte">Carte</button><button type="button" data-v="especes">Espèces</button><button type="button" data-v="cheque">Chèque</button><button type="button" data-v="virement">Virement</button><button type="button" data-v="prelevement">Prélèvement</button>
+  </div></div>
+  <label for="note">Note (facultatif)</label><input id="note" placeholder="ex : Casino, essence…">
   <div id="splitBox"><button type="button" class="linkbtn" id="splitBtn">Répartir sur plusieurs catégories</button>
    <div id="splitEd" hidden><label>Répartition</label><div id="splitRows"></div>
     <div class="row" style="justify-content:space-between;margin-top:6px"><button type="button" class="btn" id="splitAdd">+ Ajouter une part</button><span class="small num" id="splitRest"></span></div>
     <button type="button" class="linkbtn" id="splitOff">Revenir à une seule catégorie</button></div></div>
-  <div class="two">
-   <div><label for="date">Date</label><input id="date" type="date" required><small class="small" id="bankDateTxt"></small></div>
-   <div><label for="note">Note (facultatif)</label><input id="note" placeholder="ex : Casino, essence…"></div>
-  </div>
   <div style="margin-top:16px"><button class="btn main" id="saveBtn">Enregistrer</button></div>
   <div class="row" id="editActions" hidden style="margin-top:10px">
    <button type="button" class="btn" id="cancelEdit">Annuler</button>
    <button type="button" class="btn danger" id="delBtn">Supprimer</button>
   </div>
+ </div>
  </form>
  <h2>Dernières saisies</h2>
  <div id="recent"></div>
@@ -556,7 +604,7 @@ dialog h2{margin:0 0 8px;font-size:19px}
 
 <script>
 {
-const APP_VERSION = 43;            // à incrémenter à chaque mise à jour, comme VERSION dans sw.js
+const APP_VERSION = 46;            // à incrémenter à chaque mise à jour, comme VERSION dans sw.js
 const RATE = 1000 / 8.38;           // parité fixe : 1000 XPF = 8,38 €
 const KEY = 'comptes.v1';
 const COLORS = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#0d7680','#990f3d','#8a6d3b','#5b6770'];
@@ -671,6 +719,7 @@ const parseAmt = s => { const v = parseFloat(String(s).replace(/\s/g, '').replac
 /* ---------- Navigation ---------- */
 let view = 'home', month = pKey(today()), period = 'm';
 function go(v) {
+  if (v !== view && typeof jOpenClear === 'function') jOpenClear();   // niveau 3 : les jours ouverts se referment en quittant le Journal
   view = v;
   document.querySelectorAll('main>section').forEach(s => s.hidden = s.id !== 'v-' + v);
   document.querySelectorAll('nav.tabs button').forEach(b => { if (b.dataset.view === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -729,7 +778,7 @@ function renderChips() {
   const gs = groupsOf(fType);
   if (fCat) fGroup = catById(fCat).g;
   if (!gs.includes(fGroup)) fGroup = gs[0];
-  $('groups').innerHTML = gs.map(g => `<button type="button" class="gp" data-g="${esc(g)}" aria-pressed="${g === fGroup}"><i style="background:${esc(groupColor(g))}"></i>${esc(g)}</button>`).join('');
+  $('groups').innerHTML = gs.map(g => `<button type="button" class="gp" data-g="${esc(g)}" aria-pressed="${g === fGroup}"><i style="background:${esc(groupColor(g))}"></i>${esc(g.charAt(0) + g.slice(1).toLowerCase())}</button>`).join('');
   const cats = db.cats.filter(c => c.t === fType && !c.del && c.g === fGroup);
   $('chips').innerHTML = cats.map(c => `<button type="button" class="chip" data-id="${esc(c.id)}" aria-pressed="${c.id === fCat}"><i style="background:${esc(c.color)}"></i>${esc(c.name)}</button>`).join('');
 }
@@ -744,6 +793,7 @@ $('chips').addEventListener('click', e => {
     renderConv();
   }
   renderChips();
+  if (wzOn()) wzGo(3);
 });
 function renderConv() {
   const v = parseAmt($('amt').value);
@@ -752,8 +802,8 @@ function renderConv() {
 $('amt').addEventListener('input', renderConv);
 function resetForm() {
   editing = null; $('amt').value = ''; $('note').value = ''; $('date').value = today(); fCat = null; $('bankDateTxt').textContent = ''; splitOn = false; splitParts = []; renderSplit();
-  $('formTitle').textContent = 'Nouvelle opération'; $('saveBtn').textContent = 'Enregistrer'; $('editActions').hidden = true;
-  renderChips(); renderConv();
+  $('saveBtn').textContent = 'Enregistrer'; $('editActions').hidden = true;
+  renderChips(); renderConv(); wzGo(1);
 }
 $('form').addEventListener('submit', e => {
   e.preventDefault();
@@ -785,7 +835,7 @@ $('form').addEventListener('submit', e => {
   }
   const x = { id: uid(), ...rec }; db.tx.push(x); save();
   toast(`${fmtCur(x.a, x.c)} · ${txLabel(x)}`, () => { x.del = true; x.u = now(); save(); render(); });
-  const keepDate = $('date').value; resetForm(); $('date').value = keepDate; render(); $('amt').focus();
+  resetForm(); render();
 });
 function editTx(id) {
   const x = db.tx.find(x => x.id === id); if (!x) return;
@@ -796,7 +846,7 @@ function editTx(id) {
   fFx = x.fx || catById(x.cat).fx || 'variable'; setFx(fFx);
   $('amt').value = String(x.a).replace('.', ','); $('date').value = x.d; $('note').value = x.n || '';
   $('bankDateTxt').textContent = x.db && x.db !== x.d ? 'Débitée le ' + new Date(x.db + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '') : '';
-  $('formTitle').textContent = 'Modifier l\'opération'; $('saveBtn').textContent = 'Mettre à jour'; $('editActions').hidden = false;
+  $('saveBtn').textContent = 'Mettre à jour'; $('editActions').hidden = false; wzFull();
   if (x.sp) {   // opération divisée : on édite l'ensemble des parts
     const parts = live().filter(y => y.sp === x.sp).sort((a, b) => b.a - a.a);
     splitOn = true; splitParts = parts.map(y => ({ cat: y.cat, a: y.a }));
@@ -819,6 +869,70 @@ function txRow(x) {
    <b class="num ${isE ? 'epa' : sv < 0 ? 'neg' : 'pos'}">${sign} ${fmt(Math.abs(toXPF(x)))}</b>
    <small>${[niceLabel(x.n), x.t === 'dep' && x.pm && !/^(Prélèvement|Virement|Retrait)/.test(niceLabel(x.n)) ? PM[x.pm] : '', x.sp ? 'partie' : '', isE && balances().after.has(x.id) ? 'courant ' + fmt(balances().after.get(x.id)) : ''].filter(Boolean).map(esc).join(' · ')}</small><span class="orig num">${[x.c !== db.settings.disp ? fmtCur(x.a, x.c) : '', !isE && balances().after.has(x.id) ? 'solde ' + fmt(balances().after.get(x.id)) : '', isE && balances().afterE.has(x.id) ? 'épargne ' + fmt(balances().afterE.get(x.id)) : ''].filter(Boolean).map(esc).join(' · ')}</span></div>`;
 }
+
+/* ---------- Saisie en 3 étapes : montant, catégorie, détails (la modification garde le formulaire complet) ---------- */
+let wzStep = 1;
+const wzOn = () => !editing, coarse = matchMedia('(pointer: coarse)').matches;
+const WZ_T = { 1: 'Montant', 2: 'Catégorie', 3: 'Détails' };
+function wzFull() {   // modification : tout sur une page
+  const f = $('form'); f.classList.remove('wz'); $('wzProg').hidden = true; $('wzBack').hidden = true;
+  $('formTitle').textContent = 'Modifier l\'opération'; $('wzStepTxt').textContent = ''; $('dateBox').hidden = false;
+  $('amt').readOnly = false; $('amt').setAttribute('inputmode', 'decimal');
+}
+function wzGo(n) {
+  if (editing) return wzFull();
+  const f = $('form'); f.classList.add('wz'); wzStep = n; f.dataset.step = n; f.dataset.type = fType;
+  $('wzProg').hidden = false; $('wzBack').hidden = n === 1;
+  $('formTitle').textContent = n === 2 && fType === 'epa' ? 'Sens du virement' : WZ_T[n]; $('wzStepTxt').textContent = `Étape ${n} sur 3`;
+  $('wzProg').querySelectorAll('i').forEach((i, k) => i.className = k + 1 < n ? 'done' : k + 1 === n ? 'on' : '');
+  $('amt').readOnly = coarse; $('amt').setAttribute('inputmode', coarse ? 'none' : 'decimal');
+  $('backupBanner').classList.toggle('wz-hide', n !== 1);
+  const recent = document.querySelector('#v-saisie > h2'); if (recent) { recent.hidden = n !== 1; $('recent').hidden = n !== 1; }
+  if (n === 2) { wzRecap(); wzRecents(); }
+  if (n === 3) { wzRecap(); wzDate(); }
+  window.scrollTo(0, 0);
+  if (n === 1 && !coarse) setTimeout(() => $('amt').focus(), 30);
+}
+function wzRecap() {
+  const a = parseAmt($('amt').value), sign = fType === 'rev' || (fType === 'epa' && fDir === 'depuis') ? '+' : '−';
+  const cls = fType === 'rev' ? 'pos' : fType === 'epa' ? 'epa' : 'neg';
+  const money = isNaN(a) ? '' : fCur === 'EUR' ? `<b class="num ${cls}">${sign} ${esc(fmtCur(a, 'EUR'))}</b>` : `<b class="num ${cls}">${sign} ${fmtH(a)}</b>`;
+  $('wzRecap1').innerHTML = `<span>${{ dep: 'Dépense', rev: 'Revenu', epa: 'Épargne' }[fType]}</span>${money}`;
+  const c = fType === 'epa' ? { name: fDir === 'depuis' ? 'Depuis l\'épargne' : 'Vers l\'épargne', color: 'var(--epa)' } : splitOn ? { name: `Répartie sur ${splitParts.length} catégories`, color: 'var(--mute)' } : fCat ? catById(fCat) : { name: '', color: 'transparent' };
+  $('wzRecap2').innerHTML = `<span class="cat"><i style="background:${esc(c.color)}"></i>${esc(c.name)}</span>${money}`;
+}
+function wzRecents() {   // 4 dernières sous-catégories utilisées pour ce type
+  const seen = [], L = live().filter(x => x.t === fType && x.cat).sort((a, b) => b.u - a.u);
+  for (const x of L) { const c = catById(x.cat); if (!c.del && !seen.includes(x.cat)) seen.push(x.cat); if (seen.length >= 4) break; }
+  $('wzRecentBox').hidden = !seen.length || fType === 'epa';
+  $('wzRecent').innerHTML = seen.map(id => { const c = catById(id); return `<button type="button" data-rc="${esc(id)}"><i style="background:${esc(c.color)}"></i>${esc(c.name)}</button>`; }).join('');
+}
+$('wzRecent').addEventListener('click', e => { const b = e.target.closest('[data-rc]'); if (!b) return;
+  fCat = b.dataset.rc; const c = catById(fCat); if (c.fx) { fFx = c.fx; setFx(c.fx); } renderChips(); wzGo(3); });
+function wzDate() {   // Aujourd'hui / Hier / Autre date
+  const d = $('date').value || today(), td = today(), v = d === td ? '0' : d === shiftDay(td, -1) ? '-1' : 'other';
+  document.querySelectorAll('.seg.wzdate button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  $('dateBox').hidden = v !== 'other' && !!$('form').classList.contains('wz');
+}
+document.querySelector('.seg.wzdate').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.v === 'other') { document.querySelectorAll('.seg.wzdate button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('dateBox').hidden = false; $('date').focus(); try { $('date').showPicker(); } catch (_) {} return; }
+  $('date').value = shiftDay(today(), +b.dataset.v); wzDate(); });
+$('date').addEventListener('change', () => { if ($('form').classList.contains('wz')) { const keep = !$('dateBox').hidden; wzDate(); if (keep) $('dateBox').hidden = false; } });
+// pavé numérique (téléphone) ; au clavier, le champ reste saisissable
+$('amtKeys').addEventListener('click', e => { const b = e.target.closest('[data-kp]'); if (!b) return;
+  let v = $('amt').value.replace(/\s/g, ''); const k = b.dataset.kp;
+  if (k === 'del') v = v.slice(0, -1);
+  else if (k === ',') { if (!v.includes(',')) v = (v || '0') + ','; }
+  else { if (/,\d{2}$/.test(v) || v.replace(',', '').length >= 10) return; v = v === '0' ? k : v + k; }
+  $('amt').value = v.replace(/^(\d+)/, m => m.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')); $('amt').dispatchEvent(new Event('input')); });
+$('wzNext1').addEventListener('click', () => { const a = parseAmt($('amt').value); if (isNaN(a) || a <= 0) { toast('Saisis un montant'); return; } wzGo(2); });
+$('amt').addEventListener('keydown', e => { if (e.key === 'Enter' && $('form').classList.contains('wz') && wzStep === 1) { e.preventDefault(); $('wzNext1').click(); } });
+$('wzBack').addEventListener('click', () => wzGo(Math.max(1, wzStep - 1)));
+document.querySelector('.seg.dir').addEventListener('click', e => { if (e.target.closest('button') && $('form').classList.contains('wz') && wzStep === 2) wzGo(3); });
+document.querySelector('.seg.type').addEventListener('click', () => { if ($('form').classList.contains('wz')) $('form').dataset.type = fType; });
+document.querySelector('.seg.cur').addEventListener('click', () => { if ($('form').classList.contains('wz') && wzStep > 1) wzRecap(); });
+$('splitBtn').addEventListener('click', () => wzOn() && wzRecap()); $('splitOff').addEventListener('click', () => wzOn() && wzRecap());
+wzGo(1);
 function renderSaisie() {
   renderChips();
   const r = live().sort((a, b) => b.u - a.u).slice(0, 5);
@@ -935,7 +1049,7 @@ function renderJournal() {
   const by = {}; f.forEach(x => (by[x.d] = by[x.d] || []).push(x));
   $('jList').innerHTML = Object.keys(by).sort().reverse().map(d => {
     const t = totals(by[d]), lbl = new Date(d + 'T12:00').toLocaleDateString('fr-FR', act && searchAll ? {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'} : {weekday: 'long', day: 'numeric', month: 'long'});
-    const closed = (db.settings.closedDays || []).includes(d), Lbl = lbl.charAt(0).toUpperCase() + lbl.slice(1);
+    const closed = jDens() === 3 ? !jOpen.has(d) : (db.settings.closedDays || []).includes(d), Lbl = lbl.charAt(0).toUpperCase() + lbl.slice(1);
     return `<div class="day" role="button" tabindex="0" data-day="${esc(d)}" aria-expanded="${!closed}"><span>${esc(Lbl)}</span><span class="num">${t.dep > 0 ? '− ' + fmt(t.dep) : t.dep < 0 ? '+ ' + fmt(-t.dep) : ''}${t.epa ? (t.dep ? ' · ' : '') + 'épargne ' + (t.epa > 0 ? '+' : '−') + ' ' + fmt(Math.abs(t.epa)) : ''}${t.dep && t.rev ? ' · ' : ''}${t.rev ? '+ ' + fmt(t.rev) : ''}</span></div>
      <div class="list"${closed ? ' hidden' : ''}>${by[d].sort((a, b) => ord(b) - ord(a)).map(txRow).join('')}</div>`;
   }).join('');
@@ -957,16 +1071,21 @@ $('filterBtn').addEventListener('click', () => { const open = $('fPanel').hidden
 $('fReset').addEventListener('click', () => { jFilters = { type: '', cat: '', pm: '', fx: '' }; fillFilters(); renderJournal(); });
 seg('.seg.sscope', 'm', v => { searchAll = v === 'all'; renderJournal(); });
 $('search').addEventListener('input', renderJournal);
+// densité du Journal : 1 détaillé, 2 sans sous-ligne, 3 tous les jours repliés (un jour touché s'ouvre le temps de la visite)
+const jDens = () => db.settings.jDensity || (db.settings.compact ? 2 : 1), jOpen = new Set();
+function jOpenClear() { jOpen.clear(); }
+const DENS = { 1: ['Affichage détaillé', 'M4 6h16M4 10h10M4 14h16M4 18h10', 'Passer à l\'affichage condensé'], 2: ['Affichage condensé', 'M4 6h16M4 10h16M4 14h16M4 18h16', 'Replier tous les jours'], 3: ['Jours repliés', 'M4 5h16v5H4zM4 14h16v5H4z', 'Revenir à l\'affichage détaillé'] };
 function applyCompact() {
-  const on = !!db.settings.compact;
-  $('jList').classList.toggle('compact', on); $('compactBtn').setAttribute('aria-pressed', on);
-  $('compactBtn').title = on ? 'Vue détaillée' : 'Vue condensée';
-  $('cmpIco').setAttribute('d', on ? 'M4 6h16M4 10h16M4 14h16M4 18h16' : 'M4 6h16M4 10h10M4 14h16M4 18h10');
+  const n = jDens(), [lbl, ico, next] = DENS[n];
+  $('jList').classList.toggle('compact', n >= 2); $('jList').classList.toggle('d3', n === 3);
+  $('compactBtn').setAttribute('aria-pressed', n > 1); $('compactBtn').title = `${lbl} (${n}/3) · ${next}`; $('compactBtn').setAttribute('aria-label', `${lbl}, niveau ${n} sur 3. ${next}`);
+  $('cmpIco').setAttribute('d', ico);
 }
-$('compactBtn').addEventListener('click', () => { db.settings.compact = !db.settings.compact; save(); applyCompact(); });
+$('compactBtn').addEventListener('click', () => { db.settings.jDensity = jDens() % 3 + 1; delete db.settings.compact; jOpen.clear(); save(); applyCompact(); renderJournal(); });
 applyCompact();
 $('jList').addEventListener('click', e => {
   const h = e.target.closest('.day');
+  if (h && jDens() === 3) { const d = h.dataset.day; jOpen.has(d) ? jOpen.delete(d) : jOpen.add(d); renderJournal(); return; }
   if (h) { const d = h.dataset.day, set = new Set(db.settings.closedDays || []); set.has(d) ? set.delete(d) : set.add(d); db.settings.closedDays = [...set]; save(); renderJournal(); return; }
   const t = e.target.closest('.tx'); if (t) editTx(t.dataset.id);
 });
