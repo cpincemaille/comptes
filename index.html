@@ -215,7 +215,8 @@ dialog h2{margin:0 0 8px;font-size:19px}
  body{padding-top:64px;padding-bottom:24px}.toast{bottom:24px}}
 @media(prefers-reduced-motion:no-preference){.fill{transition:width .4s ease}}
 
-/* ---------- Bilan imprimable (PDF via impression) ---------- */
+/* ---------- Bilan imprimable ---------- */
+.repfile{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:6px}.repfile b{display:block;font-size:14px;word-break:break-word}.repfile span{display:block}
 #report{font:11px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1a1817;background:#fff;color-scheme:light}
 #report .rp-page{width:186mm;margin:0 auto;padding:0}
 #report .rp-page+.rp-page{break-before:page;page-break-before:always}
@@ -587,10 +588,14 @@ dialog h2{margin:0 0 8px;font-size:19px}
 </div>
 <dialog id="repDlg"><form method="dialog" id="repForm"><h2 style="margin-top:0">Bilan à exporter</h2>
  <div class="seg repmode" role="group" aria-label="Découpage"><button type="button" data-v="cal">Mois calendaire</button><button type="button" data-v="cycle">Cycle de paie</button></div>
- <label for="repPer" style="margin-top:10px">Période</label><select id="repPer"></select>
+ <div id="repMain"><label for="repPer" style="margin-top:10px">Période</label><select id="repPer"></select>
  <p class="small" id="repInfo" style="margin:6px 0 10px"></p>
- <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="repXls">Excel (.xlsx)</button><button type="button" class="btn" id="repPdf">PDF</button><button class="btn" value="cancel" style="margin-left:auto">Fermer</button></div>
- <p class="small" style="margin:10px 0 0">PDF : la fenêtre d'impression s'ouvre, choisis « Enregistrer au format PDF ».</p></form></dialog>
+ <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="repPdf">Créer le PDF</button><button type="button" class="btn" id="repXls">Créer l'Excel</button><button class="btn" value="cancel" style="margin-left:auto">Fermer</button></div>
+ <p class="small" id="repWait" style="margin:10px 0 0" hidden>Création du fichier…</p></div>
+ <div id="repReady" hidden><div class="repfile"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg><div><b id="repFName"></b><span class="small" id="repFSize"></span></div></div>
+ <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn main" id="repShare" style="flex:1">Partager (email…)</button><button type="button" class="btn" id="repSave" style="flex:1">Télécharger</button></div>
+ <p class="small" id="repHint" style="margin:8px 0 0"></p>
+ <div class="row" style="justify-content:space-between;margin-top:10px"><button type="button" class="btn" id="repBack">‹ Autre fichier</button><button class="btn" value="cancel">Fermer</button></div></div></form></dialog>
 <dialog id="cfDlg"><form method="dialog" id="cfForm"><h2 id="cfTitle"></h2><p class="small" id="cfText" style="font-size:14px"></p>
  <div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="cfNo">Annuler</button><button class="btn danger" id="cfYes"></button></div></form></dialog>
 <dialog id="pwDlg"><form method="dialog" id="pwForm">
@@ -604,7 +609,7 @@ dialog h2{margin:0 0 8px;font-size:19px}
 
 <script>
 {
-const APP_VERSION = 46;            // à incrémenter à chaque mise à jour, comme VERSION dans sw.js
+const APP_VERSION = 47;            // à incrémenter à chaque mise à jour, comme VERSION dans sw.js
 const RATE = 1000 / 8.38;           // parité fixe : 1000 XPF = 8,38 €
 const KEY = 'comptes.v1';
 const COLORS = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#0d7680','#990f3d','#8a6d3b','#5b6770'];
@@ -1880,27 +1885,96 @@ function reportXLSX(R) {
   op.filter = `A1:K${Math.max(2, ops.length + 1)}`;
   return XL.build([sy, ca, tf, ev, sj, op]);
 }
-$('repXls').addEventListener('click', () => {
-  const R = reportData(repCyc, $('repPer').value);
-  try { const blob = reportXLSX(R); download(`Bilan ${R.name.replace(/[\\/:*?"<>|]/g, '')}.xlsx`, blob, blob.type); $('repDlg').close(); }
-  catch (e) { console.error(e); toast('Export Excel impossible : ' + e.message); }
-});
-
 // panneau d'export
 let repCyc = false;
 function repPeriods(cyc) { const f = firstDate() || today(), last = pKey(today(), cyc), out = []; for (let k = last; k >= pKey(f, cyc); k = shiftM(k, -1)) out.push(k); return out; }
 function repFill(sel) { const P = repPeriods(repCyc); $('repPer').innerHTML = P.map(k => `<option value="${k}">${esc(perName(k, repCyc))}</option>`).join(''); $('repPer').value = P.includes(sel) ? sel : P[0]; repInfoTxt(); }
 function repInfoTxt() { const b = pBounds($('repPer').value, repCyc), dl = d => new Date(d + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', ''); $('repInfo').textContent = `Du ${dl(b.s)} au ${dl(b.e)}.`; }
 const setRepMode = seg('.seg.repmode', 'cal', v => { repCyc = v === 'cycle'; repFill($('repPer').value); });
-$('repBtn').addEventListener('click', () => { repCyc = cutCycle(); setRepMode(repCyc ? 'cycle' : 'cal'); repFill(month); $('repDlg').showModal(); });
+$('repBtn').addEventListener('click', () => { $('repReady').hidden = true; $('repMain').hidden = false; document.querySelector('.seg.repmode').hidden = false; repBusy(false); repCyc = cutCycle(); setRepMode(repCyc ? 'cycle' : 'cal'); repFill(month); $('repDlg').showModal(); });
 $('repPer').addEventListener('change', repInfoTxt);
-$('repPdf').addEventListener('click', () => {
-  const R = reportData(repCyc, $('repPer').value), el = $('report'), t0 = document.title;
-  el.innerHTML = reportHTML(R); el.hidden = false; $('repDlg').close();
-  document.title = `Bilan ${R.name}`;
+// ---------- PDF écrit ici : chaque page du bilan est dessinée en image (A4, ~190 dpi) puis assemblée en fichier PDF ----------
+function reportCSS() {   // règles du bilan, sans la partie impression
+  let css = ''; for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch (_) { continue; }
+    for (const r of rules) if (r.selectorText && r.selectorText.includes('#report')) css += r.cssText + '\n'; }
+  return css;
+}
+async function pageToJpeg(pageHTML, css, scale) {
+  const W = 794, H = 1123, PX = 45, PY = 42, host = document.createElement('div');   // A4 à 96 px/pouce, marges 12 × 11 mm
+  host.id = 'report'; host.style.cssText = `position:fixed;left:-20000px;top:0;width:${W - 2 * PX}px;display:block`;
+  host.innerHTML = pageHTML; document.body.appendChild(host);
+  const pg = host.querySelector('.rp-page'), hgt = pg.scrollHeight, fit = Math.min(1, (H - 2 * PY) / hgt);   // trop haut : réduit pour tenir sur la page
+  const box = document.createElement('div');   // XMLSerializer ajoute lui-même l'espace de noms XHTML
+  box.style.cssText = `width:${W}px;height:${H}px;background:#fff;padding:${PY}px ${PX}px;box-sizing:border-box;overflow:hidden`;
+  const inner = document.createElement('div'); inner.id = 'report'; inner.style.cssText = `display:block;width:${W - 2 * PX}px;transform:scale(${fit});transform-origin:0 0`;
+  inner.innerHTML = pageHTML; box.appendChild(inner); host.remove();
+  const st = document.createElement('style'); st.textContent = css; box.prepend(st);
+  const xml = new XMLSerializer().serializeToString(box);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">${xml}</foreignObject></svg>`;
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await img.decode();
+  const cv = document.createElement('canvas'); cv.width = Math.round(W * scale); cv.height = Math.round(H * scale);
+  const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
+  const blob = await new Promise((ok, ko) => { try { cv.toBlob(b => b ? ok(b) : ko(new Error('image vide')), 'image/jpeg', 0.88); } catch (e) { ko(e); } });
+  return { bytes: new Uint8Array(await blob.arrayBuffer()), w: cv.width, h: cv.height };
+}
+function pdfFromJpegs(pages, title) {   // PDF minimal : une image pleine page par page
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const put = x => { const b = typeof x === 'string' ? Uint8Array.from(x, ch => ch.charCodeAt(0) & 255) : x; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; put(`${n} 0 obj\n`); body(); put('\nendobj\n'); };
+  const hex16 = t => '<FEFF' + [...t].map(c => c.charCodeAt(0).toString(16).padStart(4, '0')).join('') + '>';
+  const N = pages.length, pw = 595.28, ph = 841.89;
+  put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1, () => put('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => put(`<< /Type /Pages /Count ${N} /Kids [${pages.map((_, i) => `${4 + i * 3} 0 R`).join(' ')}] >>`));
+  obj(3, () => put(`<< /Title ${hex16(title)} /Producer (Mes comptes) /CreationDate (D:${new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)}) >>`));
+  pages.forEach((p, i) => { const o = 4 + i * 3, cs = `q ${pw} 0 0 ${ph} 0 0 cm /Im${i} Do Q`;
+    obj(o, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im${i} ${o + 2} 0 R >> >> /Contents ${o + 1} 0 R >>`));
+    obj(o + 1, () => put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(o + 2, () => { put(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`); put(p.bytes); put('\nendstream'); }); });
+  const n = 4 + N * 3, xref = len;
+  put(`xref\n0 ${n}\n0000000000 65535 f \n` + offs.slice(1, n).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join(''));
+  put(`trailer\n<< /Size ${n} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+async function reportPDF(R) {
+  const tmp = document.createElement('div'); tmp.innerHTML = reportHTML(R);
+  const css = reportCSS(), pages = [];
+  for (const pg of tmp.querySelectorAll('.rp-page')) pages.push(await pageToJpeg(pg.outerHTML, css, 2));
+  return pdfFromJpegs(pages, `Bilan ${R.name}`);
+}
+function printReport(R) {   // secours si le navigateur refuse de dessiner la page (certains iPhone)
+  const el = $('report'), t0 = document.title; el.innerHTML = reportHTML(R); el.hidden = false; $('repDlg').close(); document.title = `Bilan ${R.name}`;
   const done = () => { el.hidden = true; el.innerHTML = ''; document.title = t0; window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done); setTimeout(() => window.print(), 50);
+}
+// ---------- fichier prêt : partager (menu du téléphone : email, messagerie…) ou télécharger ----------
+let repFile = null;
+const kb = n => n > 1048576 ? (n / 1048576).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' Mo' : Math.max(1, Math.round(n / 1024)) + ' Ko';
+function repShow(name, blob) {
+  repFile = new File([blob], name, { type: blob.type });
+  const canShare = !!(navigator.canShare && navigator.canShare({ files: [repFile] }));
+  $('repFName').textContent = name; $('repFSize').textContent = kb(blob.size);
+  $('repShare').hidden = !canShare;
+  $('repHint').textContent = canShare ? 'Partager ouvre le menu du téléphone : choisis ta messagerie pour l\'envoyer par email.'
+    : 'Ce navigateur ne permet pas de partager ce type de fichier directement. Télécharge-le, puis joins-le à ton email.';
+  $('repMain').hidden = true; $('repReady').hidden = false; document.querySelector('.seg.repmode').hidden = true;
+}
+function repBusy(on) { $('repWait').hidden = !on; $('repPdf').disabled = on; $('repXls').disabled = on; }
+function saveFile(f) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+const repName = (R, ext) => `Bilan ${R.name.replace(/[\\/:*?"<>|]/g, '')}.${ext}`;
+$('repPdf').addEventListener('click', async () => {
+  const R = reportData(repCyc, $('repPer').value); repBusy(true);
+  try { repShow(repName(R, 'pdf'), await reportPDF(R)); }
+  catch (e) { console.warn(e); toast('Ce navigateur ne sait pas créer le PDF : la fenêtre d\'impression s\'ouvre à la place'); printReport(R); }
+  finally { repBusy(false); }
 });
+$('repXls').addEventListener('click', () => {
+  const R = reportData(repCyc, $('repPer').value);
+  try { repShow(repName(R, 'xlsx'), reportXLSX(R)); } catch (e) { console.error(e); toast('Export Excel impossible : ' + e.message); }
+});
+$('repShare').addEventListener('click', () => { if (repFile) navigator.share({ files: [repFile], title: repFile.name.replace(/\.\w+$/, '') }).catch(() => {}); });
+$('repSave').addEventListener('click', () => { if (repFile) saveFile(repFile); });
+$('repBack').addEventListener('click', () => { $('repReady').hidden = true; $('repMain').hidden = false; document.querySelector('.seg.repmode').hidden = false; });
 
 /* ---------- Accueil : affiché au démarrage (après le code PIN s'il y en a un) ---------- */
 function renderHome() {
